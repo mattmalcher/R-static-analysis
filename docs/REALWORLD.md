@@ -1,5 +1,12 @@
 # Real-world trial
 
+> **Round one.** These numbers and verdicts are from the first round, with
+> 56 rules. Since then, the lintr-equivalent rules have moved to
+> `rules/lintr-overlap/` (DECISIONS.md D15). `r-shiny-input-to-code-execution`
+> is now `r-input-to-code-execution`, with Shiny, URL and plumber sources
+> (D16). The second round's security rules were also run over these
+> repositories; see [GOLDSTANDARD.md](GOLDSTANDARD.md#the-round-one-repositories-again).
+
 The 56 rules were run over eight public code bases chosen to resemble the
 three kinds of R in an organisation: Shiny apps, packages and analysis
 scripts. That's 1,820 `.R` files. Raw output is in `results/realworld.json`
@@ -40,8 +47,8 @@ This was a sampled judgement by one reviewer, not a labelled benchmark.
 
 | rule | where | verdict |
 |---|---|---|
-| `r-shiny-input-to-code-execution` | shiny-examples: `as.formula(paste('mpg ~', input$x))` (4 apps), `aes_string(x = input$x)` (3), formulas from reactives fed by inputs (3); shiny's bundled `04_mpg` example (2) | **TP.** This is exactly the pattern Mastering Shiny's security chapter warns about: the input is only restricted client-side. These are demo apps, but people copy them. |
-| `r-shiny-input-to-code-execution` | advanced-shiny `run-arbitrary-code/app.R`: `eval(parse(text = input$expr))` | **TP.** A deliberate demo of running arbitrary code, which is what the rule exists to catch. |
+| `r-input-to-code-execution` (was `r-shiny-…`) | shiny-examples: `as.formula(paste('mpg ~', input$x))` (4 apps), `aes_string(x = input$x)` (3), formulas from reactives fed by inputs (3); shiny's bundled `04_mpg` example (2) | **TP.** This is exactly the pattern Mastering Shiny's security chapter warns about: the input is only restricted client-side. These are demo apps, but people copy them. |
+| `r-input-to-code-execution` (was `r-shiny-…`) | advanced-shiny `run-arbitrary-code/app.R`: `eval(parse(text = input$expr))` | **TP.** A deliberate demo of running arbitrary code, which is what the rule exists to catch. |
 | `r-tls-verification-disabled` | httr2 tests of translating curl commands that contain `-k` | **Justified.** Test fixtures for the translator, never sent. |
 
 On this sample, every ERROR-level finding points at real code that deserves a look.

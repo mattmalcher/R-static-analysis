@@ -1,0 +1,3984 @@
+{
+ "repos": {
+  "DBI": {
+   "revision": "5a8f33d",
+   "r_files": 189,
+   "scanned": 189,
+   "parse_errors": 0,
+   "counts": {
+    "r-pkg-print-cat-for-messages": 15,
+    "r-on-exit-without-add": 13,
+    "r-grow-in-loop": 3,
+    "r-sql-string-building": 1,
+    "r-blanket-condition-suppression": 5,
+    "r-shell-command-from-string": 2,
+    "r-installed-packages-check": 2,
+    "r-test-writes-relative-path": 1
+   },
+   "findings": [
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/02-DBIDriver.R",
+     "line": 17,
+     "code": "cat(\"<\", is(object)[1], \">\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/03-DBIConnection.R",
+     "line": 26,
+     "code": "cat(\"<\", is(object)[1], \">\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/03-DBIConnection.R",
+     "line": 28,
+     "code": "cat(\"  DISCONNECTED\\n\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/03-DBIConnection.R",
+     "line": 41,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/04-DBIResult.R",
+     "line": 23,
+     "code": "cat(\"<\", is(object)[1], \">\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/04-DBIResult.R",
+     "line": 25,
+     "code": "cat(\"EXPIRED\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/04-DBIResult.R",
+     "line": 27,
+     "code": "cat(\"  SQL  \", dbGetStatement(object), \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/04-DBIResult.R",
+     "line": 30,
+     "code": "cat(\"  ROWS Fetched: \", dbGetRowCount(object), \" [\", done, \"]\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/04-DBIResult.R",
+     "line": 31,
+     "code": "cat(\"       Changed: \", dbGetRowsAffected(object), \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbExecute_DBIConnection_character.R",
+     "line": 5,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/dbFetchArrow_DBIResultArrow.R",
+     "line": 24,
+     "code": "out <- c(out, list(chunk))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbGetQueryArrow_DBIConnection.R",
+     "line": 5,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbGetQuery_DBIConnection_character.R",
+     "line": 6,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/dbReadTable_DBIConnection_character.R",
+     "line": 19,
+     "code": "out <- dbGetQuery(conn, paste0(\"SELECT * FROM \", sql_name))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/interpolate.R",
+     "line": 93,
+     "code": "var_pos_start <- c(var_pos_start, sql_variable_start)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/interpolate.R",
+     "line": 96,
+     "code": "var_pos_end <- c(var_pos_end, i)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/methods_as_rd.R",
+     "line": 41,
+     "code": "package <- unname(tryCatch("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/otel.R",
+     "line": 94,
+     "code": "on.exit(otel_cache_tracer())"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_AnsiConnection.R",
+     "line": 4,
+     "code": "cat(\"<AnsiConnection>\\n\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/show_DBIConnection.R",
+     "line": 6,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_DBIConnector.R",
+     "line": 5,
+     "code": "cat(\"<DBIConnector>\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_DBIConnector.R",
+     "line": 7,
+     "code": "cat(\"Arguments:\\n\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/show_DBIDriver.R",
+     "line": 5,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/show_DBIResult.R",
+     "line": 6,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_Id.R",
+     "line": 5,
+     "code": "cat(toString(object), \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_SQL.R",
+     "line": 4,
+     "code": "cat(paste0(\"<SQL> \", object@.Data, collapse = \"\\n\"), \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/summary_DBIObject.R",
+     "line": 4,
+     "code": "cat(class(object), \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/summary_DBIObject.R",
+     "line": 17,
+     "code": "cat(key, \"=\", value, \"\\n\")"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "revdep/check.R",
+     "line": 3,
+     "code": "free <- system(paste0(\"df --output=avail \", tempdir(), \" | tail -n 1\"), intern = TRUE)"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "revdep/check.R",
+     "line": 45,
+     "code": "crancache::install_packages(setdiff(todo, rownames(installed.packages())))"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "revdep/drake-base.R",
+     "line": 12,
+     "code": "rownames(installed.packages(priority = \"base\"))"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "revdep/drake.R",
+     "line": 39,
+     "code": "retry(system(paste0(\"R CMD INSTALL \", path)))"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/helper-dev.R",
+     "line": 2,
+     "code": "writeLines("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/helper-dev.R",
+     "line": 28,
+     "code": "on.exit(close(conn))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/setup.R",
+     "line": 1,
+     "code": "suppressWarnings(requireNamespace(\"RSQLite\", quietly = TRUE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-arrow.R",
+     "line": 6,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-arrow.R",
+     "line": 77,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-arrow.R",
+     "line": 117,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-otel.R",
+     "line": 54,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-table-insert.R",
+     "line": 5,
+     "code": "on.exit(dbDisconnect(db))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-table-insert.R",
+     "line": 17,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-table-insert.R",
+     "line": 27,
+     "code": "on.exit(dbDisconnect(db))"
+    }
+   ]
+  },
+  "DT": {
+   "revision": "6f957f3",
+   "r_files": 41,
+   "scanned": 41,
+   "parse_errors": 0,
+   "counts": {
+    "r-blanket-condition-suppression": 7,
+    "r-on-exit-without-add": 1,
+    "r-shiny-prefer-observeevent": 12,
+    "r-shiny-superassign-in-server": 7
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/datatables.R",
+     "line": 712,
+     "code": "suppressWarnings({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/shiny.R",
+     "line": 531,
+     "code": "tryCatch(session$getCurrentOutputInfo()[[\"name\"]], error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/shiny.R",
+     "line": 843,
+     "code": "if (!fixed && inherits(try(grep(pattern, '', perl = TRUE), silent = TRUE), 'try-error'))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/utils.R",
+     "line": 27,
+     "code": "owd = setwd(dir); on.exit(setwd(owd))"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 46,
+     "code": "observe(str(input$x1_cell_edit))"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 47,
+     "code": "observe(str(input$x2_cell_edit))"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 48,
+     "code": "observe(str(input$x3_cell_edit))"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 49,
+     "code": "observe(str(input$x4_cell_edit))"
+    },
+    {
+     "rule": "r-shiny-superassign-in-server",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 65,
+     "code": "d5 <<- editData(d5, info)"
+    },
+    {
+     "rule": "r-shiny-superassign-in-server",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 72,
+     "code": "d6 <<- editData(d6, input$x6_cell_edit, 'x6')"
+    },
+    {
+     "rule": "r-shiny-superassign-in-server",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 77,
+     "code": "d7 <<- editData(d7, input$x7_cell_edit, 'x7')"
+    },
+    {
+     "rule": "r-shiny-superassign-in-server",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 82,
+     "code": "d8 <<- editData(d8, input$x8_cell_edit, 'x8')"
+    },
+    {
+     "rule": "r-shiny-superassign-in-server",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 87,
+     "code": "d9 <<- editData(d9, input$x9_cell_edit, 'x9', rownames = FALSE)"
+    },
+    {
+     "rule": "r-shiny-superassign-in-server",
+     "path": "inst/examples/DT-edit/app.R",
+     "line": 92,
+     "code": "d10 <<- editData(d10, input$x10_cell_edit, 'x10')"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-proxy/server.R",
+     "line": 37,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-proxy/server.R",
+     "line": 41,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-proxy/server.R",
+     "line": 44,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-proxy/server.R",
+     "line": 47,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-proxy/server.R",
+     "line": 50,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-proxy/server.R",
+     "line": 53,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-proxy/server.R",
+     "line": 56,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-superassign-in-server",
+     "path": "inst/examples/DT-reload/app.R",
+     "line": 19,
+     "code": "df$ID <<- c(df$ID[n], df$ID[-n])"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples/DT-reload/app.R",
+     "line": 27,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testit/test-datatables.R",
+     "line": 182,
+     "code": "out = try(datatable(data = iris, options = list(search = TRUE)), silent = TRUE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testit/test-format.R",
+     "line": 9,
+     "code": "out = try(formatDate(list(x = 1L)), silent = TRUE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testit/test-format.R",
+     "line": 11,
+     "code": "out = try(formatCurrency(list(x = 1L)), silent = TRUE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testit/test-utils.R",
+     "line": 55,
+     "code": "out = try(fromJSON('https://a.b.c'), silent = TRUE)"
+    }
+   ]
+  },
+  "bslib": {
+   "revision": "20b165f",
+   "r_files": 128,
+   "scanned": 129,
+   "parse_errors": 0,
+   "counts": {
+    "r-installed-packages-check": 1,
+    "r-blanket-condition-suppression": 7,
+    "r-pkg-print-cat-for-messages": 2,
+    "r-shiny-prefer-observeevent": 5,
+    "r-grow-in-loop": 5,
+    "r-on-exit-without-add": 1,
+    "r-shiny-reactive-defined-in-observer": 1,
+    "r-install-packages-in-code": 3,
+    "r-shiny-unvalidated-input-lookup": 4,
+    "r-shiny-observe-to-derive-value": 1,
+    "r-shell-command-from-string": 2,
+    "r-shiny-dt-escape-false": 1
+   },
+   "findings": [
+    {
+     "rule": "r-installed-packages-check",
+     "path": ".github/shiny-workflows/__update_website_deps.R",
+     "line": 1,
+     "code": "installed_packages <- as.data.frame(installed.packages())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": ".github/shiny-workflows/__update_website_deps.R",
+     "line": 36,
+     "code": "try(desc$normalize(), silent = TRUE)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/bs-theme-preview.R",
+     "line": 579,
+     "code": "cat("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/bs-theme-preview.R",
+     "line": 594,
+     "code": "print(rlang::expr(bs_theme_update(theme, !!!changed_vals)))"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/buttons.R",
+     "line": 337,
+     "code": "shiny::observe("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/fill.R",
+     "line": 262,
+     "code": "x <- try(as.tags(x), silent = TRUE)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/navbar_options.R",
+     "line": 238,
+     "code": "ignored <- c(ignored, if (opt == \"theme\") \"inverse\" else opt)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/print.R",
+     "line": 43,
+     "code": "on.exit(bs_global_set(old_global))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/value-box.R",
+     "line": 204,
+     "code": "fg <- fg %||% suppressWarnings(get_color_contrast(bg))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "inst/examples-shiny/brand.yml/app.R",
+     "line": 49,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples-shiny/brand.yml/app.R",
+     "line": 508,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "inst/examples-shiny/brand.yml/app.R",
+     "line": 508,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/examples-shiny/brand.yml/deploy.R",
+     "line": 2,
+     "code": "install.packages(c(\"shiny\", \"ggplot2\", \"yaml\", \"thematic\", \"markdown\"))"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples-shiny/build-a-box/R/mod-value-box-ui.R",
+     "line": 141,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples-shiny/build-a-box/R/mod-value-box-ui.R",
+     "line": 161,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/examples-shiny/build-a-box/deploy.R",
+     "line": 2,
+     "code": "install.packages(\"shiny\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/examples-shiny/code-editor/deploy.R",
+     "line": 2,
+     "code": "install.packages(\"shiny\")"
+    },
+    {
+     "rule": "r-shiny-unvalidated-input-lookup",
+     "path": "inst/examples-shiny/flights/app.R",
+     "line": 546,
+     "code": "x <- d[[input$delay_dist_type]]"
+    },
+    {
+     "rule": "r-shiny-observe-to-derive-value",
+     "path": "inst/examples-shiny/toolbar/app.R",
+     "line": 714,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "inst/examples-shiny/toolbar/app.R",
+     "line": 714,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-unvalidated-input-lookup",
+     "path": "inst/themer-demo/app.R",
+     "line": 496,
+     "code": "ggplot2_examples[[input$plot_example]] %||%"
+    },
+    {
+     "rule": "r-shiny-unvalidated-input-lookup",
+     "path": "inst/themer-demo/app.R",
+     "line": 497,
+     "code": "eval(lattice_examples[[input$plot_example]]) %||%"
+    },
+    {
+     "rule": "r-shiny-unvalidated-input-lookup",
+     "path": "inst/themer-demo/app.R",
+     "line": 498,
+     "code": "eval(base_examples[[input$plot_example]])"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-offcanvas.R",
+     "line": 79,
+     "code": "expect_error(suppressWarnings(as.tags(oc)), \"id.*trigger|trigger.*id\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-offcanvas.R",
+     "line": 496,
+     "code": "returned_id <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-offcanvas.R",
+     "line": 515,
+     "code": "returned_id <- suppressWarnings("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tools/build_ggsql_grammar.R",
+     "line": 107,
+     "code": "if (!is.null(words)) clause_keywords <- c(clause_keywords, words)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tools/build_ggsql_grammar.R",
+     "line": 117,
+     "code": "if (!is.null(words)) clause_keywords <- c(clause_keywords, words)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tools/build_ggsql_grammar.R",
+     "line": 140,
+     "code": "if (!is.null(w)) words <- c(words, w)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tools/build_ggsql_grammar.R",
+     "line": 186,
+     "code": "if (!is.null(words)) all_functions <- c(all_functions, words)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "tools/yarn_install.R",
+     "line": 612,
+     "code": "res <- system(sprintf(\"git apply --reject --whitespace=fix '%s'\", patch))"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "tools/yarn_install.R",
+     "line": 711,
+     "code": "system(cmd)"
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "vignettes/_variables-table/variables-table.R",
+     "line": 76,
+     "code": "DT::datatable("
+    }
+   ]
+  },
+  "cli": {
+   "revision": "5ffc6cb",
+   "r_files": 173,
+   "scanned": 173,
+   "parse_errors": 0,
+   "counts": {
+    "r-blanket-condition-suppression": 22,
+    "r-grow-in-loop": 9,
+    "r-on-exit-without-add": 2,
+    "r-pkg-print-cat-for-messages": 14,
+    "r-eval-parse-text": 1,
+    "r-installed-packages-check": 2,
+    "r-save-whole-workspace": 2
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/aaa-utils.R",
+     "line": 136,
+     "code": "suppressWarnings(tryCatch(expr, error = function(x) x))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/aaa-utils.R",
+     "line": 182,
+     "code": "suppressWarnings(rstudioapi::getThemeInfo())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/ansiex.R",
+     "line": 202,
+     "code": "start <- suppressWarnings(as.integer(start))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/ansiex.R",
+     "line": 203,
+     "code": "stop <- suppressWarnings(as.integer(stop))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/ansiex.R",
+     "line": 333,
+     "code": "split <- try(as.character(split), silent = TRUE)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/ansiex.R",
+     "line": 681,
+     "code": "drop <- c(drop, xsidx)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/ansiex.R",
+     "line": 690,
+     "code": "splits <- c(splits, xsidx)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/cat.R",
+     "line": 61,
+     "code": "on.exit(sink(NULL))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/cat.R",
+     "line": 64,
+     "code": "print(x)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/format-conditions.R",
+     "line": 131,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/glue.R",
+     "line": 37,
+     "code": "on.exit(in_transformer <<- FALSE)"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/glue.R",
+     "line": 72,
+     "code": "eval(parse(text = text, keep.source = FALSE), envir)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/hash.R",
+     "line": 324,
+     "code": "digits <- c(digits, ehash %% base)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/hash.R",
+     "line": 478,
+     "code": "digits <- c(digits, ehash %% len_adj)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/num-ansi-colors.R",
+     "line": 281,
+     "code": "cols <- suppressWarnings(try("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/num-ansi-colors.R",
+     "line": 359,
+     "code": "suppressWarnings(as.numeric(ver))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/num-ansi-colors.R",
+     "line": 368,
+     "code": "mch <- suppressWarnings(as.integer(mch))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/onload.R",
+     "line": 148,
+     "code": "tryCatch(removeTaskCallback(task_callback), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/onload.R",
+     "line": 149,
+     "code": "tryCatch(cli_progress_cleanup(), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/onload.R",
+     "line": 150,
+     "code": "tryCatch(ansi_show_cursor(), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/prettycode.R",
+     "line": 450,
+     "code": "hisrc <- c(hisrc, utils::capture.output(print(environment(x))))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/prettycode.R",
+     "line": 452,
+     "code": "cat(hisrc, sep = \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/progress-server.R",
+     "line": 253,
+     "code": "cat("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/progress-variables.R",
+     "line": 707,
+     "code": "cat(\"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/ruler.R",
+     "line": 15,
+     "code": "cat(y, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/ruler.R",
+     "line": 16,
+     "code": "cat(x %% 10, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/simple-theme.R",
+     "line": 203,
+     "code": "out <- suppressWarnings(system2("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/spinner.R",
+     "line": 366,
+     "code": "cat(\"\\r\", rpad(fr, width = 10), w, sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/spinner.R",
+     "line": 369,
+     "code": "cat(\"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/spinner.R",
+     "line": 374,
+     "code": "up <- function(n) cat(paste0(\"\\u001B[\", n, \"A\"))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/spinner.R",
+     "line": 375,
+     "code": "show <- function() cat(\"\\u001b[?25h\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/spinner.R",
+     "line": 376,
+     "code": "hide <- function() cat(\"\\u001b[?25l\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/spinner.R",
+     "line": 410,
+     "code": "cat(sp2, sep = \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/symbol.R",
+     "line": 215,
+     "code": "cat(chars, sep = \"\\n\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utf8.R",
+     "line": 115,
+     "code": "start2 <- suppressWarnings(as.integer(start))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utf8.R",
+     "line": 116,
+     "code": "stop2 <- suppressWarnings(as.integer(stop))"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "exec/outdated.R",
+     "line": 36,
+     "code": "inst <- utils::installed.packages(lib = lib)"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "inst/examples/apps/outdated.R",
+     "line": 36,
+     "code": "inst <- utils::installed.packages(lib = lib)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "inst/shiny/along/app.R",
+     "line": 30,
+     "code": "dat <- rbind(dat, data.frame(x = rnorm(1), y = rnorm(1)))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "inst/shiny/format/app.R",
+     "line": 31,
+     "code": "dat <- rbind(dat, data.frame(x = rnorm(1), y = rnorm(1)))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "inst/shiny/nested/app.R",
+     "line": 39,
+     "code": "dat <- rbind(dat, data.frame(x = rnorm(1), y = rnorm(1)))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "inst/shiny/output/app.R",
+     "line": 27,
+     "code": "dat <- rbind(dat, data.frame(x = rnorm(1), y = rnorm(1)))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "inst/shiny/simple/app.R",
+     "line": 29,
+     "code": "dat <- rbind(dat, data.frame(x = rnorm(1), y = rnorm(1)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/helper.R",
+     "line": 198,
+     "code": "x <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/helper.R",
+     "line": 208,
+     "code": "x <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-progress-along.R",
+     "line": 68,
+     "code": "suppressWarnings(testthat::local_reproducible_output())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-progress-message.R",
+     "line": 15,
+     "code": "suppressWarnings(testthat::local_reproducible_output())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-progress-message.R",
+     "line": 33,
+     "code": "suppressWarnings(testthat::local_reproducible_output())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-progress-message.R",
+     "line": 53,
+     "code": "suppressWarnings(testthat::local_reproducible_output())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-status-bar.R",
+     "line": 369,
+     "code": "out2 <- ansi_strip(capt0(tryCatch(f2(), error = function(err) NULL)))"
+    },
+    {
+     "rule": "r-save-whole-workspace",
+     "path": "tools/get-rstudio-themes.R",
+     "line": 206,
+     "code": "save("
+    },
+    {
+     "rule": "r-save-whole-workspace",
+     "path": "tools/unicode.R",
+     "line": 29,
+     "code": "save(list = ls(env), file = \"R/sysdata.rda\", envir = env, version = 2)"
+    }
+   ]
+  },
+  "dbplyr": {
+   "revision": "bdbed54",
+   "r_files": 195,
+   "scanned": 195,
+   "parse_errors": 0,
+   "counts": {
+    "r-on-exit-without-add": 7,
+    "r-blanket-condition-suppression": 7,
+    "r-eval-parse-text": 2,
+    "r-pkg-print-cat-for-messages": 2,
+    "r-grow-in-loop": 7,
+    "r-install-packages-in-code": 3
+   },
+   "findings": [
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/backend-.R",
+     "line": 648,
+     "code": "on.exit(set_win_current_order(old))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/backend-oracle.R",
+     "line": 261,
+     "code": "try(DBI::dbRemoveTable(con, DBI::SQL(table)), silent = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/backend-postgres.R",
+     "line": 519,
+     "code": "on.exit(DBI::dbClearResult(res))"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/backward-compatibility.R",
+     "line": 54,
+     "code": "value <- eval(parse(text = value, keep.source = FALSE), envir)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/data-cache.R",
+     "line": 32,
+     "code": "try(out <- f(x), silent = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/db-io.R",
+     "line": 308,
+     "code": "on.exit(DBI::dbRollback(con))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/db-sql.R",
+     "line": 787,
+     "code": "out <- utils::capture.output(print(expl))"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/sql-glue.R",
+     "line": 84,
+     "code": "eval(parse(text = parsed$value, keep.source = FALSE), envir),"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/utils-format.R",
+     "line": 21,
+     "code": "indent(utils::capture.output(print(x)))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/verb-do-query.R",
+     "line": 27,
+     "code": "on.exit(DBI::dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/verb-do-query.R",
+     "line": 37,
+     "code": "on.exit(DBI::dbClearResult(qry))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/verb-mutate.R",
+     "line": 259,
+     "code": "layers <- append(layers, list(cur_layer))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/verb-mutate.R",
+     "line": 265,
+     "code": "used_vars <- c(used_vars, cols_result$used_vars)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/verb-mutate.R",
+     "line": 266,
+     "code": "layer_modified_vars <- c(layer_modified_vars, cols_result$modified_vars)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/verb-mutate.R",
+     "line": 267,
+     "code": "all_modified_vars <- c(all_modified_vars, cols_result$modified_vars)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/verb-mutate.R",
+     "line": 270,
+     "code": "all_vars <- c(all_vars, setdiff(cols_result$modified_vars, all_vars))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/verb-mutate.R",
+     "line": 322,
+     "code": "used_vars <- c(used_vars, all_names(cur_expr))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/verb-mutate.R",
+     "line": 323,
+     "code": "modified_vars <- c(modified_vars, cur_var)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "revdep/check.R",
+     "line": 3,
+     "code": "install.packages(\"RPostgreSQL\", lib = getOption(\"devtools.revdep.libpath\"))"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "revdep/check.R",
+     "line": 4,
+     "code": "install.packages(\"bit64\", lib = getOption(\"devtools.revdep.libpath\"))"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "revdep/check.R",
+     "line": 5,
+     "code": "install.packages(\"rJava\", lib = getOption(\"devtools.revdep.libpath\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/helper-src.R",
+     "line": 21,
+     "code": "con <- tryCatch(exec(DBI::dbConnect, !!!args), error = \\(e) NULL)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-backend-adbc.R",
+     "line": 23,
+     "code": "on.exit(DBI::dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sql-superseded.R",
+     "line": 66,
+     "code": "on.exit(DBI::dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-verb-joins.R",
+     "line": 6,
+     "code": "suppressWarnings(expect_selects("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-verb-pivot-wider.R",
+     "line": 238,
+     "code": "suppressWarnings(dbplyr_pivot_wider_spec(df, spec1, values_fn = sum))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-verb-pivot-wider.R",
+     "line": 309,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-verb-pivot-wider.R",
+     "line": 321,
+     "code": "suppressWarnings("
+    }
+   ]
+  },
+  "ggplot2": {
+   "revision": "58993d8",
+   "r_files": 360,
+   "scanned": 360,
+   "parse_errors": 0,
+   "counts": {
+    "r-pkg-print-cat-for-messages": 12,
+    "r-blanket-condition-suppression": 25,
+    "r-on-exit-without-add": 10,
+    "r-grow-in-loop": 1,
+    "r-install-packages-in-code": 1,
+    "r-plain-http-fetch": 1,
+    "r-float-equality": 4
+   },
+   "findings": [
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/aes.R",
+     "line": 137,
+     "code": "cat(\"Aesthetic mapping: \\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/aes.R",
+     "line": 140,
+     "code": "cat(\"<empty>\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/aes.R",
+     "line": 151,
+     "code": "cat(bullets, sep = \"\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/coord-map.R",
+     "line": 402,
+     "code": "suppressWarnings(mapproj::mapproject("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/geom-boxplot.R",
+     "line": 275,
+     "code": "suppressWarnings({"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/plot.R",
+     "line": 232,
+     "code": "print(asNamespace(\"BrailleR\")$VI(x))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/save.R",
+     "line": 122,
+     "code": "on.exit(utils::capture.output({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/scale-.R",
+     "line": 1180,
+     "code": "domain <- suppressWarnings(transformation$transform(transformation$domain))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/scale-.R",
+     "line": 1758,
+     "code": "new_limits_trans <- suppressWarnings(transformation$transform("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/scale-type.R",
+     "line": 18,
+     "code": "search_env <- c(search_env, list(as_namespace(scale[[1]])))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/summary.R",
+     "line": 35,
+     "code": "cat(wrap(output))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/summary.R",
+     "line": 38,
+     "code": "cat(\"mapping:  \", clist(object@mapping), \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/summary.R",
+     "line": 41,
+     "code": "cat(\"scales:  \", paste(object@scales$input(), collapse = \", \"), \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/summary.R",
+     "line": 46,
+     "code": "cat(\"faceting: \", paste0(vars, collapse = \", \"), \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/summary.R",
+     "line": 49,
+     "code": "cat(\"-----------------------------------\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/summary.R",
+     "line": 52,
+     "code": "print(x)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/summary.R",
+     "line": 53,
+     "code": "cat(\"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/utilities.R",
+     "line": 199,
+     "code": "res <- try(print(force(expr)), TRUE)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "R/utilities.R",
+     "line": 950,
+     "code": "utils::install.packages(pkg)"
+    },
+    {
+     "rule": "r-plain-http-fetch",
+     "path": "data-raw/tx-housing.R",
+     "line": 7,
+     "code": "root <- read_html(\"http://recenter.tamu.edu/Data/hs/\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "icons/icons.R",
+     "line": 12,
+     "code": "on.exit(dev.off())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 3,
+     "code": "out <- suppressWarnings(aes_q(quote(mpg), ~ wt + 1))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 10,
+     "code": "suppressWarnings(expect_equal(aes_string(\"a + b\")$x, quo(a + b)))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 15,
+     "code": "on.exit(options(old))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 18,
+     "code": "suppressWarnings(expect_identical(aes_string(0.4)$x, 0.4))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 23,
+     "code": "suppressWarnings(expect_equal(aes_q(NULL), aes(NULL)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 24,
+     "code": "suppressWarnings(expect_equal(aes_q(x = NULL), aes(NULL)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 25,
+     "code": "suppressWarnings(expect_equal(aes_q(colour = NULL), aes(colour = NULL)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 27,
+     "code": "suppressWarnings(expect_equal(aes_string(NULL), aes(NULL)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 28,
+     "code": "suppressWarnings(expect_equal(aes_string(x = NULL), aes(NULL)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-aes-variants.R",
+     "line": 29,
+     "code": "suppressWarnings(expect_equal(aes_string(colour = NULL), aes(colour = NULL)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-compat-plyr.R",
+     "line": 54,
+     "code": "expect_silent(ggplotGrob(suppressWarnings(ggplot_build(p))))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-coord-sf.R",
+     "line": 461,
+     "code": "grat <- suppressWarnings(sf::st_graticule(df))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-coord-sf.R",
+     "line": 465,
+     "code": "p <- suppressWarnings(layer_grob(ggplot(df) + geom_sf())[[1]])"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-coord-transform.R",
+     "line": 12,
+     "code": "suppressWarnings({"
+    },
+    {
+     "rule": "r-float-equality",
+     "path": "tests/testthat/test-geom-quantile.R",
+     "line": 39,
+     "code": "ggplot_data[ggplot_data$quantile == 0.25, c(\"x\", \"y\")],"
+    },
+    {
+     "rule": "r-float-equality",
+     "path": "tests/testthat/test-geom-quantile.R",
+     "line": 48,
+     "code": "ggplot_data[ggplot_data$quantile == 0.5, c(\"x\", \"y\")],"
+    },
+    {
+     "rule": "r-float-equality",
+     "path": "tests/testthat/test-geom-quantile.R",
+     "line": 57,
+     "code": "ggplot_data[ggplot_data$quantile == 0.75, c(\"x\", \"y\")],"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-geom-smooth.R",
+     "line": 97,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-guide-colorbar.R",
+     "line": 25,
+     "code": "expect_snapshot_error(suppressWarnings(ggplotGrob(p)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-guide-colorbar.R",
+     "line": 29,
+     "code": "expect_snapshot_error(suppressWarnings(ggplotGrob(p)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-legend-draw.R",
+     "line": 127,
+     "code": "suppressWarnings(scale_alpha_discrete()) +"
+    },
+    {
+     "rule": "r-float-equality",
+     "path": "tests/testthat/test-position-dodge2.R",
+     "line": 112,
+     "code": "expect_true(all(d$xmax - d$xmin == 0.75))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-save.R",
+     "line": 3,
+     "code": "on.exit(unlink(path))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-save.R",
+     "line": 15,
+     "code": "on.exit(unlink(path))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-save.R",
+     "line": 35,
+     "code": "on.exit(unlink(path))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-save.R",
+     "line": 53,
+     "code": "on.exit(unlink(path))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-save.R",
+     "line": 73,
+     "code": "on.exit(unlink(path))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-save.R",
+     "line": 112,
+     "code": "on.exit(capture.output(dev.off()))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-scale-.R",
+     "line": 374,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-scale-colour.R",
+     "line": 6,
+     "code": "suppressWarnings(scale_fill_continuous(type = geom_point))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-stat-contour.R",
+     "line": 5,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-stat-contour.R",
+     "line": 16,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-utilities-patterns.R",
+     "line": 83,
+     "code": "on.exit(grDevices::dev.off())"
+    }
+   ]
+  },
+  "gh": {
+   "revision": "0f213cc",
+   "r_files": 34,
+   "scanned": 34,
+   "parse_errors": 0,
+   "counts": {
+    "r-blanket-condition-suppression": 4,
+    "r-pkg-print-cat-for-messages": 1,
+    "r-grow-in-loop": 1
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/fake-github-app.R",
+     "line": 477,
+     "code": "x <- suppressWarnings(as.integer(x))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/gh.R",
+     "line": 551,
+     "code": "capture.output(print(errors[nms], row.names = FALSE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/gh_token.R",
+     "line": 68,
+     "code": "token <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/helper.R",
+     "line": 2,
+     "code": "x <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/helper.R",
+     "line": 12,
+     "code": "x <- tryCatch("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tests/testthat/helper.R",
+     "line": 47,
+     "code": "cfg <- c("
+    }
+   ]
+  },
+  "golem": {
+   "revision": "9938a41",
+   "r_files": 129,
+   "scanned": 129,
+   "parse_errors": 0,
+   "counts": {
+    "r-blanket-condition-suppression": 8,
+    "r-on-exit-without-add": 16,
+    "r-yaml-eval-expr": 2,
+    "r-eval-parse-text": 1,
+    "r-grow-in-loop": 4,
+    "r-pkg-print-cat-for-messages": 3,
+    "r-install-packages-in-code": 8,
+    "r-test-writes-relative-path": 2
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/add_dockerfiles_renv.R",
+     "line": 40,
+     "code": "x <- suppressWarnings({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/add_files.R",
+     "line": 934,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/add_files.R",
+     "line": 1253,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/add_r_files.R",
+     "line": 36,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/boostrap_cli.R",
+     "line": 120,
+     "code": "try("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/boostrap_cli.R",
+     "line": 141,
+     "code": "try("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/create_golem.R",
+     "line": 22,
+     "code": "try("
+    },
+    {
+     "rule": "r-yaml-eval-expr",
+     "path": "R/golem-yaml-utils.R",
+     "line": 28,
+     "code": "conf.eval <- yaml::read_yaml("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/modules_fn.R",
+     "line": 79,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/modules_fn.R",
+     "line": 546,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/reload.R",
+     "line": 19,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/run_dev.R",
+     "line": 88,
+     "code": "eval("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/use_agent_skills.R",
+     "line": 742,
+     "code": "copied <- c(copied, copied_entry)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/use_agent_skills.R",
+     "line": 770,
+     "code": "patterns <- c("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/use_agent_skills.R",
+     "line": 775,
+     "code": "patterns <- c("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/use_favicon.R",
+     "line": 109,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/use_files_external.R",
+     "line": 215,
+     "code": "on.exit(setwd(old))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/use_files_external_tools.R",
+     "line": 112,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/use_files_internal_tools.R",
+     "line": 58,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/use_readme.R",
+     "line": 36,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/use_recommended.R",
+     "line": 38,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/use_utils.R",
+     "line": 234,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utils.R",
+     "line": 104,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/utils.R",
+     "line": 128,
+     "code": "lines_without_comment <- append("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/utils.R",
+     "line": 245,
+     "code": "cat("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/utils.R",
+     "line": 263,
+     "code": "cat(paste0(..., collapse = \"\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/with_opt.R",
+     "line": 46,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/with_opt.R",
+     "line": 72,
+     "code": "print("
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/mantests/build.R",
+     "line": 20,
+     "code": "install.packages(c(\"pak\"))"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/mantests/build.R",
+     "line": 23,
+     "code": "pak::pak(\"cli\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/mantests/build.R",
+     "line": 27,
+     "code": "pak::pak(\"testthat\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/mantests/build.R",
+     "line": 31,
+     "code": "pak::pak(\"desc\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/mantests/build.R",
+     "line": 35,
+     "code": "pak::pak(\"devtools\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/mantests/build.R",
+     "line": 76,
+     "code": "pak::pak(\"thinkr-open/golem@dev\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/mantests/build.R",
+     "line": 79,
+     "code": "pak::pak("
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/mantests/build.R",
+     "line": 327,
+     "code": "pak::pak(\"cranlogs\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-add_ci_files.R",
+     "line": 314,
+     "code": "writeLines("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-add_r_files.R",
+     "line": 299,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-yaml-eval-expr",
+     "path": "tests/testthat/test-golem-yaml-get.R",
+     "line": 53,
+     "code": "golem_config <- yaml::read_yaml("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-make_dev.R",
+     "line": 119,
+     "code": "try("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-make_dev.R",
+     "line": 141,
+     "code": "suppressMessages(try(expr, silent = TRUE)),"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-modules_fn.R",
+     "line": 63,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-use_files.R",
+     "line": 309,
+     "code": "writeLines(\"stale\", bundle_path)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-use_files_shared_tools.R",
+     "line": 105,
+     "code": "on.exit(unlink(file))"
+    }
+   ]
+  },
+  "plumber": {
+   "revision": "3939205",
+   "r_files": 202,
+   "scanned": 202,
+   "parse_errors": 0,
+   "counts": {
+    "r-on-exit-without-add": 9,
+    "r-pkg-print-cat-for-messages": 12,
+    "r-grow-in-loop": 8,
+    "r-blanket-condition-suppression": 4,
+    "r-eval-parse-text": 5,
+    "r-installed-packages-check": 1,
+    "r-install-packages-in-code": 4,
+    "r-shell-command-from-string": 1,
+    "r-input-to-file-path": 1
+   },
+   "findings": [
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/async.R",
+     "line": 16,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/async.R",
+     "line": 179,
+     "code": "on.exit(env[[name]] <- orig)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/async.R",
+     "line": 188,
+     "code": "on.exit(env[[name]] <- orig)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/async.R",
+     "line": 196,
+     "code": "on.exit(env[[name]] <- orig)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/default-handlers.R",
+     "line": 9,
+     "code": "print(err)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/default-handlers.R",
+     "line": 47,
+     "code": "verbs_allowed <- c(verbs_allowed, endpoint$verbs)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/default-handlers.R",
+     "line": 71,
+     "code": "verbs_allowed <- c(verbs_allowed, m_verbs)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/find-port.R",
+     "line": 58,
+     "code": "port <- suppressWarnings(as.integer(port))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/parse-body.R",
+     "line": 547,
+     "code": "out <- suppressWarnings("
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/plumb-block.R",
+     "line": 120,
+     "code": "eval(parse(text=serMat[1,4]), envir)"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/plumb-block.R",
+     "line": 158,
+     "code": "eval(parse(text=paste0(\"list\", shortSerAttr)), envir)"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/plumb-block.R",
+     "line": 186,
+     "code": "eval(parse(text=parsersMat[1,4]), envir)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/plumb-block.R",
+     "line": 203,
+     "code": "responses <- c(responses, resp)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/plumb-block.R",
+     "line": 230,
+     "code": "tags <- c(tags, t)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/plumb-block.R",
+     "line": 235,
+     "code": "comments <- c(comments, trimws(commentMat[1,2]))"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/plumb-globals.R",
+     "line": 37,
+     "code": "def <- eval(parse(text = def), envir)"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/plumb-globals.R",
+     "line": 43,
+     "code": "def <- eval(parse(text = def), envir)"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "R/plumb.R",
+     "line": 244,
+     "code": "all_pkgs <- installed.packages()[,\"Package\"]"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/plumber.R",
+     "line": 104,
+     "code": "private$filts <- c(private$filts, fil)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/plumber.R",
+     "line": 494,
+     "code": "cat(prefix)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/plumber.R",
+     "line": 496,
+     "code": "cat(\"\\u2514\") # \"|_\""
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/plumber.R",
+     "line": 498,
+     "code": "cat(\"\\u251c\")  # \"+\""
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/plumber.R",
+     "line": 500,
+     "code": "cat(crayon::blue(\"\\u2500\\u2500/\", name, \" (\", verbs, \")\\n\", sep=\"\"), sep=\"\") # \"+--\""
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/plumber.R",
+     "line": 516,
+     "code": "cat(prefix, \"\\u251c\\u2500\\u2500/\", name, \"\\n\", sep=\"\") # \"+--\""
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/plumber.R",
+     "line": 518,
+     "code": "print(node, prefix=childPref, topLevel=FALSE)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/plumber.R",
+     "line": 548,
+     "code": "cat(prefix, \"\\u251c\\u2500\\u2500/\", name, \"\\n\", sep=\"\") # \"+--\""
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/plumber.R",
+     "line": 557,
+     "code": "cat(\"??\")"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/plumber.R",
+     "line": 1243,
+     "code": "filterNames <- c(filterNames, f$name)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/serializer.R",
+     "line": 377,
+     "code": "print(x, ...)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/serializer.R",
+     "line": 392,
+     "code": "cat(x, ...)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/serializer.R",
+     "line": 793,
+     "code": "on.exit(dev_set(old))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/serializer.R",
+     "line": 803,
+     "code": "on.exit(dev_set(old))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/serializer.R",
+     "line": 811,
+     "code": "on.exit(dev_set(old))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/validate_api_spec.R",
+     "line": 62,
+     "code": "cat(\"Plumber Spec: \\n\", as.character(spec), \"\\n\\nOutput:\\n\", output, sep = \"\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "inst/plumber/03-github/plumber.R",
+     "line": 31,
+     "code": "remotes::install_github(\"rstudio/plumber\")"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "inst/plumber/14-future/test-future.R",
+     "line": 40,
+     "code": "system("
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "scripts/revdepcheck.R",
+     "line": 3,
+     "code": "if (!require(\"revdepcheck\")) pak::pkg_install(\"r-lib/revdepcheck\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "scripts/rhub.R",
+     "line": 3,
+     "code": "if (!require(\"rhub\", quietly = TRUE)) install.packages(\"rhub\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-multibytes.R",
+     "line": 6,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tests/testthat/test-options.R",
+     "line": 41,
+     "code": "matches <- c(matches, match)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-parse-body.R",
+     "line": 168,
+     "code": "res <- try(writexl::write_xlsx(r_object, tmp), silent = TRUE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-serializer-htmlwidgets.R",
+     "line": 42,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-zzzz-include.R",
+     "line": 10,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-input-to-file-path",
+     "path": "vignettes/files/apis/07-03-file-unsafe.R",
+     "line": 8,
+     "code": "readLines(path)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "vignettes/files/examples/github.R",
+     "line": 39,
+     "code": "devtools::install_github(\"rstudio/plumber\")"
+    }
+   ]
+  },
+  "pool": {
+   "revision": "a87d5a9",
+   "r_files": 23,
+   "scanned": 23,
+   "parse_errors": 0,
+   "counts": {
+    "r-blanket-condition-suppression": 1,
+    "r-on-exit-without-add": 1
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/pool.R",
+     "line": 316,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/utils.R",
+     "line": 46,
+     "code": "on.exit(DBI::dbDisconnect(con))"
+    }
+   ]
+  },
+  "renv": {
+   "revision": "03eaa7c",
+   "r_files": 368,
+   "scanned": 368,
+   "parse_errors": 0,
+   "counts": {
+    "r-blanket-condition-suppression": 58,
+    "r-on-exit-without-add": 2,
+    "r-pkg-print-cat-for-messages": 9,
+    "r-grow-in-loop": 29,
+    "r-shell-command-from-string": 17,
+    "r-installed-packages-check": 1,
+    "r-rm-list-ls": 2,
+    "r-eval-parse-text": 2,
+    "r-install-packages-in-code": 10,
+    "r-test-writes-relative-path": 15
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/archive.R",
+     "line": 43,
+     "code": "con <- catch(suppressWarnings(gzfile(archive, open = \"rb\")))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/archive.R",
+     "line": 49,
+     "code": "bytes <- catch(suppressWarnings(readBin(con, what = \"raw\", n = 262L)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/archive.R",
+     "line": 67,
+     "code": "suppressWarnings(renv_archive_list_impl(archive))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/archive.R",
+     "line": 101,
+     "code": "suppressWarnings(untar(archive, files = files, exdir = exdir, tar = \"internal\", ...))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/archive.R",
+     "line": 154,
+     "code": "suppressWarnings(untar(archive, files = file, exdir = exdir, tar = \"internal\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/available-packages.R",
+     "line": 117,
+     "code": "suppressWarnings(readRDS(destfile))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/available-packages.R",
+     "line": 125,
+     "code": "suppressWarnings(read.dcf(destfile))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/available-packages.R",
+     "line": 133,
+     "code": "suppressWarnings(read.dcf(destfile))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/backports.R",
+     "line": 13,
+     "code": "info <- suppressWarnings(file.info(paths, extra_cols = FALSE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/bootstrap.R",
+     "line": 594,
+     "code": "on.exit(close(conn))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/cache.R",
+     "line": 186,
+     "code": "cached <- suppressWarnings(renv_cache_synchronize_reusable(cache, record))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/cleanse.R",
+     "line": 35,
+     "code": "info <- suppressWarnings(file.info(dirs, extra_cols = FALSE))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/cli.R",
+     "line": 123,
+     "code": "print(help(method, package = \"renv\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/curl.R",
+     "line": 30,
+     "code": "output <- suppressWarnings("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/dependencies.R",
+     "line": 583,
+     "code": "paths <- c(paths, targets)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/dependencies.R",
+     "line": 1040,
+     "code": "call <- tryCatch(parse(text = value)[[1]], error = function(err) NULL)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/dependencies.R",
+     "line": 1558,
+     "code": "table[[name]] <- c(table[[name]], entry[[1L]])"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/dependencies.R",
+     "line": 2415,
+     "code": "tryCatch(map(engine), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/diagnostics.R",
+     "line": 73,
+     "code": "print(sessionInfo())"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/diagnostics.R",
+     "line": 143,
+     "code": "print(data, max = 10000)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/diagnostics.R",
+     "line": 338,
+     "code": "print(deps)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/download.R",
+     "line": 369,
+     "code": "output <- suppressWarnings("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/download.R",
+     "line": 512,
+     "code": "perlines <- c(perlines, sprintf(\"config = %s\", renv_json_quote(entry)))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/download.R",
+     "line": 520,
+     "code": "all <- c(all, \"next\")"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/download.R",
+     "line": 529,
+     "code": "all <- c(all, perlines, section, writeout)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/download.R",
+     "line": 637,
+     "code": "conn <- pipe(!!piped, open = !!renv_pipe_mode())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/download.R",
+     "line": 642,
+     "code": "tryCatch({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/download.R",
+     "line": 688,
+     "code": "conn <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/download.R",
+     "line": 717,
+     "code": "data <- tryCatch(unserialize(conn), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/download.R",
+     "line": 827,
+     "code": "copied <- suppressWarnings(file.copy(path, destfile))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/download.R",
+     "line": 884,
+     "code": "status <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/download.R",
+     "line": 893,
+     "code": "output <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/embed.R",
+     "line": 114,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/equip-macos.R",
+     "line": 115,
+     "code": "status <- system(command, input = password)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/equip.R",
+     "line": 124,
+     "code": "status <- suppressWarnings(system2(\"cmd\", args, stdout = FALSE, stderr = FALSE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/files.R",
+     "line": 385,
+     "code": "suppressWarnings(file.info(paths, extra_cols = extra_cols))"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/files.R",
+     "line": 449,
+     "code": "conn <- pipe(command, open = \"rb\", encoding = \"native.enc\")"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/files.R",
+     "line": 623,
+     "code": "shell(command)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/git.R",
+     "line": 24,
+     "code": "output <- suppressWarnings(system2(\"git\", args, stdout = TRUE, stderr = FALSE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/git.R",
+     "line": 40,
+     "code": "status <- suppressWarnings(system2(\"git\", args, stdout = FALSE, stderr = FALSE))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 67,
+     "code": "queue <- c(queue, as.list(deps))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 96,
+     "code": "queue <- c(queue, as.list(deps))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 315,
+     "code": "deps <- c(deps, rdeps)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 970,
+     "code": "seen <- c(seen, package)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 973,
+     "code": "queue <- c(queue, setdiff(intersect(more, names(external)), seen))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 988,
+     "code": "deps <- c(deps, value$Package)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 998,
+     "code": "required <- c(required, value$Package)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1026,
+     "code": "requirements[[pkg]] <- c(requirements[[pkg]], list(explicit[i, ]))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1039,
+     "code": "requirements[[pkg]] <- c(requirements[[pkg]], list(explicit[i, ]))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1168,
+     "code": "messages <- c(messages, msg)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1234,
+     "code": "deps <- c(deps, pkgs)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1248,
+     "code": "deps <- c(deps, renv_graph_print_children(record, records, fields))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1316,
+     "code": "revadj[[dep]] <- c(revadj[[dep]], pkg)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1343,
+     "code": "result <- c(result, current)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1348,
+     "code": "queue <- c(queue, dependent)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1384,
+     "code": "waves <- c(waves, list(remaining))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1388,
+     "code": "waves <- c(waves, list(ready))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/graph.R",
+     "line": 1415,
+     "code": "result[[package]] <- tryCatch("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 1972,
+     "code": "fallbacks <- c(fallbacks, pkg)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/graph.R",
+     "line": 2609,
+     "code": "data <- tryCatch(unserialize(worker$conn), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/graph.R",
+     "line": 2666,
+     "code": "blocked <- c(blocked, pending)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/graph.R",
+     "line": 3164,
+     "code": "install <- expr(suppressWarnings(system(!!command, intern = TRUE)))"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/graph.R",
+     "line": 3164,
+     "code": "install <- expr(suppressWarnings(system(!!command, intern = TRUE)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/graph.R",
+     "line": 3266,
+     "code": "request <- tryCatch(unserialize(conn), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/graph.R",
+     "line": 3507,
+     "code": "status <- suppressWarnings(utils::untar(path, exdir = unpackdir, tar = tar))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/graph.R",
+     "line": 3600,
+     "code": "output <- suppressWarnings(system2(method, args, stdout = TRUE, stderr = TRUE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/install.R",
+     "line": 826,
+     "code": "output <- suppressWarnings(system2("
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "R/installed-packages.R",
+     "line": 11,
+     "code": "packages <- installed.packages(lib.loc = lib.loc, priority = priority)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/load.R",
+     "line": 910,
+     "code": "print(status)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/lock.R",
+     "line": 269,
+     "code": "pid <- suppressWarnings(as.integer(props[[\"Pid\"]]))"
+    },
+    {
+     "rule": "r-rm-list-ls",
+     "path": "R/lockfile-write.R",
+     "line": 14,
+     "code": "rm(list = ls(the$lockfile_state), envir = the$lockfile_state)"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/methods.R",
+     "line": 42,
+     "code": "replacement <- eval(parse(text = alt), envir = envir)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/package.R",
+     "line": 129,
+     "code": "files <- catch(suppressWarnings(method(path)))"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "R/pak.R",
+     "line": 208,
+     "code": "result <- pak$pkg_install("
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "R/pak.R",
+     "line": 352,
+     "code": "result <- pak$pkg_install("
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "R/pak.R",
+     "line": 432,
+     "code": "result <- pak$pkg_install("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/pak.R",
+     "line": 465,
+     "code": "remaining <- c(remaining, package)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/pak.R",
+     "line": 475,
+     "code": "queue <- c(queue, intersect(missing, names(records)))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/pak.R",
+     "line": 481,
+     "code": "remaining <- c(remaining, package)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/pak.R",
+     "line": 496,
+     "code": "pending <- c(pending, package)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/pipe.R",
+     "line": 14,
+     "code": "pipe(command, open = renv_pipe_mode(), encoding = encoding)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/platform-record.R",
+     "line": 211,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/ppm.R",
+     "line": 259,
+     "code": "major <- suppressWarnings(as.integer(version))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/r.R",
+     "line": 23,
+     "code": "suppressWarnings(system2(R(), args, ...))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/records.R",
+     "line": 120,
+     "code": "print(record)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/remotes.R",
+     "line": 580,
+     "code": "status <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/retrieve.R",
+     "line": 491,
+     "code": "suppressWarnings(file.copy(file, copy)) &&"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/retrieve.R",
+     "line": 710,
+     "code": "system(command, ignore.stderr = silent)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/retrieve.R",
+     "line": 926,
+     "code": "system(command)"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/snapshot.R",
+     "line": 1345,
+     "code": "filter <- eval(parse(text = filter), envir = baseenv())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/socket.R",
+     "line": 54,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/status.R",
+     "line": 262,
+     "code": "print(issues, row.names = FALSE, right = FALSE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/sysreqs.R",
+     "line": 620,
+     "code": "result <- suppressWarnings(system(command, intern = TRUE))"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/sysreqs.R",
+     "line": 620,
+     "code": "result <- suppressWarnings(system(command, intern = TRUE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/sysreqs.R",
+     "line": 798,
+     "code": "output <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/system.R",
+     "line": 19,
+     "code": "status <- suppressWarnings("
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/system.R",
+     "line": 21,
+     "code": "system(command, ignore.stdout = quiet, ignore.stderr = quiet)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/system.R",
+     "line": 40,
+     "code": "output <- suppressWarnings("
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/system.R",
+     "line": 42,
+     "code": "system(command, intern = TRUE)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/tempdir.R",
+     "line": 19,
+     "code": "status <- system(script, ignore.stdout = TRUE, ignore.stderr = TRUE)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/tests.R",
+     "line": 100,
+     "code": "print(dbs)"
+    },
+    {
+     "rule": "r-rm-list-ls",
+     "path": "R/update.R",
+     "line": 515,
+     "code": "rm("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/utils.R",
+     "line": 528,
+     "code": "print(summaryRprof(profile))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/xcode.R",
+     "line": 10,
+     "code": "status <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/zzz.R",
+     "line": 106,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "inst/resources/activate.R",
+     "line": 757,
+     "code": "on.exit(close(conn))"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/helper-scope.R",
+     "line": 46,
+     "code": "writeLines(code, \"dependencies.R\")"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tests/testthat/helper-setup.R",
+     "line": 301,
+     "code": "built <- c(built, src)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "tests/testthat/resources/pacman.R",
+     "line": 3,
+     "code": "pacman::p_load(a)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "tests/testthat/resources/pacman.R",
+     "line": 4,
+     "code": "pacman::p_load(\"b\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "tests/testthat/resources/pacman.R",
+     "line": 7,
+     "code": "pacman::p_load(char = \"i\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "tests/testthat/resources/pacman.R",
+     "line": 10,
+     "code": "pacman::p_load(A, character.only = TRUE)"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-archive.R",
+     "line": 218,
+     "code": "saveRDS(list(a = 1), \"packages.rds\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-archive.R",
+     "line": 219,
+     "code": "saveRDS(list(a = 1), \"PACKAGES.rds\", compress = \"xz\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-archive.R",
+     "line": 220,
+     "code": "saveRDS(list(a = 1), \"database.rds\", compress = \"bzip2\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-archive.R",
+     "line": 260,
+     "code": "saveRDS(list(a = 1), \"database.rds\", compress = \"zstd\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-available-packages.R",
+     "line": 648,
+     "code": "suppressWarnings(renv_available_packages_latest(\"gravy\", type = \"binary\")),"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "tests/testthat/test-bioconductor.R",
+     "line": 37,
+     "code": "BiocManager::install("
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-bioconductor.R",
+     "line": 139,
+     "code": "writeLines(\"library(BiocGenerics)\", \"dependencies.R\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-bootstrap.R",
+     "line": 215,
+     "code": "expect_null(suppressWarnings("
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "tests/testthat/test-cache.R",
+     "line": 493,
+     "code": "system(paste(\"setfacl -m g::-\", renv_shell_path(installpath)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-clean.R",
+     "line": 19,
+     "code": "suppressWarnings(install(\"toast\"))"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-dependencies.R",
+     "line": 7,
+     "code": "writeLines(\"library(utils)\", \"deps.R\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-dependencies.R",
+     "line": 14,
+     "code": "writeLines(\"PackageUseDevtools: Yes\", \"project.Rproj\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-dependencies.R",
+     "line": 249,
+     "code": "writeLines(\"*.R\", \".renvignore\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-graph-binary.R",
+     "line": 453,
+     "code": "defer(try(close(lock), silent = TRUE))"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-infrastructure.R",
+     "line": 84,
+     "code": "writeLines(before, \".Rbuildignore\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-load.R",
+     "line": 111,
+     "code": "save(value, file = \".RData\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-lock.R",
+     "line": 81,
+     "code": "output <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-lock.R",
+     "line": 113,
+     "code": "tryCatch({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-lock.R",
+     "line": 130,
+     "code": "status <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-lock.R",
+     "line": 193,
+     "code": "status <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-lock.R",
+     "line": 261,
+     "code": "status <- suppressWarnings("
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "tests/testthat/test-python.R",
+     "line": 186,
+     "code": "system(cmd, ignore.stdout = TRUE, ignore.stderr = TRUE)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "tests/testthat/test-python.R",
+     "line": 196,
+     "code": "system(cmd, ignore.stdout = TRUE, ignore.stderr = TRUE)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "tests/testthat/test-python.R",
+     "line": 200,
+     "code": "status <- system(cmd, ignore.stdout = TRUE, ignore.stderr = TRUE)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "tests/testthat/test-python.R",
+     "line": 208,
+     "code": "status <- system(cmd, ignore.stdout = TRUE, ignore.stderr = TRUE)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "tests/testthat/test-snapshot.R",
+     "line": 712,
+     "code": "quietly(pak$pkg_install(\"toast\"))"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "tests/testthat/test-snapshot.R",
+     "line": 735,
+     "code": "suppressMessages(pak$pkg_install(\"bioc::Biobase\"))"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-snapshot.R",
+     "line": 774,
+     "code": "writeLines(c(\"Imports: egg\", \"Suggests: bread\"), \"DESCRIPTION\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-snapshot.R",
+     "line": 797,
+     "code": "writeLines(\"library(egg)\", \"dependencies.R\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-snapshot.R",
+     "line": 992,
+     "code": "suppressWarnings(snapshot())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-socket.R",
+     "line": 383,
+     "code": "data <- tryCatch(unserialize(conns[[pkg]]), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-vendor.R",
+     "line": 191,
+     "code": "saveRDS(deps, file = \"dependencies.rds\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/test-vendor.R",
+     "line": 222,
+     "code": "saveRDS(result, file = \"embedded.rds\")"
+    }
+   ]
+  },
+  "rhino": {
+   "revision": "02031ed",
+   "r_files": 64,
+   "scanned": 64,
+   "parse_errors": 0,
+   "counts": {
+    "r-eval-parse-text": 2,
+    "r-pkg-write-outside-tempdir": 2,
+    "r-pkg-print-cat-for-messages": 1,
+    "r-on-exit-without-add": 3,
+    "r-shiny-prefer-observeevent": 1,
+    "r-shiny-reactive-defined-in-observer": 1,
+    "r-install-packages-in-code": 1
+   },
+   "findings": [
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/app.R",
+     "line": 268,
+     "code": "eval(parse("
+    },
+    {
+     "rule": "r-pkg-write-outside-tempdir",
+     "path": "R/dependencies.R",
+     "line": 24,
+     "code": "writeLines(deps, \"dependencies.R\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/tools.R",
+     "line": 214,
+     "code": "print(lints)"
+    },
+    {
+     "rule": "r-pkg-write-outside-tempdir",
+     "path": "R/tools.R",
+     "line": 592,
+     "code": "writeLines(loader_lines, \"box_loader.R\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/tools.R",
+     "line": 682,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "pkgdown/build.R",
+     "line": 14,
+     "code": "on.exit(fs::dir_delete(temp_repo))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "pkgdown/build.R",
+     "line": 49,
+     "code": "on.exit(system2(\"git\", c(\"-C\", repo, \"worktree\", \"remove\", \"--force\", build_dir))) # NOTE: --force because we overwrite extra.css"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "tests/e2e/app-files/hello.R",
+     "line": 27,
+     "code": "shiny$observe({"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "tests/e2e/app-files/hello.R",
+     "line": 36,
+     "code": "shiny$observeEvent("
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "tests/e2e/test-lint-r.R",
+     "line": 1,
+     "code": "install.packages(c(\"treesitter\", \"treesitter.r\"))"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "tests/testthat/test-app.R",
+     "line": 107,
+     "code": "server <- eval(parse("
+    }
+   ]
+  },
+  "rlang": {
+   "revision": "b4a2a05",
+   "r_files": 160,
+   "scanned": 160,
+   "parse_errors": 0,
+   "counts": {
+    "r-on-exit-without-add": 17,
+    "r-pkg-print-cat-for-messages": 5,
+    "r-install-packages-in-code": 2,
+    "r-blanket-condition-suppression": 5
+   },
+   "findings": [
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/c-lib.R",
+     "line": 19,
+     "code": "on.exit(fs::dir_delete(rlang_path))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/cnd.R",
+     "line": 638,
+     "code": "print(x, backtrace = FALSE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/eval.R",
+     "line": 200,
+     "code": "on.exit(if (file.exists(file)) file.remove(file))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/parse.R",
+     "line": 96,
+     "code": "on.exit(close(x))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/quo.R",
+     "line": 652,
+     "code": "cat(paste0(lines, \"\\n\"))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/session.R",
+     "line": 295,
+     "code": "cat(question)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "R/session.R",
+     "line": 308,
+     "code": "utils::install.packages(missing_pkgs)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/standalone-cli.R",
+     "line": 490,
+     "code": "on.exit(options(old))"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "R/standalone-downstream-deps.R",
+     "line": 254,
+     "code": "utils::install.packages(pkgs)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/standalone-vctrs.R",
+     "line": 316,
+     "code": "out <- suppressWarnings(as.integer(x))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/trace.R",
+     "line": 1024,
+     "code": "cat(line, \"\\n\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/utils.R",
+     "line": 229,
+     "code": "on.exit(unlink(file))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/utils.R",
+     "line": 288,
+     "code": "on.exit(base::browser(..., skipCalls = skipCalls + 1))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/utils.R",
+     "line": 293,
+     "code": "print(x, ...)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/helper-locale.R",
+     "line": 60,
+     "code": "on.exit(poke_ctype_locale(old_locale))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/helper-performance.R",
+     "line": 4,
+     "code": "on.exit(unlink(f))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/helper-rlang.R",
+     "line": 20,
+     "code": "suppressWarnings(system2("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/helper-rlang.R",
+     "line": 70,
+     "code": "out <- suppressWarnings(system2("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/helper-trace.R",
+     "line": 45,
+     "code": "on.exit(file.remove(out_file))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-c-api.R",
+     "line": 586,
+     "code": "on.exit(use_local_precious_list(old))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-c-api.R",
+     "line": 599,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-cnd-abort.R",
+     "line": 20,
+     "code": "on.exit(unlink(file))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-cnd-entrace.R",
+     "line": 361,
+     "code": "suppressWarnings({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-cnd-signal.R",
+     "line": 355,
+     "code": "on.exit(reset_warning_verbosity(\"test_reset_verbosity\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-hash.R",
+     "line": 248,
+     "code": "on.exit(removeClass(\"HashTestS4\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-hash.R",
+     "line": 258,
+     "code": "on.exit(removeClass(\"HashTestS4Num\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-session.R",
+     "line": 287,
+     "code": "cat(tryCatch("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-state.R",
+     "line": 36,
+     "code": "on.exit(\"existing\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-trace.R",
+     "line": 365,
+     "code": "on.exit(unlink(to))"
+    }
+   ]
+  },
+  "rsconnect": {
+   "revision": "f93bf58",
+   "r_files": 151,
+   "scanned": 152,
+   "parse_errors": 0,
+   "counts": {
+    "r-blanket-condition-suppression": 23,
+    "r-pkg-print-cat-for-messages": 21,
+    "r-grow-in-loop": 7,
+    "r-rm-list-ls": 2,
+    "r-tls-verification-disabled": 2,
+    "r-input-to-code-execution": 2,
+    "r-on-exit-without-add": 1
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/accounts.R",
+     "line": 534,
+     "code": "user <- tryCatch(currentUser(client), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/accounts.R",
+     "line": 763,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/appMetadata-quarto.R",
+     "line": 37,
+     "code": "json <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/appMetadata-quarto.R",
+     "line": 48,
+     "code": "json <- suppressWarnings("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/applications.R",
+     "line": 185,
+     "code": "cat(logs)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/bundle.R",
+     "line": 55,
+     "code": "profileLockfile <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/bundle.R",
+     "line": 189,
+     "code": "lockfile <- suppressWarnings(renv::lockfile_read(project = appDir))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/bundleFiles.R",
+     "line": 157,
+     "code": "children <- append(children, file.path(name, out$contents))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/bundleFiles.R",
+     "line": 161,
+     "code": "children <- append(children, name)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/client-connect.R",
+     "line": 163,
+     "code": "cat(paste0(messages, \"\\n\", collapse = \"\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/client-connectCloud.R",
+     "line": 582,
+     "code": "allItems <- c(allItems, response$data)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/client-identityFederation.R",
+     "line": 18,
+     "code": "token <- tryCatch(rstudioapi::getIdentityToken(), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/client-identityFederation.R",
+     "line": 35,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/client-shinyapps.R",
+     "line": 153,
+     "code": "cat(\"Waiting for task: \", taskId, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/client-shinyapps.R",
+     "line": 166,
+     "code": "cat(\"  \", status$status, \": \", status$description, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/client.R",
+     "line": 76,
+     "code": "results <- append(results, response[[listName]])"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/client.R",
+     "line": 126,
+     "code": "results <- append(results, response[[listName]])"
+    },
+    {
+     "rule": "r-rm-list-ls",
+     "path": "R/cookies.R",
+     "line": 36,
+     "code": "rm(list = ls(envir = .cookieStore), envir = .cookieStore)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/cookies.R",
+     "line": 243,
+     "code": "cat(\"Cookies:\", \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/cookies.R",
+     "line": 246,
+     "code": "print(get(host, envir = .cookieStore))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/cookies.R",
+     "line": 248,
+     "code": "print(\"None\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/deployApp.R",
+     "line": 368,
+     "code": "cat(\"----- Deployment error -----\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/deployApp.R",
+     "line": 369,
+     "code": "cat(geterrmessage(), \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/deployApp.R",
+     "line": 370,
+     "code": "cat(\"----- Error stack trace -----\\n\")"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/deployApp.R",
+     "line": 433,
+     "code": "missingFiles <- c(missingFiles, file)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/deployApp.R",
+     "line": 469,
+     "code": "newer <- tryCatch(checkForNewerVersion(), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/deployApp.R",
+     "line": 719,
+     "code": "settings <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/deployApp.R",
+     "line": 748,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/deployApp.R",
+     "line": 749,
+     "code": "suppressWarnings(utils::compareVersion(version, minimum)) < 0,"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/deployApp.R",
+     "line": 854,
+     "code": "users <- suppressWarnings(authorizedUsers(appDir))"
+    },
+    {
+     "rule": "r-tls-verification-disabled",
+     "path": "R/http-httr2.R",
+     "line": 34,
+     "code": "req <- httr2::req_options(req, ssl_verifypeer = FALSE)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/http-libcurl.R",
+     "line": 87,
+     "code": "cat(paste0("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/http-libcurl.R",
+     "line": 95,
+     "code": "cat(paste0(\">> \", lines, \"\\n\", collapse = \"\"))"
+    },
+    {
+     "rule": "r-tls-verification-disabled",
+     "path": "R/http-libcurl.R",
+     "line": 129,
+     "code": "curl::handle_setopt(handle, ssl_verifypeer = FALSE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/http.R",
+     "line": 209,
+     "code": "newer <- tryCatch(checkForNewerVersion(), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/http.R",
+     "line": 486,
+     "code": "cat("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/http.R",
+     "line": 736,
+     "code": "setCookies <- c(setCookies, header$value)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/http.R",
+     "line": 759,
+     "code": "cat(paste0(\">> \", content, \"\\n\"))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/lint.R",
+     "line": 140,
+     "code": "cat(paste(header, collapse = \"\\n\"))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/lint.R",
+     "line": 164,
+     "code": "cat(paste(x$message, collapse = \"\\n\"))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/lint.R",
+     "line": 198,
+     "code": "print(lintResults)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/utils.R",
+     "line": 28,
+     "code": "cat(status)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/version-check.R",
+     "line": 24,
+     "code": "packages <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/version-check.R",
+     "line": 44,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/version-check.R",
+     "line": 82,
+     "code": "!is.null(tryCatch(package_version(x), error = function(e) NULL))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/version-check.R",
+     "line": 133,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/version-check.R",
+     "line": 156,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/zzz.R",
+     "line": 34,
+     "code": "newer <- tryCatch(checkForNewerVersion(pkgname), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "inst/examples/diamonds/server.R",
+     "line": 11,
+     "code": "p <- ggplot(dataset(), aes_string(x = input$x, y = input$y)) +"
+    },
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "inst/examples/diamonds/server.R",
+     "line": 15,
+     "code": "p <- p + aes_string(color = input$color)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "tests/testthat/packages/latin1package/R/hello.R",
+     "line": 2,
+     "code": "print(\"Hello, world!\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "tests/testthat/packages/utf8package/R/hello.R",
+     "line": 2,
+     "code": "print(\"Hello, world!\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "tests/testthat/packages/windows1251package/R/hello.R",
+     "line": 2,
+     "code": "print(\"Hello, world!\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-auth.R",
+     "line": 572,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-auth.R",
+     "line": 652,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-auth.R",
+     "line": 1002,
+     "code": "cnd <- suppressWarnings("
+    },
+    {
+     "rule": "r-rm-list-ls",
+     "path": "tests/testthat/test-version-check.R",
+     "line": 172,
+     "code": "rm(list = ls(versionCheckCache), envir = versionCheckCache)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-writeManifest.R",
+     "line": 708,
+     "code": "on.exit(unlink(bundlePath))"
+    }
+   ]
+  },
+  "testthat": {
+   "revision": "8c88dba",
+   "r_files": 264,
+   "scanned": 265,
+   "parse_errors": 0,
+   "counts": {
+    "r-pkg-print-cat-for-messages": 17,
+    "r-blanket-condition-suppression": 13,
+    "r-on-exit-without-add": 3,
+    "r-grow-in-loop": 5,
+    "r-pkg-write-outside-tempdir": 1,
+    "r-shiny-superassign-in-server": 1,
+    "r-eval-parse-text": 1,
+    "r-install-packages-in-code": 1,
+    "r-test-writes-relative-path": 2,
+    "r-shell-command-from-string": 1
+   },
+   "findings": [
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/auto-test.R",
+     "line": 49,
+     "code": "cat(\"Changed code: \", paste0(basename(code), collapse = \", \"), \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/auto-test.R",
+     "line": 50,
+     "code": "cat(\"Rerunning all tests\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/auto-test.R",
+     "line": 55,
+     "code": "cat(\"Rerunning tests: \", paste0(basename(tests), collapse = \", \"), \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/auto-test.R",
+     "line": 110,
+     "code": "cat(\"Changed code: \", paste0(basename(code), collapse = \", \"), \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/auto-test.R",
+     "line": 111,
+     "code": "cat(\"Rerunning all tests\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/auto-test.R",
+     "line": 120,
+     "code": "cat(\"Rerunning tests: \", paste0(basename(tests), collapse = \", \"), \"\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/capture-output.R",
+     "line": 73,
+     "code": "print(x)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/edition.R",
+     "line": 18,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/evaluate-promise.R",
+     "line": 44,
+     "code": "withr::with_output_sink(path, print(result$value), append = TRUE)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/expect-self-test.R",
+     "line": 165,
+     "code": "cat(cli::style_bold(\"Failed expectation:\\n\"))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/expect-self-test.R",
+     "line": 166,
+     "code": "cat(exp$message, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/extract.R",
+     "line": 111,
+     "code": "cat(\"Saving \", problems_path, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/mock2.R",
+     "line": 256,
+     "code": "cat(obj_address(env), \": \", env_name(env), \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/otel.R",
+     "line": 69,
+     "code": "on.exit(otel_cache_tracer())"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/parallel-taskq.R",
+     "line": 100,
+     "code": "lns <- c(lns, strsplit(inc, \"\\n\", fixed = TRUE)[[1]])"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/parallel-taskq.R",
+     "line": 104,
+     "code": "private$tasks$startup[[i]] <- c(private$tasks$startup[[i]], lns)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/parallel.R",
+     "line": 90,
+     "code": "ncpus <- suppressWarnings(as.integer(ncpus))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/parallel.R",
+     "line": 103,
+     "code": "ncpus <- suppressWarnings(as.integer(ncpus))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/parallel.R",
+     "line": 187,
+     "code": "files[[m$filename]] <- append(files[[m$filename]], list(m))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/parallel.R",
+     "line": 330,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/parallel.R",
+     "line": 333,
+     "code": "topoll <- c(topoll, i)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/parallel.R",
+     "line": 364,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/parallel.R",
+     "line": 367,
+     "code": "topoll <- c(topoll, i)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/parallel.R",
+     "line": 385,
+     "code": "tryCatch(tasks$worker[[i]]$kill_tree(), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/parallel.R",
+     "line": 387,
+     "code": "tryCatch(tasks$worker[[i]]$kill(), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/reporter-check.R",
+     "line": 30,
+     "code": "try(save_test(result$srcref, \"_problems\"), silent = TRUE)"
+    },
+    {
+     "rule": "r-pkg-write-outside-tempdir",
+     "path": "R/reporter-check.R",
+     "line": 71,
+     "code": "saveRDS(problems, \"testthat-problems.rds\", version = 2)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/reporter-zzz.R",
+     "line": 51,
+     "code": "cat(conditionMessage(cnd), \"\\n\")"
+    },
+    {
+     "rule": "r-shiny-superassign-in-server",
+     "path": "R/snapshot-manage.R",
+     "line": 120,
+     "code": "handled[[i()]] <<- TRUE"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/snapshot-value.R",
+     "line": 98,
+     "code": "eval(parse(text = x), env)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/snapshot.R",
+     "line": 462,
+     "code": "cat(cli::rule(\"Snapshot\"), \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/snapshot.R",
+     "line": 466,
+     "code": "cat(message, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/snapshot.R",
+     "line": 467,
+     "code": "cat(cli::rule(), \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/source.R",
+     "line": 47,
+     "code": "withr::defer(try(close(con), silent = TRUE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/test-compiled-code.R",
+     "line": 429,
+     "code": "resolved <- tryCatch("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/test-that.R",
+     "line": 177,
+     "code": "cat(\"\\n\")"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "tests/test-catch.R",
+     "line": 61,
+     "code": "install.packages(pkgs = pkgPath, repos = NULL, type = \"source\")"
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/setup.R",
+     "line": 1,
+     "code": "writeLines("
+    },
+    {
+     "rule": "r-test-writes-relative-path",
+     "path": "tests/testthat/setup.R",
+     "line": 5,
+     "code": "writeLines("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-expect-condition.R",
+     "line": 112,
+     "code": "expect_warning(suppressWarnings(warning(\"foo\")), NA)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-expect-known.R",
+     "line": 57,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-snapshot-reporter.R",
+     "line": 195,
+     "code": "suppressWarnings({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-srcrefs.R",
+     "line": 73,
+     "code": "on.exit({stop(\"Error\")})        # line 2"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-srcrefs.R",
+     "line": 81,
+     "code": "on.exit(stop(\"Error\"))          # line 2"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "tests/testthat/test-watcher.R",
+     "line": 58,
+     "code": "system(paste0(\"bash -c 'sleep 1;\", command, \"'\"), wait = FALSE)"
+    }
+   ]
+  }
+ }
+}

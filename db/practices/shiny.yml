@@ -417,7 +417,8 @@
   severity: high
   semgrep_feasibility: medium
   rationale: >
-    Shiny escapes text by default. `HTML()` tells it the string is already
+    Shiny escapes text by default. `HTML()` (and `JS()`, `tags$script()`
+    for JavaScript) tells it the string is already
     safe markup, so wrapping an input (or anything pasted from one) in
     `HTML()` lets a user inject `<script>` that runs in other users'
     browsers when the content is shared (comments, saved notes) - stored
@@ -442,6 +443,21 @@
             HTML(input$comment)
           })
         }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- DT::renderDT(DT::datatable(
+            df,
+            options = list(rowCallback = DT::JS(input$row_callback))
+          ))
+        }
+      note: JS() marks a string as JavaScript to run in the browser.
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tracker <- renderUI(tags$script(sprintf("track('%s');", input$page)))
+        }
+      note: Text inside a script tag is not escaped; a quote in the value ends the string.
   good:
     - path: app.R
       code: |
@@ -453,6 +469,12 @@
         server <- function(input, output, session) {
           output$comment <- renderUI(HTML(htmltools::htmlEscape(input$comment)))
         }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$help <- renderUI(HTML(readLines("www/help.html")))
+        }
+      note: Near miss. Static markup shipped with the app is fine in HTML().
 
 - id: shiny.dt-escape-false
   title: Keep `DT::datatable(escape = TRUE)` for data that may contain user content
@@ -703,5 +725,46 @@
         server <- function(input, output, session) {
           observeEvent(input$min, {
             updateNumericInput(session, "max", value = input$min + 10)
+          })
+        }
+
+- id: shiny.sanitize-errors-disabled
+  title: Don't turn off Shiny's error sanitising in deployed apps
+  category: security
+  contexts: [shiny]
+  tags: [information-disclosure, errors, configuration]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    Error messages can contain file paths, SQL text, connection strings and
+    data. With `options(shiny.sanitize.errors = FALSE)` they are shown to
+    every visitor. Leave sanitising on (Posit Connect and Shiny Server turn
+    it on), and use `stop(safeError(...))` for the messages users should
+    see.
+  sources:
+    - ref: shiny-sanitize-errors
+      locator: "Sanitizing error messages"
+    - ref: cwe
+      locator: "CWE-209 Generation of Error Message Containing Sensitive Information"
+      url: https://cwe.mitre.org/data/definitions/209.html
+  bad:
+    - path: app.R
+      code: |
+        options(shiny.sanitize.errors = FALSE)
+        shinyApp(ui, server)
+    - path: app.R
+      code: |
+        shinyApp(ui, server, options = list(shiny.sanitize.errors = FALSE))
+  good:
+    - path: app.R
+      code: |
+        options(shiny.sanitize.errors = TRUE)
+        shinyApp(ui, server)
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- renderTable({
+            if (!nzchar(input$id)) stop(safeError("Enter an ID"))
+            lookup(input$id)
           })
         }

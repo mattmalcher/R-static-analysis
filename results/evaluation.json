@@ -258,7 +258,12 @@
      }
     }
    },
-   "cross_hits": []
+   "cross_hits": [
+    {
+     "snippet": "security.request-to-deserialization/bad-1",
+     "kind": "bad"
+    }
+   ]
   },
   "r-equals-na": {
    "file": "rules/lintr-overlap/lintr-overlap.yaml",
@@ -332,6 +337,10 @@
    },
    "cross_hits": [
     {
+     "snippet": "security.request-to-code-execution/bad-1",
+     "kind": "bad"
+    },
+    {
      "snippet": "shiny.eval-user-code/bad-1",
      "kind": "bad"
     }
@@ -342,13 +351,13 @@
    "primary": {
     "counts": {
      "TP": 2,
-     "TN": 2
+     "TN": 3
     },
     "entries": {
      "correct.factor-to-numeric": {
       "counts": {
        "TP": 2,
-       "TN": 2
+       "TN": 3
       },
       "wrong": []
      }
@@ -488,6 +497,271 @@
    },
    "cross_hits": []
   },
+  "r-hardcoded-password-check": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 5
+    },
+    "entries": {
+     "security.hardcoded-password-check": {
+      "counts": {
+       "TP": 2,
+       "TN": 5
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-input-to-code-execution": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 11,
+     "TN": 8
+    },
+    "entries": {
+     "shiny.eval-user-code": {
+      "counts": {
+       "TP": 4,
+       "TN": 2
+      },
+      "wrong": []
+     },
+     "shiny.string-code-from-input": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     },
+     "shiny.glue-user-template": {
+      "counts": {
+       "TP": 1,
+       "TN": 2
+      },
+      "wrong": []
+     },
+     "security.request-to-code-execution": {
+      "counts": {
+       "TP": 4,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-input-to-deserialization": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 2
+    },
+    "entries": {
+     "security.request-to-deserialization": {
+      "counts": {
+       "TP": 3,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": [
+    {
+     "snippet": "security.deserialize-untrusted/bad-3",
+     "kind": "bad"
+    }
+   ]
+  },
+  "r-input-to-dynamic-call": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "security.request-chooses-function": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-input-to-file-path": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 4,
+     "TN": 6
+    },
+    "entries": {
+     "security.path-traversal": {
+      "counts": {
+       "TP": 4,
+       "TN": 6
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": [
+    {
+     "snippet": "shiny.upload-original-filename/bad-1",
+     "kind": "bad"
+    },
+    {
+     "snippet": "shiny.upload-original-filename/bad-2",
+     "kind": "bad"
+    }
+   ]
+  },
+  "r-input-to-html": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 4,
+     "TN": 3
+    },
+    "entries": {
+     "shiny.html-from-input": {
+      "counts": {
+       "TP": 4,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-input-to-shell-command": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 4,
+     "TN": 4
+    },
+    "entries": {
+     "security.request-to-shell-command": {
+      "counts": {
+       "TP": 4,
+       "TN": 4
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-input-to-sql": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "security.sql-from-request": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-input-to-url-fetch": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "security.request-chooses-url": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-insecure-package-repo": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 4,
+     "TN": 2
+    },
+    "entries": {
+     "security.insecure-package-repo": {
+      "counts": {
+       "TP": 4,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
   "r-install-packages-in-code": {
    "file": "rules/r/reproducibility.yaml",
    "primary": {
@@ -509,7 +783,16 @@
     "counts": {},
     "entries": {}
    },
-   "cross_hits": []
+   "cross_hits": [
+    {
+     "snippet": "security.insecure-package-repo/bad-1",
+     "kind": "bad"
+    },
+    {
+     "snippet": "security.insecure-package-repo/good-1",
+     "kind": "good"
+    }
+   ]
   },
   "r-installed-packages-check": {
    "file": "rules/r/package.yaml",
@@ -555,7 +838,12 @@
     "counts": {},
     "entries": {}
    },
-   "cross_hits": []
+   "cross_hits": [
+    {
+     "snippet": "security.sql-string-building/good-5",
+     "kind": "good"
+    }
+   ]
   },
   "r-pkg-library-in-package": {
    "file": "rules/lintr-overlap/lintr-overlap.yaml",
@@ -809,6 +1097,105 @@
    },
    "cross_hits": []
   },
+  "r-plumber-endpoint-arg-to-sink": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "security.plumber-named-endpoint": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-plumber-rds-parser": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "security.plumber-rds-parser": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "FN": 3,
+     "TN": 2
+    },
+    "entries": {
+     "security.request-to-deserialization": {
+      "counts": {
+       "FN": 3,
+       "TN": 2
+      },
+      "wrong": [
+       {
+        "snippet": "security.request-to-deserialization/bad-1",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "security.request-to-deserialization/bad-2",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "security.request-to-deserialization/bad-3",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-predictable-tmp-path": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 2
+    },
+    "entries": {
+     "security.predictable-temp-path": {
+      "counts": {
+       "TP": 3,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
   "r-quit-in-package-or-app": {
    "file": "rules/r/package.yaml",
    "primary": {
@@ -915,6 +1302,38 @@
        "TN": 1
       },
       "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-secret-in-log-output": {
+   "file": "rules/r/injection.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "FN": 1,
+     "TN": 4
+    },
+    "entries": {
+     "security.secret-in-logs": {
+      "counts": {
+       "TP": 3,
+       "FN": 1,
+       "TN": 4
+      },
+      "wrong": [
+       {
+        "snippet": "security.secret-in-logs/bad-3",
+        "outcome": "FN",
+        "known": true,
+        "reason": "The secret is interpolated by glue inside the string literal, which taint analysis can't see into."
+       }
+      ]
      }
     }
    },
@@ -1106,7 +1525,16 @@
      }
     }
    },
-   "cross_hits": []
+   "cross_hits": [
+    {
+     "snippet": "security.plumber-named-endpoint/bad-2",
+     "kind": "bad"
+    },
+    {
+     "snippet": "security.request-to-shell-command/bad-1",
+     "kind": "bad"
+    }
+   ]
   },
   "r-shiny-data-load-in-server": {
    "file": "rules/r/shiny.yaml",
@@ -1142,66 +1570,6 @@
      "shiny.dt-escape-false": {
       "counts": {
        "TP": 1,
-       "TN": 2
-      },
-      "wrong": []
-     }
-    }
-   },
-   "related": {
-    "counts": {},
-    "entries": {}
-   },
-   "cross_hits": []
-  },
-  "r-shiny-input-to-code-execution": {
-   "file": "rules/r/shiny.yaml",
-   "primary": {
-    "counts": {
-     "TP": 7,
-     "TN": 6
-    },
-    "entries": {
-     "shiny.eval-user-code": {
-      "counts": {
-       "TP": 4,
-       "TN": 2
-      },
-      "wrong": []
-     },
-     "shiny.string-code-from-input": {
-      "counts": {
-       "TP": 2,
-       "TN": 2
-      },
-      "wrong": []
-     },
-     "shiny.glue-user-template": {
-      "counts": {
-       "TP": 1,
-       "TN": 2
-      },
-      "wrong": []
-     }
-    }
-   },
-   "related": {
-    "counts": {},
-    "entries": {}
-   },
-   "cross_hits": []
-  },
-  "r-shiny-input-to-html": {
-   "file": "rules/r/shiny.yaml",
-   "primary": {
-    "counts": {
-     "TP": 2,
-     "TN": 2
-    },
-    "entries": {
-     "shiny.html-from-input": {
-      "counts": {
-       "TP": 2,
        "TN": 2
       },
       "wrong": []
@@ -1307,6 +1675,29 @@
      "shiny.output-defined-in-observer": {
       "counts": {
        "TP": 3,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-sanitize-errors-disabled": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "shiny.sanitize-errors-disabled": {
+      "counts": {
+       "TP": 2,
        "TN": 2
       },
       "wrong": []
@@ -1478,13 +1869,13 @@
    "primary": {
     "counts": {
      "TP": 4,
-     "TN": 4
+     "TN": 5
     },
     "entries": {
      "security.sql-string-building": {
       "counts": {
        "TP": 4,
-       "TN": 4
+       "TN": 5
       },
       "wrong": []
      }
@@ -1494,7 +1885,20 @@
     "counts": {},
     "entries": {}
    },
-   "cross_hits": []
+   "cross_hits": [
+    {
+     "snippet": "security.plumber-named-endpoint/bad-3",
+     "kind": "bad"
+    },
+    {
+     "snippet": "security.sql-from-request/bad-1",
+     "kind": "bad"
+    },
+    {
+     "snippet": "security.sql-from-request/good-3",
+     "kind": "good"
+    }
+   ]
   },
   "r-t-f-symbols": {
    "file": "rules/lintr-overlap/lintr-overlap.yaml",
@@ -1692,6 +2096,29 @@
    },
    "cross_hits": []
   },
+  "r-world-writable-permissions": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 4,
+     "TN": 4
+    },
+    "entries": {
+     "security.world-writable-permissions": {
+      "counts": {
+       "TP": 4,
+       "TN": 4
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
   "r-write-to-raw-data": {
    "file": "rules/r/reproducibility.yaml",
    "primary": {
@@ -1714,8 +2141,31 @@
     "entries": {}
    },
    "cross_hits": []
+  },
+  "r-yaml-eval-expr": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "security.yaml-eval-expr": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
   }
  },
  "parse_failures": [],
- "n_snippets": 1085
+ "n_snippets": 1189
 }

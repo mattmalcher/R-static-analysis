@@ -10,8 +10,7 @@
     "r-shiny-reactive-defined-in-observer": 1,
     "r-shiny-prefer-observeevent": 6,
     "r-eval-parse-text": 1,
-    "r-shiny-input-to-code-execution": 1,
-    "r-triple-colon": 2
+    "r-input-to-code-execution": 1
    },
    "findings": [
     {
@@ -57,7 +56,7 @@
      "code": "eval(parse(text = input$expr), envir = shinyEnv)"
     },
     {
-     "rule": "r-shiny-input-to-code-execution",
+     "rule": "r-input-to-code-execution",
      "path": "run-arbitrary-code/app.R",
      "line": 30,
      "code": "eval(parse(text = input$expr), envir = shinyEnv)"
@@ -67,18 +66,6 @@
      "path": "serve-images-files/app.R",
      "line": 45,
      "code": "observe({"
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "serve-images-files/app.R",
-     "line": 71,
-     "code": "shiny:::httpResponse("
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "serve-images-files/app.R",
-     "line": 71,
-     "code": "shiny:::httpResponse("
     },
     {
      "rule": "r-shiny-prefer-observeevent",
@@ -95,7 +82,6 @@
    "parse_errors": 0,
    "counts": {
     "r-pkg-print-cat-for-messages": 2,
-    "r-absolute-user-path": 2,
     "r-blanket-condition-suppression": 21,
     "r-on-exit-without-add": 12,
     "r-grow-in-loop": 7,
@@ -107,18 +93,6 @@
      "path": "R/curl.R",
      "line": 122,
      "code": "cat(curl_opts)"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "R/oauth.R",
-     "line": 282,
-     "code": "\"~/Library/Caches/httr2\""
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "R/oauth.R",
-     "line": 284,
-     "code": "file.path(Sys.getenv(\"XDG_CACHE_HOME\", \"~/.cache\"), \"httr2\")"
     },
     {
      "rule": "r-blanket-condition-suppression",
@@ -388,10 +362,7 @@
    "counts": {
     "r-eval-parse-text": 1,
     "r-blanket-condition-suppression": 20,
-    "r-pkg-print-cat-for-messages": 1,
-    "r-global-state-not-restored": 6,
-    "r-absolute-user-path": 29,
-    "r-setwd-literal-path": 1
+    "r-pkg-print-cat-for-messages": 1
    },
    "findings": [
     {
@@ -437,24 +408,6 @@
      "code": "try(fishy_bookdown_config(old_name = old_name), silent = TRUE)"
     },
     {
-     "rule": "r-global-state-not-restored",
-     "path": "R/git.R",
-     "line": 178,
-     "code": "options(\"usethis.protocol\" = protocol)"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "R/git.R",
-     "line": 185,
-     "code": "options(\"usethis.protocol\" = protocol)"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "R/git.R",
-     "line": 194,
-     "code": "options(usethis.protocol = NULL)"
-    },
-    {
      "rule": "r-blanket-condition-suppression",
      "path": "R/git.R",
      "line": 356,
@@ -495,12 +448,6 @@
      "path": "R/proj.R",
      "line": 217,
      "code": "res <- tryCatch("
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "R/proj.R",
-     "line": 314,
-     "code": "setwd(proj_get())"
     },
     {
      "rule": "r-blanket-condition-suppression",
@@ -549,198 +496,6 @@
      "path": "R/utils-github.R",
      "line": 96,
      "code": "tr <- tryCatch(target_repo(github_get = NA), error = function(e) NULL)"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github-private-repo.R",
-     "line": 1,
-     "code": "devtools::load_all(\"~/rrr/usethis\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 1,
-     "code": "devtools::load_all(\"~/rrr/usethis\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 16,
-     "code": "dir_delete(\"~/tmp/TailRank\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 29,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 40,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 65,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 83,
-     "code": "dir_delete(\"~/tmp/ethel\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 87,
-     "code": "x <- create_from_github(\"jennybc/ethel\", \"~/tmp\", fork = FALSE, open = TRUE)"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 95,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 101,
-     "code": "expect_false(dir_exists(\"~/tmp/ethel\"))"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 107,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 118,
-     "code": "dir_delete(\"~/tmp/TailRank\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 124,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 140,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-create-from-github.R",
-     "line": 150,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-fork-upstream-is-not-origin-parent.R",
-     "line": 2,
-     "code": "devtools::load_all(\"~/rrr/usethis\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-fork-upstream-is-not-origin-parent.R",
-     "line": 8,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-list-ghe-repos.R",
-     "line": 16,
-     "code": "create_from_github(\"github-administration/migration\", destdir = \"~/tmp\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-list-ghe-repos.R",
-     "line": 20,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-pr-functions.R",
-     "line": 1,
-     "code": "devtools::load_all(\"~/rrr/usethis\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-upstream-only.R",
-     "line": 2,
-     "code": "devtools::load_all(\"~/rrr/usethis\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-upstream-only.R",
-     "line": 8,
-     "code": "destdir = \"~/tmp\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-use-github-enterprise.R",
-     "line": 1,
-     "code": "devtools::load_all(\"~/rrr/usethis\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-use-github-pages.R",
-     "line": 1,
-     "code": "devtools::load_all(\"~/rrr/usethis\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-use-github.R",
-     "line": 1,
-     "code": "devtools::load_all(\"~/rrr/usethis\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/manual/manual-use-tidy-pkgdown.R",
-     "line": 1,
-     "code": "devtools::load_all(\"~/rrr/usethis\")"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "tests/testthat/helper.R",
-     "line": 95,
-     "code": "setwd(old_wd)"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "tests/testthat/helper.R",
-     "line": 99,
-     "code": "setwd(proj_get())"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/testthat/test-edit.R",
-     "line": 244,
-     "code": "\"C:\\\\Users\\\\garrick\","
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/testthat/test-edit.R",
-     "line": 262,
-     "code": "use_env_var(\"MY_PATH\", value = \"C:\\\\Users\\\\garrick\\\\\", scope = \"user\")"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/testthat/test-edit.R",
-     "line": 267,
-     "code": "expect_equal(Sys.getenv(\"MY_PATH\"), \"C:\\\\Users\\\\garrick\\\\\")"
-    },
-    {
-     "rule": "r-setwd-literal-path",
-     "path": "tests/testthat/test-write.R",
-     "line": 247,
-     "code": "setwd(\"aaa/bbb\")"
     }
    ]
   },
@@ -750,32 +505,11 @@
    "scanned": 92,
    "parse_errors": 0,
    "counts": {
-    "r-seq-one-to-length": 5,
     "r-install-packages-in-code": 3,
     "r-blanket-condition-suppression": 19,
-    "r-t-f-symbols": 2,
-    "r-require-without-check": 5,
     "r-grow-in-loop": 5
    },
    "findings": [
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "data/2018/2018-09-25/raw/invasive_species.R",
-     "line": 112,
-     "code": "mutate(rank = 1:n(),"
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "data/2018/2018-09-25/raw/invasive_species.R",
-     "line": 120,
-     "code": "mutate(rank = 1:n(),"
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "data/2018/2018-09-25/raw/invasive_species.R",
-     "line": 129,
-     "code": "mutate(rank = 1:n(),"
-    },
     {
      "rule": "r-install-packages-in-code",
      "path": "data/2019/2019-12-10/dslabs.R",
@@ -787,18 +521,6 @@
      "path": "data/2020/2020-03-10/college_diversity.R",
      "line": 23,
      "code": "suppressWarnings(tibble("
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "data/2020/2020-03-24/tbi.R",
-     "line": 300,
-     "code": "mutate(injury_mechanism = titles[1:nrow(tibble_typed)],"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "data/2020/2020-03-24/tbi.R",
-     "line": 354,
-     "code": "str_split(\"\\\\\\n\", simplify = F) %>%"
     },
     {
      "rule": "r-blanket-condition-suppression",
@@ -813,18 +535,6 @@
      "code": "suppressWarnings("
     },
     {
-     "rule": "r-t-f-symbols",
-     "path": "data/2020/2020-07-21/clean-aus.R",
-     "line": 287,
-     "code": "count(animal_type, sort = T)"
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "data/2021/2021-02-23/clean-bls-earn.R",
-     "line": 47,
-     "code": "mutate(id = 1:n())"
-    },
-    {
      "rule": "r-blanket-condition-suppression",
      "path": "data/2022/2022-01-11/bees.R",
      "line": 44,
@@ -835,36 +545,6 @@
      "path": "data/2022/2022-01-11/bees.R",
      "line": 78,
      "code": "clean_df <- suppressWarnings(raw_df %>%"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "data/2026/2026-01-13/cleaning.R",
-     "line": 8,
-     "code": "require(tidyr)"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "data/2026/2026-01-13/cleaning.R",
-     "line": 9,
-     "code": "require(stringr)"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "data/2026/2026-01-13/cleaning.R",
-     "line": 10,
-     "code": "require(dplyr)"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "data/2026/2026-01-13/cleaning.R",
-     "line": 11,
-     "code": "require(purrr)"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "data/2026/2026-01-13/cleaning.R",
-     "line": 12,
-     "code": "require(rvest)"
     },
     {
      "rule": "r-install-packages-in-code",
@@ -1002,16 +682,12 @@
    "counts": {
     "r-on-exit-without-add": 404,
     "r-blanket-condition-suppression": 135,
-    "r-debug-call-left-in": 9,
     "r-grow-in-loop": 5,
     "r-eval-parse-text": 20,
-    "r-class-equals": 1,
     "r-pkg-print-cat-for-messages": 6,
     "r-pkg-set-seed-in-function": 1,
     "r-shiny-prefer-observeevent": 1,
-    "r-global-state-not-restored": 3,
-    "r-test-writes-relative-path": 65,
-    "r-setwd-literal-path": 1
+    "r-test-writes-relative-path": 65
    },
    "findings": [
     {
@@ -1067,12 +743,6 @@
      "path": "R/class_builder.R",
      "line": 266,
      "code": "on.exit(autometric::log_phase_reset())"
-    },
-    {
-     "rule": "r-debug-call-left-in",
-     "path": "R/class_builder.R",
-     "line": 327,
-     "code": "expression(browser()),"
     },
     {
      "rule": "r-on-exit-without-add",
@@ -1229,12 +899,6 @@
      "path": "R/class_store_format_custom.R",
      "line": 88,
      "code": "what <- eval(parse(text = text, keep.source = FALSE), envir = envir)"
-    },
-    {
-     "rule": "r-class-equals",
-     "path": "R/class_store_repository_cas.R",
-     "line": 8,
-     "code": "if_any(\"tar_external\" %in% class(store), character(0), \"tar_external\"),"
     },
     {
      "rule": "r-on-exit-without-add",
@@ -1499,12 +1163,6 @@
      "path": "R/utils_callr.R",
      "line": 207,
      "code": "targets <- eval(parse(file = script, keep.source = TRUE), envir = envir)"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "R/utils_callr.R",
-     "line": 226,
-     "code": "Sys.setenv(TAR_ACTIVE = \"true\")"
     },
     {
      "rule": "r-on-exit-without-add",
@@ -2425,12 +2083,6 @@
      "code": "on.exit(tar_runtime$fun <- NULL)"
     },
     {
-     "rule": "r-debug-call-left-in",
-     "path": "tests/hpc/test-clustermq_local.R",
-     "line": 95,
-     "code": "debug(algo$start_workers)"
-    },
-    {
      "rule": "r-on-exit-without-add",
      "path": "tests/hpc/test-clustermq_sge.R",
      "line": 24,
@@ -2515,12 +2167,6 @@
      "code": "on.exit(tar_runtime$fun <- NULL)"
     },
     {
-     "rule": "r-debug-call-left-in",
-     "path": "tests/hpc/test-crew_local.R",
-     "line": 77,
-     "code": "debug(algo$ensure_exports)"
-    },
-    {
      "rule": "r-test-writes-relative-path",
      "path": "tests/hpc/test-exports.R",
      "line": 10,
@@ -2561,12 +2207,6 @@
      "path": "tests/hpc/test-future_local.R",
      "line": 163,
      "code": "on.exit(tar_runtime$fun <- NULL)"
-    },
-    {
-     "rule": "r-debug-call-left-in",
-     "path": "tests/hpc/test-future_local.R",
-     "line": 170,
-     "code": "debug(algo$ensure_exports)"
     },
     {
      "rule": "r-on-exit-without-add",
@@ -2615,18 +2255,6 @@
      "path": "tests/hpc/test-future_sge.R",
      "line": 256,
      "code": "suppressWarnings(tar_make_future())"
-    },
-    {
-     "rule": "r-debug-call-left-in",
-     "path": "tests/hpc/test-retrieval.R",
-     "line": 17,
-     "code": "debug(cmq$run_worker)"
-    },
-    {
-     "rule": "r-debug-call-left-in",
-     "path": "tests/hpc/test-retrieval.R",
-     "line": 35,
-     "code": "debug(cmq$run_worker)"
     },
     {
      "rule": "r-test-writes-relative-path",
@@ -2731,28 +2359,10 @@
      "code": "writeLines(as.character(object), \"file.txt\")"
     },
     {
-     "rule": "r-debug-call-left-in",
-     "path": "tests/performance/test-memory.R",
-     "line": 17,
-     "code": "quote(c(browser(), mins, maxes))"
-    },
-    {
-     "rule": "r-debug-call-left-in",
-     "path": "tests/performance/test-memory.R",
-     "line": 45,
-     "code": "quote(c(browser(), mins, maxes))"
-    },
-    {
      "rule": "r-on-exit-without-add",
      "path": "tests/testthat/helper-aws.R",
      "line": 24,
      "code": "on.exit(Sys.setenv(AWS_REGION = old))"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "tests/testthat/helper-utils.R",
-     "line": 59,
-     "code": "Sys.setenv(`_R_CHECK_PACKAGE_NAME_` = old)"
     },
     {
      "rule": "r-on-exit-without-add",
@@ -3419,12 +3029,6 @@
      "path": "tests/testthat/test-class_file.R",
      "line": 382,
      "code": "on.exit(options(OutDec = out_dec))"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "tests/testthat/test-class_file.R",
-     "line": 385,
-     "code": "options(OutDec = \",\")"
     },
     {
      "rule": "r-blanket-condition-suppression",
@@ -4105,12 +3709,6 @@
      "code": "on.exit(tar_runtime$target <- NULL)"
     },
     {
-     "rule": "r-debug-call-left-in",
-     "path": "tests/testthat/test-tar_debug_instructions.R",
-     "line": 13,
-     "code": "browser = quote(browser()),"
-    },
-    {
      "rule": "r-blanket-condition-suppression",
      "path": "tests/testthat/test-tar_deduplicate.R",
      "line": 35,
@@ -4235,12 +3833,6 @@
      "path": "tests/testthat/test-tar_make.R",
      "line": 241,
      "code": "on.exit(setwd(old_dir)) # nolint"
-    },
-    {
-     "rule": "r-setwd-literal-path",
-     "path": "tests/testthat/test-tar_make.R",
-     "line": 245,
-     "code": "setwd(\"x\") # nolint"
     },
     {
      "rule": "r-blanket-condition-suppression",
@@ -4922,458 +4514,6 @@
     }
    ]
   },
-  "rstudio_shiny-examples": {
-   "revision": "8d55896",
-   "r_files": 274,
-   "scanned": 286,
-   "parse_errors": 0,
-   "counts": {
-    "r-shiny-input-to-code-execution": 9,
-    "r-on-exit-without-add": 6,
-    "r-triple-colon": 6,
-    "r-t-f-symbols": 2,
-    "r-shiny-prefer-observeevent": 24,
-    "r-blanket-condition-suppression": 1,
-    "r-seq-one-to-length": 1,
-    "r-shiny-dt-escape-false": 1,
-    "r-grow-in-loop": 2,
-    "r-pkg-library-in-package": 3,
-    "r-sapply-in-function": 4,
-    "r-global-state-not-restored": 5,
-    "r-shiny-reactive-defined-in-observer": 2,
-    "r-shiny-observe-to-derive-value": 1,
-    "r-install-packages-in-code": 3,
-    "r-vectorised-logic-in-condition": 1
-   },
-   "findings": [
-    {
-     "rule": "r-shiny-input-to-code-execution",
-     "path": "004-mpg/app.R",
-     "line": 66,
-     "code": "boxplot(as.formula(formulaText()),"
-    },
-    {
-     "rule": "r-shiny-input-to-code-execution",
-     "path": "016-knitr-pdf/server.R",
-     "line": 4,
-     "code": "as.formula(paste('mpg ~', input$x))"
-    },
-    {
-     "rule": "r-on-exit-without-add",
-     "path": "016-knitr-pdf/server.R",
-     "line": 25,
-     "code": "on.exit(setwd(owd))"
-    },
-    {
-     "rule": "r-shiny-input-to-code-execution",
-     "path": "020-knit-html/server.R",
-     "line": 15,
-     "code": "as.formula(paste('mpg ~', input$x))"
-    },
-    {
-     "rule": "r-on-exit-without-add",
-     "path": "020-knit-html/server.R",
-     "line": 24,
-     "code": "on.exit(setwd(owd))"
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "021-selectize-plot/server.R",
-     "line": 26,
-     "code": "shiny:::httpResponse("
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "021-selectize-plot/server.R",
-     "line": 26,
-     "code": "shiny:::httpResponse("
-    },
-    {
-     "rule": "r-shiny-input-to-code-execution",
-     "path": "022-unicode-chinese/server.R",
-     "line": 26,
-     "code": "plot(as.formula(paste(\"\u9762\u79ef ~ \", input$vars)), data = rock2)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "027-absolutely-positioned-panels/server.R",
-     "line": 6,
-     "code": "Colv=F, scale=\"none\")"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "035-custom-input-bindings/server.R",
-     "line": 7,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "040-dynamic-clustering/server.R",
-     "line": 11,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "040-dynamic-clustering/server.R",
-     "line": 29,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-blanket-condition-suppression",
-     "path": "040-dynamic-clustering/server.R",
-     "line": 47,
-     "code": "suppressWarnings({"
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "054-nvd3-line-chart-output/linechart.R",
-     "line": 38,
-     "code": "}, col, 1:nrow(dataframe), SIMPLIFY=FALSE, USE.NAMES=FALSE)"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "055-observer-demo/server.R",
-     "line": 12,
-     "code": "obs <- observe({"
-    },
-    {
-     "rule": "r-shiny-input-to-code-execution",
-     "path": "057-plot-plus-three-columns/server.R",
-     "line": 11,
-     "code": "p <- ggplot(dataset(), aes_string(x=input$x, y=input$y)) + geom_point()"
-    },
-    {
-     "rule": "r-shiny-input-to-code-execution",
-     "path": "057-plot-plus-three-columns/server.R",
-     "line": 14,
-     "code": "p <- p + aes_string(color=input$color)"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "059-reactive-poll-and-file-reader/server.R",
-     "line": 10,
-     "code": "logwriter <- observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "061-server-to-client-custom-messages/server.R",
-     "line": 4,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "063-superzip-example/server.R",
-     "line": 66,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "063-superzip-example/server.R",
-     "line": 111,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "063-superzip-example/server.R",
-     "line": 125,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "063-superzip-example/server.R",
-     "line": 137,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "063-superzip-example/server.R",
-     "line": 151,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-dt-escape-false",
-     "path": "063-superzip-example/server.R",
-     "line": 178,
-     "code": "DT::datatable(df, options = list(ajax = list(url = action)), escape = FALSE)"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "065-update-input-demo/server.R",
-     "line": 3,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-grow-in-loop",
-     "path": "085-progress/server.R",
-     "line": 20,
-     "code": "dat <- rbind(dat, new_row)"
-    },
-    {
-     "rule": "r-grow-in-loop",
-     "path": "085-progress/server.R",
-     "line": 47,
-     "code": "dat <- rbind(dat, data.frame(x = rnorm(1), y = rnorm(1)))"
-    },
-    {
-     "rule": "r-on-exit-without-add",
-     "path": "085-progress/server.R",
-     "line": 90,
-     "code": "on.exit(progress$close())"
-    },
-    {
-     "rule": "r-pkg-library-in-package",
-     "path": "086-bus-dashboard/R/realtime.R",
-     "line": 1,
-     "code": "library(RProtoBuf)"
-    },
-    {
-     "rule": "r-pkg-library-in-package",
-     "path": "086-bus-dashboard/R/realtime.R",
-     "line": 2,
-     "code": "library(dplyr)"
-    },
-    {
-     "rule": "r-pkg-library-in-package",
-     "path": "086-bus-dashboard/R/realtime.R",
-     "line": 3,
-     "code": "library(purrr)"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "087-crandash/bloomfilter.R",
-     "line": 35,
-     "code": ".bytesToTake <<- sapply(rep_len(.bytesNeeded, .k), function(byteCount) {"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "087-crandash/bloomfilter.R",
-     "line": 42,
-     "code": "sapply(1:.k, function(i) {"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "087-crandash/global.R",
-     "line": 76,
-     "code": "newIds <- !sapply(ids, bloomFilter$has)"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "087-crandash/global.R",
-     "line": 80,
-     "code": "sapply(ids[newIds], bloomFilter$set)"
-    },
-    {
-     "rule": "r-shiny-input-to-code-execution",
-     "path": "095-plot-interaction-advanced/app.R",
-     "line": 266,
-     "code": "pc <- ggplot(curdata(), aes_string(xvar(), yvar())) +"
-    },
-    {
-     "rule": "r-shiny-input-to-code-execution",
-     "path": "095-plot-interaction-advanced/app.R",
-     "line": 306,
-     "code": "facet_formula <- as.formula(paste(\"~\", facetvar1()))"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "102-plot-interaction-article-7/app.R",
-     "line": 8,
-     "code": "options(width = 100) # Increase text width for printing table"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "105-plot-interaction-zoom/app.R",
-     "line": 79,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "107-events/server.R",
-     "line": 32,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "110-error-sanitization/server.R",
-     "line": 5,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "110-error-sanitization/server.R",
-     "line": 7,
-     "code": "options(shiny.sanitize.errors = TRUE)"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "110-error-sanitization/server.R",
-     "line": 9,
-     "code": "options(shiny.sanitize.errors = FALSE)"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "115-bookmarking-updatequerystring/app.R",
-     "line": 8,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "121-async-timer/app.R",
-     "line": 21,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "129-async-perf/app.R",
-     "line": 32,
-     "code": "options(shiny.deepstacktrace = input$deepstacktrace)"
-    },
-    {
-     "rule": "r-shiny-reactive-defined-in-observer",
-     "path": "130-output-null/app.R",
-     "line": 12,
-     "code": "observeEvent(input$clear, {"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "134-async-hold-timers/app.R",
-     "line": 19,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "134-async-hold-timers/app.R",
-     "line": 26,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "134-async-hold-timers/app.R",
-     "line": 33,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-on-exit-without-add",
-     "path": "142-reactive-timer/app.R",
-     "line": 40,
-     "code": "on.exit(global_counter_i <<- global_counter_i + 1L)"
-    },
-    {
-     "rule": "r-on-exit-without-add",
-     "path": "142-reactive-timer/app.R",
-     "line": 48,
-     "code": "on.exit(session_counter_i <<- session_counter_i + 1L)"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "142-reactive-timer/app.R",
-     "line": 56,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "142-reactive-timer/app.R",
-     "line": 59,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-observe-to-derive-value",
-     "path": "152-set-reactivevalue/app.R",
-     "line": 22,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "152-set-reactivevalue/app.R",
-     "line": 22,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-shiny-prefer-observeevent",
-     "path": "157-date-format/app.R",
-     "line": 50,
-     "code": "observe({"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "159-rate-policy/app.R",
-     "line": 15,
-     "code": "dragRange = T"
-    },
-    {
-     "rule": "r-on-exit-without-add",
-     "path": "173-invalidatelater-leak/app.R",
-     "line": 33,
-     "code": "on.exit({"
-    },
-    {
-     "rule": "r-shiny-reactive-defined-in-observer",
-     "path": "175-setInputValue/app.R",
-     "line": 21,
-     "code": "o <- observeEvent(invalidateLater(2000), {"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "177-jquery-1/app.R",
-     "line": 5,
-     "code": "options(shiny.jquery.version = NULL)"
-    },
-    {
-     "rule": "r-shiny-input-to-code-execution",
-     "path": "181-google-analytics/app.R",
-     "line": 54,
-     "code": "geom_polygon(aes_string(fill = input$var), color = \"white\") +"
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "docker-rsc-deployer/deployApp.R",
-     "line": 20,
-     "code": "deps <- packrat:::dirDependencies(args[[3]])"
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "docker-rsc-deployer/deployApp.R",
-     "line": 20,
-     "code": "deps <- packrat:::dirDependencies(args[[3]])"
-    },
-    {
-     "rule": "r-install-packages-in-code",
-     "path": "docker-rsc-deployer/deployApp.R",
-     "line": 22,
-     "code": "if (length(deps) > 0) install.packages(deps)"
-    },
-    {
-     "rule": "r-install-packages-in-code",
-     "path": "install_deps.R",
-     "line": 22,
-     "code": "install.packages(needed)"
-    },
-    {
-     "rule": "r-install-packages-in-code",
-     "path": "install_deps.R",
-     "line": 30,
-     "code": "devtools::install_github(c("
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "install_deps.R",
-     "line": 40,
-     "code": "install_if_needed(packrat:::dirDependencies(\".\"))"
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "install_deps.R",
-     "line": 40,
-     "code": "install_if_needed(packrat:::dirDependencies(\".\"))"
-    },
-    {
-     "rule": "r-vectorised-logic-in-condition",
-     "path": "run_apps.R",
-     "line": 127,
-     "code": "if (new_process & !grepl(\"^169\", args$app)) {"
-    }
-   ]
-  },
   "rstudio_shiny": {
    "revision": "4c21814",
    "r_files": 274,
@@ -5383,20 +4523,12 @@
     "r-blanket-condition-suppression": 34,
     "r-shiny-prefer-observeevent": 175,
     "r-on-exit-without-add": 50,
-    "r-sapply-in-function": 9,
-    "r-global-state-not-restored": 6,
     "r-grow-in-loop": 12,
     "r-pkg-set-seed-in-function": 2,
-    "r-triple-colon": 2,
     "r-pkg-print-cat-for-messages": 5,
-    "r-pkg-library-in-package": 5,
-    "r-require-without-check": 5,
-    "r-shiny-input-to-code-execution": 2,
-    "r-absolute-user-path": 1,
+    "r-input-to-code-execution": 2,
     "r-shiny-observe-to-derive-value": 5,
     "r-shiny-reactive-defined-in-observer": 3,
-    "r-t-f-symbols": 12,
-    "r-class-equals": 1,
     "r-install-packages-in-code": 1,
     "r-shell-command-from-string": 11
    },
@@ -5418,30 +4550,6 @@
      "path": "R/bind-event.R",
      "line": 331,
      "code": "on.exit(x$destroy())"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "R/bootstrap-layout.R",
-     "line": 523,
-     "code": "cellWidths <- sapply(cellWidths, validateCssUnit)"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "R/bootstrap.R",
-     "line": 343,
-     "code": "sapply(padding, shiny::validateCssUnit, USE.NAMES = FALSE),"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "R/conditions.R",
-     "line": 65,
-     "code": "sapply(calls, function(call) {"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "R/devmode.R",
-     "line": 29,
-     "code": "options("
     },
     {
      "rule": "r-grow-in-loop",
@@ -5474,40 +4582,10 @@
      "code": "on.exit(dev.set(old))"
     },
     {
-     "rule": "r-sapply-in-function",
-     "path": "R/jqueryui.R",
-     "line": 70,
-     "code": "cssProps <- cssProps[!sapply(cssProps, is.null)]"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "R/jqueryui.R",
-     "line": 71,
-     "code": "cssProps <- sapply(cssProps, validateCssUnit)"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "R/middleware.R",
-     "line": 91,
-     "code": "handlers <- handlers[!sapply(handlers, is.null)]"
-    },
-    {
      "rule": "r-shiny-prefer-observeevent",
      "path": "R/mock-session.R",
      "line": 484,
      "code": "obs <- observe({"
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "R/mock-session.R",
-     "line": 841,
-     "code": "shiny:::flushReact() # namespace to avoid calling our own method"
-    },
-    {
-     "rule": "r-triple-colon",
-     "path": "R/mock-session.R",
-     "line": 841,
-     "code": "shiny:::flushReact() # namespace to avoid calling our own method"
     },
     {
      "rule": "r-blanket-condition-suppression",
@@ -5550,12 +4628,6 @@
      "path": "R/reactives.R",
      "line": 1335,
      "code": "res <- try(parse(text = sym), silent = TRUE)"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "R/reactives.R",
-     "line": 1854,
-     "code": "options(shiny.suppressMissingContextError = enabled)"
     },
     {
      "rule": "r-shiny-prefer-observeevent",
@@ -5642,40 +4714,10 @@
      "code": "on.exit(unlink(filePath))"
     },
     {
-     "rule": "r-pkg-library-in-package",
-     "path": "R/runapp.R",
-     "line": 132,
-     "code": "require(shiny)"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "R/runapp.R",
-     "line": 132,
-     "code": "require(shiny)"
-    },
-    {
-     "rule": "r-pkg-library-in-package",
-     "path": "R/runapp.R",
-     "line": 246,
-     "code": "require(shiny)"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "R/runapp.R",
-     "line": 246,
-     "code": "require(shiny)"
-    },
-    {
      "rule": "r-blanket-condition-suppression",
      "path": "R/runapp.R",
      "line": 500,
      "code": "tmp <- try(startServer(host, port, list()), silent=TRUE)"
-    },
-    {
-     "rule": "r-sapply-in-function",
-     "path": "R/server-input-handlers.R",
-     "line": 140,
-     "code": "sapply(x, function(y) {"
     },
     {
      "rule": "r-grow-in-loop",
@@ -5714,12 +4756,6 @@
      "code": "observe({"
     },
     {
-     "rule": "r-sapply-in-function",
-     "path": "R/shiny.R",
-     "line": 2257,
-     "code": "sizes <- sapply(fileInfos, function(fi){ fi$size })"
-    },
-    {
      "rule": "r-blanket-condition-suppression",
      "path": "R/shiny.R",
      "line": 2378,
@@ -5732,46 +4768,10 @@
      "code": "on.exit(.globals$ui <- NULL, add = FALSE)"
     },
     {
-     "rule": "r-global-state-not-restored",
-     "path": "R/shinyapp.R",
-     "line": 253,
-     "code": "setwd(appDir)"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "R/shinyapp.R",
-     "line": 263,
-     "code": "setwd(oldwd)"
-    },
-    {
-     "rule": "r-pkg-library-in-package",
-     "path": "R/shinyapp.R",
-     "line": 367,
-     "code": "require(shiny)"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "R/shinyapp.R",
-     "line": 367,
-     "code": "require(shiny)"
-    },
-    {
      "rule": "r-on-exit-without-add",
      "path": "R/shinyapp.R",
      "line": 441,
      "code": "on.exit(setwd(wasDir))"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "R/shinyapp.R",
-     "line": 493,
-     "code": "setwd(appDir)"
-    },
-    {
-     "rule": "r-global-state-not-restored",
-     "path": "R/shinyapp.R",
-     "line": 499,
-     "code": "setwd(oldwd)"
     },
     {
      "rule": "r-pkg-print-cat-for-messages",
@@ -5820,30 +4820,6 @@
      "path": "R/tar.R",
      "line": 164,
      "code": "contents <- c(contents, name)"
-    },
-    {
-     "rule": "r-pkg-library-in-package",
-     "path": "R/test-server.R",
-     "line": 66,
-     "code": "require(shiny)"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "R/test-server.R",
-     "line": 66,
-     "code": "require(shiny)"
-    },
-    {
-     "rule": "r-pkg-library-in-package",
-     "path": "R/test.R",
-     "line": 83,
-     "code": "require(shiny)"
-    },
-    {
-     "rule": "r-require-without-check",
-     "path": "R/test.R",
-     "line": 83,
-     "code": "require(shiny)"
     },
     {
      "rule": "r-on-exit-without-add",
@@ -5906,12 +4882,6 @@
      "code": "if (!fixed && inherits(try(grep(pattern, ''), silent = TRUE), 'try-error'))"
     },
     {
-     "rule": "r-sapply-in-function",
-     "path": "R/utils.R",
-     "line": 1032,
-     "code": "results <- sapply(list2(...), function(x) {"
-    },
-    {
      "rule": "r-on-exit-without-add",
      "path": "R/utils.R",
      "line": 1642,
@@ -5948,13 +4918,13 @@
      "code": "cat(\"\", fop, \"\", sep = \"\\n\")"
     },
     {
-     "rule": "r-shiny-input-to-code-execution",
+     "rule": "r-input-to-code-execution",
      "path": "inst/examples-shiny/04_mpg/app.R",
      "line": 63,
      "code": "as.formula(formulaText()),"
     },
     {
-     "rule": "r-shiny-input-to-code-execution",
+     "rule": "r-input-to-code-execution",
      "path": "inst/examples/04_mpg/app.R",
      "line": 66,
      "code": "boxplot(as.formula(formulaText()),"
@@ -5976,12 +4946,6 @@
      "path": "smoketests/stacktrace5/server.R",
      "line": 8,
      "code": "on.exit(stopApp())"
-    },
-    {
-     "rule": "r-absolute-user-path",
-     "path": "tests/test-encoding/02-backslash/ui.R",
-     "line": 5,
-     "code": "helpText(\"T:\\\\2_\u5171\u4eab\u533a\\\\11_\u8d44\u6599\u5171\u4eab\\\\MO_Task_File\")"
     },
     {
      "rule": "r-on-exit-without-add",
@@ -7100,78 +6064,6 @@
      "code": "observe({"
     },
     {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 30,
-     "code": "expect_equal(pruneStackTrace(res$parents), c(T, F, F, T, T, T))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 30,
-     "code": "expect_equal(pruneStackTrace(res$parents), c(T, F, F, T, T, T))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 30,
-     "code": "expect_equal(pruneStackTrace(res$parents), c(T, F, F, T, T, T))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 30,
-     "code": "expect_equal(pruneStackTrace(res$parents), c(T, F, F, T, T, T))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 30,
-     "code": "expect_equal(pruneStackTrace(res$parents), c(T, F, F, T, T, T))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 30,
-     "code": "expect_equal(pruneStackTrace(res$parents), c(T, F, F, T, T, T))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 31,
-     "code": "expect_equal(lapply(list(res$parents), pruneStackTrace), list(c(T, F, F, T, T, T)))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 31,
-     "code": "expect_equal(lapply(list(res$parents), pruneStackTrace), list(c(T, F, F, T, T, T)))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 31,
-     "code": "expect_equal(lapply(list(res$parents), pruneStackTrace), list(c(T, F, F, T, T, T)))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 31,
-     "code": "expect_equal(lapply(list(res$parents), pruneStackTrace), list(c(T, F, F, T, T, T)))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 31,
-     "code": "expect_equal(lapply(list(res$parents), pruneStackTrace), list(c(T, F, F, T, T, T)))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-stacks-pruning.R",
-     "line": 31,
-     "code": "expect_equal(lapply(list(res$parents), pruneStackTrace), list(c(T, F, F, T, T, T)))"
-    },
-    {
      "rule": "r-blanket-condition-suppression",
      "path": "tests/testthat/test-stacks.R",
      "line": 14,
@@ -7322,12 +6214,6 @@
      "code": "on.exit(clear())"
     },
     {
-     "rule": "r-class-equals",
-     "path": "tests/testthat/test-test-server.R",
-     "line": 601,
-     "code": "expect_false(\"shiny.error.fatal\" %in% class(caught))"
-    },
-    {
      "rule": "r-shiny-observe-to-derive-value",
      "path": "tests/testthat/test-test-server.R",
      "line": 618,
@@ -7449,6 +6335,314 @@
     }
    ]
   },
+  "rstudio_shiny-examples": {
+   "revision": "8d55896",
+   "r_files": 274,
+   "scanned": 286,
+   "parse_errors": 0,
+   "counts": {
+    "r-input-to-code-execution": 7,
+    "r-on-exit-without-add": 6,
+    "r-shiny-prefer-observeevent": 24,
+    "r-blanket-condition-suppression": 1,
+    "r-shiny-dt-escape-false": 1,
+    "r-grow-in-loop": 2,
+    "r-shiny-sanitize-errors-disabled": 1,
+    "r-shiny-reactive-defined-in-observer": 2,
+    "r-shiny-observe-to-derive-value": 1,
+    "r-install-packages-in-code": 3
+   },
+   "findings": [
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "004-mpg/app.R",
+     "line": 66,
+     "code": "boxplot(as.formula(formulaText()),"
+    },
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "016-knitr-pdf/server.R",
+     "line": 4,
+     "code": "as.formula(paste('mpg ~', input$x))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "016-knitr-pdf/server.R",
+     "line": 25,
+     "code": "on.exit(setwd(owd))"
+    },
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "020-knit-html/server.R",
+     "line": 15,
+     "code": "as.formula(paste('mpg ~', input$x))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "020-knit-html/server.R",
+     "line": 24,
+     "code": "on.exit(setwd(owd))"
+    },
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "022-unicode-chinese/server.R",
+     "line": 26,
+     "code": "plot(as.formula(paste(\"\u9762\u79ef ~ \", input$vars)), data = rock2)"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "035-custom-input-bindings/server.R",
+     "line": 7,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "040-dynamic-clustering/server.R",
+     "line": 11,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "040-dynamic-clustering/server.R",
+     "line": 29,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "040-dynamic-clustering/server.R",
+     "line": 47,
+     "code": "suppressWarnings({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "055-observer-demo/server.R",
+     "line": 12,
+     "code": "obs <- observe({"
+    },
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "057-plot-plus-three-columns/server.R",
+     "line": 11,
+     "code": "p <- ggplot(dataset(), aes_string(x=input$x, y=input$y)) + geom_point()"
+    },
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "057-plot-plus-three-columns/server.R",
+     "line": 14,
+     "code": "p <- p + aes_string(color=input$color)"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "059-reactive-poll-and-file-reader/server.R",
+     "line": 10,
+     "code": "logwriter <- observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "061-server-to-client-custom-messages/server.R",
+     "line": 4,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "063-superzip-example/server.R",
+     "line": 66,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "063-superzip-example/server.R",
+     "line": 111,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "063-superzip-example/server.R",
+     "line": 125,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "063-superzip-example/server.R",
+     "line": 137,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "063-superzip-example/server.R",
+     "line": 151,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "063-superzip-example/server.R",
+     "line": 178,
+     "code": "DT::datatable(df, options = list(ajax = list(url = action)), escape = FALSE)"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "065-update-input-demo/server.R",
+     "line": 3,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "085-progress/server.R",
+     "line": 20,
+     "code": "dat <- rbind(dat, new_row)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "085-progress/server.R",
+     "line": 47,
+     "code": "dat <- rbind(dat, data.frame(x = rnorm(1), y = rnorm(1)))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "085-progress/server.R",
+     "line": 90,
+     "code": "on.exit(progress$close())"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "105-plot-interaction-zoom/app.R",
+     "line": 79,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "107-events/server.R",
+     "line": 32,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "110-error-sanitization/server.R",
+     "line": 5,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-sanitize-errors-disabled",
+     "path": "110-error-sanitization/server.R",
+     "line": 9,
+     "code": "options(shiny.sanitize.errors = FALSE)"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "115-bookmarking-updatequerystring/app.R",
+     "line": 8,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "121-async-timer/app.R",
+     "line": 21,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "130-output-null/app.R",
+     "line": 12,
+     "code": "observeEvent(input$clear, {"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "134-async-hold-timers/app.R",
+     "line": 19,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "134-async-hold-timers/app.R",
+     "line": 26,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "134-async-hold-timers/app.R",
+     "line": 33,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "142-reactive-timer/app.R",
+     "line": 40,
+     "code": "on.exit(global_counter_i <<- global_counter_i + 1L)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "142-reactive-timer/app.R",
+     "line": 48,
+     "code": "on.exit(session_counter_i <<- session_counter_i + 1L)"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "142-reactive-timer/app.R",
+     "line": 56,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "142-reactive-timer/app.R",
+     "line": 59,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-observe-to-derive-value",
+     "path": "152-set-reactivevalue/app.R",
+     "line": 22,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "152-set-reactivevalue/app.R",
+     "line": 22,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "157-date-format/app.R",
+     "line": 50,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "173-invalidatelater-leak/app.R",
+     "line": 33,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "175-setInputValue/app.R",
+     "line": 21,
+     "code": "o <- observeEvent(invalidateLater(2000), {"
+    },
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "181-google-analytics/app.R",
+     "line": 54,
+     "code": "geom_polygon(aes_string(fill = input$var), color = \"white\") +"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "docker-rsc-deployer/deployApp.R",
+     "line": 22,
+     "code": "if (length(deps) > 0) install.packages(deps)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "install_deps.R",
+     "line": 22,
+     "code": "install.packages(needed)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "install_deps.R",
+     "line": 30,
+     "code": "devtools::install_github(c("
+    }
+   ]
+  },
   "tidyverse_dplyr": {
    "revision": "819c99f",
    "r_files": 195,
@@ -7458,9 +6652,7 @@
     "r-blanket-condition-suppression": 5,
     "r-pkg-print-cat-for-messages": 2,
     "r-on-exit-without-add": 3,
-    "r-grow-in-loop": 10,
-    "r-t-f-symbols": 92,
-    "r-seq-one-to-length": 6
+    "r-grow-in-loop": 10
    },
    "findings": [
     {
@@ -7554,36 +6746,6 @@
      "code": "out <- c(out, con$results)"
     },
     {
-     "rule": "r-t-f-symbols",
-     "path": "data-raw/starwars.R",
-     "line": 124,
-     "code": "starwars |> group_by(species) |> summarise(mass = mean(mass, na.rm = T))"
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "data-raw/storms.R",
-     "line": 17,
-     "code": "header_locations <- (1:length(storm_strings))[header_locations]"
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "data-raw/storms.R",
-     "line": 55,
-     "code": "for (i in 1:nrow(headers_df)) {"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-all-equal.R",
-     "line": 9,
-     "code": "c = c(T, F),"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-all-equal.R",
-     "line": 9,
-     "code": "c = c(T, F),"
-    },
-    {
      "rule": "r-blanket-condition-suppression",
      "path": "tests/testthat/test-arrange.R",
      "line": 76,
@@ -7594,60 +6756,6 @@
      "path": "tests/testthat/test-arrange.R",
      "line": 443,
      "code": "TestS4 <- suppressWarnings(setClass(\"TestS4\", contains = \"integer\"))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-bind-cols.R",
-     "line": 10,
-     "code": "log = sample(c(T, F), 10, replace = TRUE),"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-bind-cols.R",
-     "line": 10,
-     "code": "log = sample(c(T, F), 10, replace = TRUE),"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-filter.R",
-     "line": 22,
-     "code": "df <- data.frame(x = 1:4, test = rep(c(T, F), each = 2))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-filter.R",
-     "line": 22,
-     "code": "df <- data.frame(x = 1:4, test = rep(c(T, F), each = 2))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-filter.R",
-     "line": 29,
-     "code": "test2 <- c(T, T, F, F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-filter.R",
-     "line": 29,
-     "code": "test2 <- c(T, T, F, F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-filter.R",
-     "line": 29,
-     "code": "test2 <- c(T, T, F, F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-filter.R",
-     "line": 29,
-     "code": "test2 <- c(T, T, F, F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-filter.R",
-     "line": 102,
-     "code": "num1 = as.character(sample(1:10, 1000, T)),"
     },
     {
      "rule": "r-blanket-condition-suppression",
@@ -7662,514 +6770,10 @@
      "code": "on.exit(removeClass(\"Numbers\", where = env))"
     },
     {
-     "rule": "r-seq-one-to-length",
-     "path": "tests/testthat/test-filter.R",
-     "line": 520,
-     "code": "filter(1:n())"
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "tests/testthat/test-filter.R",
-     "line": 524,
-     "code": "filter(1:n())"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-group-by.R",
-     "line": 127,
-     "code": "l = c(T, F),"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-group-by.R",
-     "line": 127,
-     "code": "l = c(T, F),"
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "tests/testthat/test-group-by.R",
-     "line": 417,
-     "code": "expect_equal(gdata$.rows, list_of(1:nrow(iris)))"
-    },
-    {
-     "rule": "r-seq-one-to-length",
-     "path": "tests/testthat/test-group-by.R",
-     "line": 421,
-     "code": "expect_equal(gdata$.rows, list_of(1:nrow(iris)))"
-    },
-    {
      "rule": "r-on-exit-without-add",
      "path": "tests/testthat/test-src-dbi.R",
      "line": 6,
      "code": "on.exit(DBI::dbDisconnect(con))"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 4,
-     "code": "expect_identical(when_all(T, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 4,
-     "code": "expect_identical(when_all(T, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 4,
-     "code": "expect_identical(when_all(T, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 5,
-     "code": "expect_identical(when_all(T, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 5,
-     "code": "expect_identical(when_all(T, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 5,
-     "code": "expect_identical(when_all(T, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 6,
-     "code": "expect_identical(when_all(T, N, na_rm = FALSE), N)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 7,
-     "code": "expect_identical(when_all(F, T, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 7,
-     "code": "expect_identical(when_all(F, T, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 7,
-     "code": "expect_identical(when_all(F, T, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 8,
-     "code": "expect_identical(when_all(F, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 8,
-     "code": "expect_identical(when_all(F, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 8,
-     "code": "expect_identical(when_all(F, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 9,
-     "code": "expect_identical(when_all(F, N, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 9,
-     "code": "expect_identical(when_all(F, N, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 10,
-     "code": "expect_identical(when_all(N, T, na_rm = FALSE), N)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 11,
-     "code": "expect_identical(when_all(N, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 11,
-     "code": "expect_identical(when_all(N, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 14,
-     "code": "expect_identical(when_all(T, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 14,
-     "code": "expect_identical(when_all(T, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 14,
-     "code": "expect_identical(when_all(T, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 15,
-     "code": "expect_identical(when_all(T, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 15,
-     "code": "expect_identical(when_all(T, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 15,
-     "code": "expect_identical(when_all(T, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 16,
-     "code": "expect_identical(when_all(T, N, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 16,
-     "code": "expect_identical(when_all(T, N, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 17,
-     "code": "expect_identical(when_all(F, T, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 17,
-     "code": "expect_identical(when_all(F, T, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 17,
-     "code": "expect_identical(when_all(F, T, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 18,
-     "code": "expect_identical(when_all(F, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 18,
-     "code": "expect_identical(when_all(F, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 18,
-     "code": "expect_identical(when_all(F, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 19,
-     "code": "expect_identical(when_all(F, N, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 19,
-     "code": "expect_identical(when_all(F, N, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 20,
-     "code": "expect_identical(when_all(N, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 20,
-     "code": "expect_identical(when_all(N, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 21,
-     "code": "expect_identical(when_all(N, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 21,
-     "code": "expect_identical(when_all(N, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 22,
-     "code": "expect_identical(when_all(N, N, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 24,
-     "code": "expect_identical(when_any(T, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 24,
-     "code": "expect_identical(when_any(T, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 24,
-     "code": "expect_identical(when_any(T, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 25,
-     "code": "expect_identical(when_any(T, F, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 25,
-     "code": "expect_identical(when_any(T, F, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 25,
-     "code": "expect_identical(when_any(T, F, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 26,
-     "code": "expect_identical(when_any(T, N, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 26,
-     "code": "expect_identical(when_any(T, N, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 27,
-     "code": "expect_identical(when_any(F, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 27,
-     "code": "expect_identical(when_any(F, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 27,
-     "code": "expect_identical(when_any(F, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 28,
-     "code": "expect_identical(when_any(F, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 28,
-     "code": "expect_identical(when_any(F, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 28,
-     "code": "expect_identical(when_any(F, F, na_rm = FALSE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 29,
-     "code": "expect_identical(when_any(F, N, na_rm = FALSE), N)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 30,
-     "code": "expect_identical(when_any(N, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 30,
-     "code": "expect_identical(when_any(N, T, na_rm = FALSE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 31,
-     "code": "expect_identical(when_any(N, F, na_rm = FALSE), N)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 34,
-     "code": "expect_identical(when_any(T, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 34,
-     "code": "expect_identical(when_any(T, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 34,
-     "code": "expect_identical(when_any(T, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 35,
-     "code": "expect_identical(when_any(T, F, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 35,
-     "code": "expect_identical(when_any(T, F, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 35,
-     "code": "expect_identical(when_any(T, F, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 36,
-     "code": "expect_identical(when_any(T, N, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 36,
-     "code": "expect_identical(when_any(T, N, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 37,
-     "code": "expect_identical(when_any(F, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 37,
-     "code": "expect_identical(when_any(F, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 37,
-     "code": "expect_identical(when_any(F, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 38,
-     "code": "expect_identical(when_any(F, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 38,
-     "code": "expect_identical(when_any(F, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 38,
-     "code": "expect_identical(when_any(F, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 39,
-     "code": "expect_identical(when_any(F, N, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 39,
-     "code": "expect_identical(when_any(F, N, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 40,
-     "code": "expect_identical(when_any(N, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 40,
-     "code": "expect_identical(when_any(N, T, na_rm = TRUE), T)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 41,
-     "code": "expect_identical(when_any(N, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 41,
-     "code": "expect_identical(when_any(N, F, na_rm = TRUE), F)"
-    },
-    {
-     "rule": "r-t-f-symbols",
-     "path": "tests/testthat/test-when.R",
-     "line": 42,
-     "code": "expect_identical(when_any(N, N, na_rm = TRUE), F)"
     }
    ]
   }

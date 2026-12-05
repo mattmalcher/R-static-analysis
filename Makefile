@@ -2,9 +2,13 @@
 LINTR_DIR    ?= ../lintr
 PKGAUDIT_DIR ?= ../pkgaudit
 
-.PHONY: all build test links import scan
+.PHONY: all taint build test links import scan
 
 all: build test
+
+# Regenerate the taint rules (rules/r/injection.yaml) from their generator.
+taint:
+	python3 scripts/gen_taint_rules.py
 
 # Validate the database (schema, citations, R parse) and write the corpus,
 # db/index.csv and docs/CATALOGUE.md.
@@ -12,7 +16,7 @@ build:
 	python3 scripts/build.py
 
 # Score every rule against the database; fails on unexpected misses/false positives.
-test: build
+test: taint build
 	python3 scripts/evaluate.py
 
 # Check that cited URLs and #anchors resolve (needs network).

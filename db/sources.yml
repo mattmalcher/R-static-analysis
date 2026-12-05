@@ -239,3 +239,62 @@ sources:
     licence: "GitHub ToS (user content)"
     reuse: paraphrase
     retrieved: 2026-12-05
+
+  - ref: plumber-security
+    title: "plumber: Security (article)"
+    authors: "Posit / plumber authors"
+    url: https://www.rplumber.io/articles/security.html
+    licence: "MIT (package and docs)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: plumber-parsers
+    title: "plumber reference: Plumber parsers (parser_rds and others)"
+    url: https://www.rplumber.io/reference/parsers.html
+    licence: "MIT (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: plumber-routing
+    title: "plumber: Routing & Input (the req object: args, argsQuery, argsBody, body, postBody)"
+    url: https://www.rplumber.io/articles/routing-and-input.html
+    licence: "MIT (package and docs)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: shiny-sanitize-errors
+    title: "Shiny: Sanitizing error messages"
+    authors: "Posit"
+    url: https://shiny.posit.co/r/articles/improve/sanitize-errors/
+    licence: "unspecified (Posit documentation)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: reticulate-py-run
+    title: "reticulate reference: py_run_string() / py_run_file()"
+    url: https://rstudio.github.io/reticulate/reference/py_run.html
+    licence: "Apache-2.0 (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: datatable-fread
+    title: "data.table reference: fread (input and cmd arguments)"
+    url: https://rdatatable.gitlab.io/data.table/reference/fread.html
+    licence: "MPL-2.0 (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: yaml-news
+    title: "yaml package NEWS (eval.expr default changed to FALSE in 2.3.0)"
+    url: https://cran.r-project.org/web/packages/yaml/news/news.html
+    licence: "BSD_3_clause (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: cwe
+    title: "MITRE Common Weakness Enumeration (cited by CWE id)"
+    authors: "MITRE"
+    url: https://cwe.mitre.org/
+    licence: "CWE Terms of Use (free to use with attribution)"
+    reuse: paraphrase
+    retrieved: 2026-12-05

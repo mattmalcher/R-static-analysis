@@ -227,6 +227,14 @@
         dose <- as.numeric(as.character(f))
     - code: |
         dose <- as.numeric(levels(f))[f]
+    - path: R/contour.R
+      code: |
+        z_matrix <- function(data) {
+          x_pos <- as.integer(factor(data$x, levels = sort(unique(data$x))))
+          y_pos <- as.integer(factor(data$y, levels = sort(unique(data$y))))
+          cbind(x_pos, y_pos)
+        }
+      note: Near miss (from ggplot2). Codes against explicit levels are the intent.
 
 - id: correct.sample-single-value
   title: Beware `sample(x)` when `x` can have length one

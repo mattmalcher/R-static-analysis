@@ -32,7 +32,7 @@ def revision(d: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("dirs", nargs="+", type=Path)
-    ap.add_argument("--rules", type=Path, default=ROOT / "rules")
+    ap.add_argument("--rules", type=Path, default=ROOT / "rules" / "r")
     ap.add_argument("--out", type=Path, default=ROOT / "results" / "realworld.json")
     a = ap.parse_args()
 

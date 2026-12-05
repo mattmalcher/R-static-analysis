@@ -2,6 +2,8 @@ rules:
   - id: r-sql-string-building
     languages: [r]
     severity: ERROR
+    paths:
+      exclude: ["**/tests/**"]
     message: >-
       SQL is built by pasting values into a string. A crafted value can change the query
       (SQL injection), and quotes in ordinary data break it. Pass values as parameters
@@ -16,6 +18,13 @@ rules:
                   $SQL <- $BUILD(...)
                   ...
               - pattern: $Q($CON, $SQL, ...)
+      # The pasted values are quoted for SQL in place.
+      - pattern-not: $Q($CON, $BUILD(..., dbQuoteIdentifier(...), ...), ...)
+      - pattern-not: $Q($CON, $BUILD(..., DBI::dbQuoteIdentifier(...), ...), ...)
+      - pattern-not: $Q($CON, $BUILD(..., dbQuoteString(...), ...), ...)
+      - pattern-not: $Q($CON, $BUILD(..., DBI::dbQuoteString(...), ...), ...)
+      - pattern-not: $Q($CON, $BUILD(..., dbQuoteLiteral(...), ...), ...)
+      - pattern-not: $Q($CON, $BUILD(..., DBI::dbQuoteLiteral(...), ...), ...)
       - metavariable-regex:
           metavariable: $Q
           regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbFetch)$
@@ -33,7 +42,7 @@ rules:
 
   - id: r-shell-command-from-string
     languages: [r]
-    severity: WARNING
+    severity: INFO
     message: >-
       A shell command is assembled from a non-constant string. Values containing `;`,
       `|`, `$()` or spaces can run extra commands or break the call. Pass the program and
@@ -296,3 +305,155 @@ rules:
       owasp: "A02:2021 - Cryptographic Failures"
       confidence: MEDIUM
       db-entries: [security.weak-password-hash]
+
+  - id: r-yaml-eval-expr
+    languages: [r]
+    severity: WARNING
+    message: >-
+      YAML is read with eval.expr = TRUE, so any `!expr` value in the file runs as R code.
+      Whoever can edit the file can run code. Read it with the default (FALSE) and compute
+      derived values in R.
+    pattern-either:
+      - pattern: $F(..., eval.expr = TRUE, ...)
+      - pattern: $F(..., eval.expr = T, ...)
+    metadata:
+      category: security
+      cwe: "CWE-94: Improper Control of Generation of Code ('Code Injection')"
+      confidence: HIGH
+      db-entries: [security.yaml-eval-expr]
+      references:
+        - https://cran.r-project.org/web/packages/yaml/news/news.html
+
+  - id: r-world-writable-permissions
+    languages: [r]
+    severity: WARNING
+    paths:
+      # Test suites create unwritable/shared temp files on purpose to test error paths.
+      exclude: ["**/tests/**"]
+    message: >-
+      Files or folders are made writable by every user on the machine. On shared servers
+      others can then change your data or plant code your job will run. Use group
+      permissions (e.g. "775"/"664") instead.
+    patterns:
+      - pattern-either:
+          - pattern: Sys.chmod($P, "$MODE", ...)
+          - pattern: Sys.chmod($P, mode = "$MODE", ...)
+          - pattern: dir.create(..., mode = "$MODE", ...)
+          - pattern: fs::file_chmod($P, "$MODE", ...)
+          - pattern: fs::file_chmod($P, mode = "$MODE", ...)
+          - pattern: fs::dir_create(..., mode = "$MODE", ...)
+      - metavariable-regex:
+          metavariable: $MODE
+          # octal with the "other" write bit (last digit 2, 3, 6 or 7), or symbolic o+w / a+w
+          regex: ^(0?[0-7]{2}[2367]|[ugo]*[ao][ugo]*\+[rx]*w[rx]*)$
+    metadata:
+      category: security
+      cwe: "CWE-732: Incorrect Permission Assignment for Critical Resource"
+      confidence: HIGH
+      db-entries: [security.world-writable-permissions]
+
+  - id: r-predictable-tmp-path
+    languages: [r]
+    severity: INFO
+    paths:
+      exclude: ["**/tests/**"]
+    message: >-
+      A fixed path under /tmp is shared by every user and session on the machine: others can
+      read it, pre-create or symlink it, and concurrent runs collide. Use tempfile() or
+      tempdir().
+    patterns:
+      - pattern: '"$PATH"'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: ^/(var/)?tmp/[^/]
+    metadata:
+      category: security
+      cwe: "CWE-377: Insecure Temporary File"
+      confidence: MEDIUM
+      db-entries: [security.predictable-temp-path]
+
+  - id: r-insecure-package-repo
+    languages: [r]
+    severity: ERROR
+    message: >-
+      Packages are installed over plain HTTP. Package installation runs code, and anyone on
+      the network path can substitute a package. Use the https:// URL (all CRAN mirrors and
+      Posit Package Manager serve it).
+    patterns:
+      - pattern-either:
+          - pattern: $F(..., repos = $R, ...)
+          - pattern: $REPOS[$NAME] <- $R
+          - pattern: $REPOS[[$NAME]] <- $R
+          - patterns:
+              - pattern: $INSTALL($R, ...)
+              - metavariable-regex:
+                  metavariable: $INSTALL
+                  regex: ^((utils|remotes|devtools|pak)::)?(install\.packages|install_url|pkg_install|pak)$
+      - metavariable-pattern:
+          metavariable: $R
+          pattern-either:
+            - patterns:
+                - pattern: '"$U"'
+                - metavariable-regex:
+                    metavariable: $U
+                    regex: ^http://(?!(localhost|127\.0\.0\.1)([:/]|$))
+    metadata:
+      category: security
+      cwe: "CWE-494: Download of Code Without Integrity Check"
+      owasp: "A08:2021 - Software and Data Integrity Failures"
+      confidence: HIGH
+      db-entries: [security.insecure-package-repo]
+
+  - id: r-hardcoded-password-check
+    languages: [r]
+    severity: ERROR
+    paths:
+      exclude: ["**/tests/**"]
+    message: >-
+      A password or token is compared with a literal in code. The secret ends up in version
+      control, is shared by every user and can't be rotated without a deploy. Use the hosting
+      platform's authentication or verify against a stored hash
+      (sodium::password_verify()).
+    patterns:
+      - pattern-either:
+          - pattern: $X == "$S"
+          - pattern: '"$S" == $X'
+          - pattern: identical($X, "$S")
+          - pattern: identical("$S", $X)
+      - metavariable-regex:
+          metavariable: $X
+          # Not "token"/"key"/"secret": parsers compare lexer tokens, and httr2 has
+          # `secrets = "redact"` options.
+          regex: (?i).*(passw|pwd|passphrase)
+      - metavariable-regex:
+          metavariable: $S
+          # skip placeholders such as "<SECRET>" and "${PASSWORD}"
+          regex: ^(?!<.*>$|\$\{.*\}$).{4,}$
+    metadata:
+      category: security
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+      confidence: MEDIUM
+      db-entries: [security.hardcoded-password-check]
+
+  - id: r-plumber-rds-parser
+    languages: [r]
+    severity: WARNING
+    message: >-
+      This plumber endpoint accepts RDS request bodies, which deserialises arbitrary R
+      objects (functions and environments included) from any caller. Accept JSON, CSV or
+      Parquet instead.
+    pattern-either:
+      # Only a plumber annotation line, not roxygen docs (#') that mention one.
+      - pattern-regex: '(?m)^[ \t]*#\*[ \t]*@parser[ \t]+rds\b'
+      - pattern: $F(..., parsers = "rds", ...)
+      - pattern: plumber::parser_rds(...)
+      - pattern: parser_rds(...)
+    metadata:
+      category: security
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      confidence: HIGH
+      db-entries: [security.plumber-rds-parser]
+      db-related: [security.request-to-deserialization]
+      references:
+        - https://www.rplumber.io/reference/parsers.html

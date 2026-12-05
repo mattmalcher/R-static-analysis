@@ -32,6 +32,8 @@ rules:
           - pattern: $AS(factor(...))
           - pattern: $AS(as.factor(...))
           - pattern: $AS(forcats::as_factor(...))
+      # Explicit levels: the codes are what's wanted (an index into those levels).
+      - pattern-not: $AS(factor(..., levels = $L, ...))
       - metavariable-regex:
           metavariable: $AS
           regex: ^(as\.numeric|as\.integer|as\.double)$

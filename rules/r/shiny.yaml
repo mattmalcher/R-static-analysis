@@ -117,77 +117,6 @@ rules:
       references:
         - https://mastering-shiny.org/scaling-security.html#data
 
-  - id: r-shiny-input-to-code-execution
-    languages: [r]
-    severity: ERROR
-    message: >-
-      A value derived from a Shiny input reaches a function that parses or runs it as R
-      code (or renders an uploaded document). Any visitor can then run arbitrary code on
-      the server. Map inputs onto a fixed set of operations instead.
-    mode: taint
-    pattern-sources:
-      - pattern: input$$FIELD
-      - pattern: input[[$KEY]]
-    pattern-sinks:
-      - patterns:
-          - pattern-either:
-              - pattern: parse(text = $X, ...)
-              - pattern: str2lang($X)
-              - pattern: str2expression($X)
-              - pattern: rlang::parse_expr($X)
-              - pattern: rlang::parse_exprs($X)
-              - pattern: parse_expr($X)
-              - pattern: source($X, ...)
-              - pattern: sys.source($X, ...)
-              - pattern: rmarkdown::render($X, ...)
-              - pattern: knitr::knit($X, ...)
-              - pattern: quarto::quarto_render($X, ...)
-              - pattern: as.formula($X, ...)
-              - pattern: formula($X, ...)
-              - pattern: glue::glue($X, ...)
-              - pattern: glue($X, ...)
-          - focus-metavariable: $X
-      - pattern: aes_string(...)
-      - pattern: ggplot2::aes_string(...)
-    pattern-sanitizers:
-      - pattern: glue::glue_safe(...)
-    metadata:
-      category: security
-      cwe: "CWE-94: Improper Control of Generation of Code ('Code Injection')"
-      owasp: "A03:2021 - Injection"
-      confidence: HIGH
-      db-entries:
-        - shiny.eval-user-code
-        - shiny.string-code-from-input
-        - shiny.glue-user-template
-      references:
-        - https://mastering-shiny.org/scaling-security.html#compute-resources
-
-  - id: r-shiny-input-to-html
-    languages: [r]
-    severity: ERROR
-    message: >-
-      A Shiny input is marked as raw HTML with HTML(). Anyone who controls the input can
-      inject scripts into the page (cross-site scripting). Build markup with tags$*(),
-      which escape text, or escape with htmltools::htmlEscape().
-    mode: taint
-    pattern-sources:
-      - pattern: input$$FIELD
-      - pattern: input[[$KEY]]
-    pattern-sinks:
-      - pattern: HTML(...)
-      - pattern: htmltools::HTML(...)
-      - pattern: shiny::HTML(...)
-    pattern-sanitizers:
-      - pattern: htmltools::htmlEscape(...)
-      - pattern: htmlEscape(...)
-    metadata:
-      category: security
-      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
-      owasp: "A03:2021 - Injection"
-      confidence: HIGH
-      db-entries: [shiny.html-from-input]
-
   - id: r-shiny-dt-escape-false
     languages: [r]
     severity: WARNING
@@ -320,3 +249,22 @@ rules:
       category: shiny
       confidence: LOW
       db-entries: [shiny.prefer-observeEvent]
+
+  - id: r-shiny-sanitize-errors-disabled
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Shiny's error sanitising is turned off, so full error messages (paths, SQL, connection
+      details, data) are shown to every visitor. Leave it on and raise user-facing messages
+      with stop(safeError(...)).
+    pattern-either:
+      - pattern: options(..., shiny.sanitize.errors = FALSE, ...)
+      - pattern: options(..., shiny.sanitize.errors = F, ...)
+      - pattern: '$F(..., options = list(..., shiny.sanitize.errors = FALSE, ...), ...)'
+    metadata:
+      category: security
+      cwe: "CWE-209: Generation of Error Message Containing Sensitive Information"
+      confidence: HIGH
+      db-entries: [shiny.sanitize-errors-disabled]
+      references:
+        - https://shiny.posit.co/r/articles/improve/sanitize-errors/

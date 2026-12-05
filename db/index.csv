@@ -1,7 +1,7 @@
 id,title,category,contexts,severity,semgrep_feasibility,provenance,n_bad,n_good,sources,file
 correct.class-equals,Use `inherits()` / `is.*()` instead of comparing `class(x)` with `==`,correctness,analysis package shiny,medium,high,curated,3,4,lintr r-news-4.2,db/practices/correctness.yml
 correct.data-masking-ambiguity,Disambiguate columns and variables of the same name in dplyr verbs,correctness,analysis package shiny,high,medium,curated,1,2,dplyr-programming lintr-issues,db/practices/correctness.yml
-correct.factor-to-numeric,"Convert factors to numbers via their levels, not `as.numeric(f)`",correctness,analysis,high,low,curated,2,2,r-faq,db/practices/correctness.yml
+correct.factor-to-numeric,"Convert factors to numbers via their levels, not `as.numeric(f)`",correctness,analysis,high,low,curated,2,3,r-faq,db/practices/correctness.yml
 correct.float-equality,Don't compare floating-point results with `==`,correctness,analysis package shiny,medium,medium,curated,2,3,r-faq,db/practices/correctness.yml
 correct.ifelse-drops-class,Use `dplyr::if_else()` / `data.table::fifelse()` when the result should keep its class,correctness,analysis package shiny,medium,low,curated,1,1,r-docs,db/practices/correctness.yml
 correct.one-to-length,Use `seq_along()` / `seq_len()` instead of `1:length(x)` / `1:nrow(x)`,correctness,analysis package shiny,medium,high,curated,3,3,adv-r lintr,db/practices/correctness.yml
@@ -170,22 +170,38 @@ repro.setwd-in-script,Don't `setwd()` in analysis scripts; use project-relative 
 security.deserialize-untrusted,Don't `readRDS()` / `load()` data from untrusted sources,security,shiny analysis package,high,medium,curated,3,2,cve-2024-27322 pkgaudit,db/practices/security.yml
 security.eval-parse-text,Avoid `eval(parse(text = ...))` to look up or build objects,security,analysis package shiny,medium,high,curated,3,3,mastering-shiny r-faq,db/practices/security.yml
 security.hardcoded-credentials,"Don't put passwords, tokens or API keys in source code",security,shiny analysis package,high,medium,curated,3,4,mastering-shiny owasp-top10,db/practices/security.yml
+security.hardcoded-password-check,Don't check passwords against literals in code,security,shiny,high,medium,curated,2,5,cwe mastering-shiny,db/practices/security.yml
+security.insecure-package-repo,Install packages over HTTPS,security,analysis package shiny,high,high,curated,4,2,cwe r-docs,db/practices/security.yml
+security.path-traversal,Don't build file paths from request data,security,shiny package,high,medium,curated,4,6,cwe mastering-shiny plumber-security,db/practices/security.yml
 security.plain-http-download,"Fetch data over HTTPS, not HTTP",security,analysis package shiny,low,high,curated,2,3,owasp-top10 pkgaudit,db/practices/security.yml
-security.shell-command-from-string,Don't run shell commands assembled from strings,security,shiny analysis package,high,high,curated,3,3,owasp-top10 pkgaudit,db/practices/security.yml
+security.plumber-named-endpoint,"Treat every argument of a plumber endpoint as untrusted, named functions included",security,package,high,medium,curated,3,3,plumber-routing plumber-security,db/practices/security.yml
+security.plumber-rds-parser,Don't accept RDS request bodies in plumber APIs,security,package,high,high,curated,2,2,cve-2024-27322 plumber-parsers,db/practices/security.yml
+security.predictable-temp-path,"Use `tempfile()`, not fixed paths in /tmp",security,analysis package shiny,low,high,curated,3,2,cran-policy cwe,db/practices/security.yml
+security.request-chooses-function,Don't let request data name the function to call,security,shiny package,high,high,curated,3,3,cwe mastering-shiny,db/practices/security.yml
+security.request-chooses-url,Don't let request data choose which URL the server fetches,security,shiny package,high,medium,curated,3,3,cwe owasp-top10,db/practices/security.yml
+security.request-to-code-execution,"Never run request data as R, Python or template code",security,shiny package,high,high,curated,4,2,cwe plumber-security reticulate-py-run,db/practices/security.yml
+security.request-to-deserialization,Don't deserialise R objects from request data or uploads,security,shiny package,high,high,curated,3,2,cve-2024-27322 cwe plumber-parsers,db/practices/security.yml
+security.request-to-shell-command,Keep request data out of shell commands,security,shiny package analysis,high,high,curated,4,4,cwe datatable-fread plumber-security r-docs,db/practices/security.yml
+security.secret-in-logs,Don't print or log secrets,security,analysis package shiny,medium,medium,curated,4,4,cwe owasp-top10,db/practices/security.yml
+security.shell-command-from-string,Don't run shell commands assembled from strings,security,shiny analysis package,high,high,curated,3,3,datatable-fread owasp-top10 pkgaudit r-docs,db/practices/security.yml
 security.source-remote-code,Don't `source()` code from a URL,security,analysis package shiny,high,high,curated,3,2,pkgaudit turing-way,db/practices/security.yml
-security.sql-string-building,Don't build SQL by pasting values into strings; use parameters,security,shiny analysis package,high,high,curated,4,4,mastering-shiny owasp-top10 posit-sql-safely,db/practices/security.yml
+security.sql-from-request,Keep request data out of SQL text,security,shiny package,high,high,curated,3,3,owasp-top10 posit-sql-safely,db/practices/security.yml
+security.sql-string-building,Don't build SQL by pasting values into strings; use parameters,security,shiny analysis package,high,high,curated,4,5,mastering-shiny owasp-top10 posit-sql-safely,db/practices/security.yml
 security.tls-verification-disabled,Don't disable TLS certificate verification,security,analysis package shiny,high,high,curated,5,2,cran-policy owasp-top10,db/practices/security.yml
 security.weak-password-hash,Don't store passwords as plain or fast hashes (md5/sha1/sha256),security,shiny package,high,medium,curated,2,2,mastering-shiny owasp-top10,db/practices/security.yml
 security.weak-randomness-for-secrets,Don't generate tokens or passwords with `sample()` / `runif()`,security,shiny package analysis,medium,low,curated,2,2,owasp-top10 r-docs,db/practices/security.yml
+security.world-writable-permissions,Don't make files or folders writable by everyone,security,analysis package shiny,medium,high,curated,4,4,cwe r-docs,db/practices/security.yml
+security.yaml-eval-expr,Don't turn on `eval.expr` when reading YAML,security,analysis package shiny,high,high,curated,2,2,yaml-news,db/practices/security.yml
 shiny.data-load-in-server,Load and prepare static data outside `server()`,performance,shiny,low,medium,curated,2,2,mastering-shiny,db/practices/shiny.yml
 shiny.dt-escape-false,Keep `DT::datatable(escape = TRUE)` for data that may contain user content,security,shiny analysis,medium,high,curated,1,2,dt-docs owasp-top10,db/practices/shiny.yml
 shiny.eval-user-code,Never parse and evaluate code that came from a Shiny input,security,shiny,high,high,curated,4,2,mastering-shiny owasp-top10,db/practices/shiny.yml
 shiny.glue-user-template,Use `glue_safe()` (or `sprintf`) when the template comes from a user,security,shiny analysis package,high,high,curated,1,2,mastering-shiny,db/practices/shiny.yml
-shiny.html-from-input,Don't mark user-supplied text as HTML,security,shiny,high,medium,curated,2,2,mastering-shiny owasp-top10,db/practices/shiny.yml
+shiny.html-from-input,Don't mark user-supplied text as HTML,security,shiny,high,medium,curated,4,3,mastering-shiny owasp-top10,db/practices/shiny.yml
 shiny.module-ui-missing-ns,Wrap input and output IDs in `ns()` inside module UI functions,shiny,shiny,medium,medium,curated,1,1,mastering-shiny,db/practices/shiny.yml
 shiny.observe-to-derive-value,"Use `reactive()` to derive values, not `observe()` + `reactiveValues()`",shiny,shiny,medium,medium,curated,2,2,mastering-shiny posit-skills-shiny shiny-devcon-reactivity,db/practices/shiny.yml
 shiny.output-defined-in-observer,"Don't define outputs, reactives or observers inside an observer",shiny,shiny,medium,high,curated,3,2,mastering-shiny posit-skills-shiny shiny-devcon-reactivity,db/practices/shiny.yml
 shiny.prefer-observeEvent,Prefer `observeEvent()` / `bindEvent()` over bare `observe()`,shiny,shiny,info,high,curated,1,1,mastering-shiny,db/practices/shiny.yml
+shiny.sanitize-errors-disabled,Don't turn off Shiny's error sanitising in deployed apps,security,shiny,medium,high,curated,2,2,cwe shiny-sanitize-errors,db/practices/shiny.yml
 shiny.string-code-from-input,Don't build model formulas or `aes_string()` mappings from raw inputs,security,shiny,high,medium,curated,2,2,mastering-shiny,db/practices/shiny.yml
 shiny.superassign-in-server,Don't use `<<-` inside a Shiny server to keep state,shiny,shiny,high,high,curated,2,3,mastering-shiny posit-skills-shiny shiny-scoping,db/practices/shiny.yml
 shiny.unvalidated-input-lookup,Check that a client-supplied input is in the allowed set before using it as a key,security,shiny,high,medium,curated,2,2,mastering-shiny owasp-top10,db/practices/shiny.yml
