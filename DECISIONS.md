@@ -424,3 +424,105 @@ Fixes from it:
     purpose.
 
 Each false positive became a `good` near-miss in the database.
+
+## D19. SQL injection: rules built from where the value comes from
+
+**Context.** The user asked for more SQL injection depth. The old
+`r-sql-string-building` was syntactic: any `paste()` reaching a query
+function. That flags literal SQL assembled for readability and misses
+values that arrive through a variable.
+
+**Decision.** Classify SQL findings by the value's origin, using taint mode,
+and split them across rules so each finding means one thing:
+
+| rule | source | sev |
+|---|---|---|
+| `r-input-to-sql` | request data (Shiny, URL query, plumber), into DBI-style query functions, `sql()`/`SQL()`, templates, and SqlRender | ERROR |
+| `r-sql-string-building` | arguments of named functions and R6 methods in package code (`R/`): the caller decides them | WARNING |
+| `r-sql-string-building-data` | data read at run time (CSV, Excel, RDS, JSON, earlier query results) in scripts | WARNING |
+| `r-sql-built-with-glue` | any `glue()` literal template with `{...}` reaching SQL | WARNING |
+| `r-sql-hand-rolled-escaping` | `gsub("'", "''", x)` and friends reaching SQL | WARNING |
+| `r-template-built-by-paste` | a `glue_sql()`/`sqlInterpolate()` template that is itself pasted | ERROR |
+| `r-sql-quoting-bypassed` | `SQL(x)` where the value is about to be quoted | WARNING |
+| `r-glue-sql-quoted-placeholder` | `'{x}'` in `glue_sql()` (double quoting; correctness) | WARNING |
+| `r-input-chooses-table` | request data naming the table (`dbReadTable`, `tbl`, `Id`) | WARNING |
+
+**Facts checked by running R** (glue 1.7.0, DBI 1.2.2, dbplyr 2.4.0,
+RSQLite):
+
+- `glue_sql(paste0(...))` evaluates `{...}` found in the data.
+- `sqlInterpolate(..., x = SQL(v))` and `dbQuoteIdentifier(con, SQL(v))`
+  pass the value through raw.
+- A UNION injection through `paste0()` works; the same value as `params`
+  returns nothing.
+- `tbl(con, "x WHERE 1=1")` is quoted as an identifier, but
+  `tbl(con, sql(...))` runs raw SQL.
+- `gsub("'", "''", x)` matches `dbQuoteString()` on SQLite but not on
+  MySQL/MariaDB (backslashes).
+
+**Engine findings that shaped the rules (Semgrep 1.188.0, R):**
+
+- **Propagate to the call, not the function name.** A propagator with
+  `to: $PROP` taints the symbol `paste`, so every later `paste()` in the
+  function looked tainted. A parameter pasted into a `stop()` message was
+  enough to flag clean SQL. Propagators now target the call expression
+  (`pattern: $CALL` plus `metavariable-pattern`).
+- **Timeouts drop findings silently.** With a `metavariable-pattern` on
+  every expression, one 1,300-line file took 15 s, past Semgrep's default
+  5 s per-rule timeout. The rule simply returned nothing. A cheap
+  `metavariable-regex` on the call text now runs first (5 s), and
+  `scan_real.py` passes `--timeout 60` and reports timeouts.
+- **An assignment target is not a source.** `$R <- dbGetQuery(...)` with
+  focus on `$R` taints nothing. Matching `$R`'s later uses works but is
+  far too broad: names like `r` are reused across functions in a file. The
+  earlier-query-result source stays `exact: true` on the call.
+- **`<... ...>` inside an `if ()` condition does not parse** for R, so
+  guards are matched as `if ($C) $S` plus a `metavariable-pattern` on
+  `$C`.
+
+**Precision choices (each fixed a false positive on real code, and each is
+now a near-miss `good` snippet):**
+
+- **Assume-safe functions.** Only listed string functions (`paste`,
+  `sprintf`, `format`, `c`, `glue`, ...) carry taint
+  (`taint_assume_safe_functions`). A helper call such as
+  `fail_if_missing(x)` returns something else.
+- **Wrappers take SQL.**
+  - Parameters named for SQL (`sql`, `query`, `where_sql`,
+    `preface_queries`) are not sources.
+  - Neither is a parameter passed unchanged as the query, as in `sqldf(x)`.
+  - Nor `sql(x)`/`SQL(x)` on a bare variable, which is a type marker.
+- **Validation.** An anchored allow-list check that stops
+  (`if (!grepl("^[A-Za-z0-9_]+$", x)) stop()`, `stopifnot()`) sanitises
+  the value for every rule (HydraR's fix).
+- **Reassignment.**
+  - After `x <- f(x)`, the taint engine decides whether `x` is clean.
+  - The right-hand side still carries the parameter: `x <- x %||% default`
+    keeps it (pixelatorR).
+- **Private methods.** R6 private methods' arguments are not sources;
+  public methods are.
+- **Scope.**
+  - The argument rule applies to `R/` only.
+  - Scripts get the data-origin variant.
+  - SqlRender is left to the request rule, because OHDSI packages pass
+    schema names through `@parameters` by design (82 hits in
+    FeatureExtraction).
+- **`glue()` is its own rule.** Semgrep cannot see which variables a
+  template string uses. So a literal `glue()` template is reported as a
+  practice ("use `glue_sql()`"), not as a traced flow. This keeps
+  `r-sql-string-building` meaning "a traced value reaches SQL".
+
+**Evidence.** It comes from issue and PR searches for SQL injection in R
+repositories (`docs/SQL.md`). Seven fixes were used as **positive
+controls**: scan the files the PR changed, before and after.
+
+- For all seven, the flow rules fire before the fix and are quiet after
+  it.
+- `r-sql-built-with-glue` keeps firing where the fix kept `glue()`.
+
+**What would change it.**
+
+- Cross-file analysis (Semgrep Pro), which would let in-house wrappers and
+  validators be followed instead of listed.
+- A labelled corpus large enough to measure recall properly rather than by
+  seven controls.

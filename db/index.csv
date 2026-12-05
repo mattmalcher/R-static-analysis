@@ -3,6 +3,7 @@ correct.class-equals,Use `inherits()` / `is.*()` instead of comparing `class(x)`
 correct.data-masking-ambiguity,Disambiguate columns and variables of the same name in dplyr verbs,correctness,analysis package shiny,high,medium,curated,1,2,dplyr-programming lintr-issues,db/practices/correctness.yml
 correct.factor-to-numeric,"Convert factors to numbers via their levels, not `as.numeric(f)`",correctness,analysis,high,low,curated,2,3,r-faq,db/practices/correctness.yml
 correct.float-equality,Don't compare floating-point results with `==`,correctness,analysis package shiny,medium,medium,curated,2,3,r-faq,db/practices/correctness.yml
+correct.glue-sql-quoted-placeholder,Don't put quotes around glue_sql() placeholders,correctness,analysis package shiny,medium,high,curated,2,2,glue-sql,db/practices/correctness.yml
 correct.ifelse-drops-class,Use `dplyr::if_else()` / `data.table::fifelse()` when the result should keep its class,correctness,analysis package shiny,medium,low,curated,1,1,r-docs,db/practices/correctness.yml
 correct.one-to-length,Use `seq_along()` / `seq_len()` instead of `1:length(x)` / `1:nrow(x)`,correctness,analysis package shiny,medium,high,curated,3,3,adv-r lintr,db/practices/correctness.yml
 correct.sample-single-value,Beware `sample(x)` when `x` can have length one,correctness,analysis package shiny,medium,low,curated,1,2,r-docs,db/practices/correctness.yml
@@ -178,6 +179,7 @@ security.plumber-named-endpoint,"Treat every argument of a plumber endpoint as u
 security.plumber-rds-parser,Don't accept RDS request bodies in plumber APIs,security,package,high,high,curated,2,2,cve-2024-27322 plumber-parsers,db/practices/security.yml
 security.predictable-temp-path,"Use `tempfile()`, not fixed paths in /tmp",security,analysis package shiny,low,high,curated,3,2,cran-policy cwe,db/practices/security.yml
 security.request-chooses-function,Don't let request data name the function to call,security,shiny package,high,high,curated,3,3,cwe mastering-shiny,db/practices/security.yml
+security.request-chooses-table,"Don't let request data choose which table to read, write or drop",security,shiny package,medium,high,curated,3,2,cwe mastering-shiny,db/practices/security.yml
 security.request-chooses-url,Don't let request data choose which URL the server fetches,security,shiny package,high,medium,curated,3,3,cwe owasp-top10,db/practices/security.yml
 security.request-to-code-execution,"Never run request data as R, Python or template code",security,shiny package,high,high,curated,4,2,cwe plumber-security reticulate-py-run,db/practices/security.yml
 security.request-to-deserialization,Don't deserialise R objects from request data or uploads,security,shiny package,high,high,curated,3,2,cve-2024-27322 cwe plumber-parsers,db/practices/security.yml
@@ -185,8 +187,13 @@ security.request-to-shell-command,Keep request data out of shell commands,securi
 security.secret-in-logs,Don't print or log secrets,security,analysis package shiny,medium,medium,curated,4,4,cwe owasp-top10,db/practices/security.yml
 security.shell-command-from-string,Don't run shell commands assembled from strings,security,shiny analysis package,high,high,curated,3,3,datatable-fread owasp-top10 pkgaudit r-docs,db/practices/security.yml
 security.source-remote-code,Don't `source()` code from a URL,security,analysis package shiny,high,high,curated,3,2,pkgaudit turing-way,db/practices/security.yml
-security.sql-from-request,Keep request data out of SQL text,security,shiny package,high,high,curated,3,3,owasp-top10 posit-sql-safely,db/practices/security.yml
-security.sql-string-building,Don't build SQL by pasting values into strings; use parameters,security,shiny analysis package,high,high,curated,4,5,mastering-shiny owasp-top10 posit-sql-safely,db/practices/security.yml
+security.sql-built-with-glue,"Build SQL with glue_sql(), not glue()",security,analysis package shiny,high,medium,curated,3,4,glue-sql owasp-top10 posit-sql-safely,db/practices/security.yml
+security.sql-from-data,Don't paste values read from files or earlier queries into SQL,security,analysis shiny,medium,medium,curated,3,7,owasp-top10 posit-sql-safely,db/practices/security.yml
+security.sql-from-request,Keep request data out of SQL text,security,shiny package,high,high,curated,7,3,owasp-top10 posit-sql-safely shiny-sql-injections,db/practices/security.yml
+security.sql-hand-rolled-escaping,Don't escape SQL quotes by hand; let the driver quote values,security,analysis package shiny,medium,high,curated,2,3,dbi-quote posit-sql-safely,db/practices/security.yml
+security.sql-quoting-bypassed,Don't wrap values in SQL() where they are about to be quoted,security,analysis package shiny,high,high,curated,3,4,dbi-sqlinterpolate dbplyr-sql,db/practices/security.yml
+security.sql-string-building,Don't paste function arguments or data into SQL; use parameters or quoting,security,analysis package shiny,high,high,curated,6,14,mastering-shiny owasp-top10 posit-sql-safely shiny-sql-injections sqlrender,db/practices/security.yml
+security.sql-template-built-by-paste,Keep glue_sql() and sqlInterpolate() templates literal,security,analysis package shiny,high,high,curated,3,4,dbi-sqlinterpolate glue-sql,db/practices/security.yml
 security.tls-verification-disabled,Don't disable TLS certificate verification,security,analysis package shiny,high,high,curated,5,2,cran-policy owasp-top10,db/practices/security.yml
 security.weak-password-hash,Don't store passwords as plain or fast hashes (md5/sha1/sha256),security,shiny package,high,medium,curated,2,2,mastering-shiny owasp-top10,db/practices/security.yml
 security.weak-randomness-for-secrets,Don't generate tokens or passwords with `sample()` / `runif()`,security,shiny package analysis,medium,low,curated,2,2,owasp-top10 r-docs,db/practices/security.yml

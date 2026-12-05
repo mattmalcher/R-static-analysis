@@ -7,8 +7,8 @@ are grounded in a database of cited good and bad examples.
 
 **Short answer: yes, it works, and security is where it adds most.**
 
-- Semgrep's OSS engine parses R well: all 1,189 database snippets and 4,301
-  real files from 23 repositories parsed cleanly.
+- Semgrep's OSS engine parses R well: all 1,249 database snippets and 5,278
+  real files from 36 repositories parsed cleanly.
 - Its taint mode can follow Shiny inputs, URL query strings and plumber
   request data into code execution, shell commands, file paths, URL
   fetches, SQL and deserialisation.
@@ -17,6 +17,11 @@ are grounded in a database of cited good and bad examples.
   injection rules reported 3 findings. All were real: plumber's own
   "UNSAFE" documentation example and a Shiny demo app that passes inputs to
   `aes_string()`.
+- **SQL injection** gets the deepest coverage
+  ([docs/SQL.md](docs/SQL.md)): nine rules, from request data, function
+  arguments, data files and earlier query results. Seven real
+  SQL-injection fixes from GitHub were scanned before and after: all seven
+  were caught, and all seven went quiet after the fix.
 
 The limits are per-file analysis, no `.Rmd` support, and no type
 information (see [DECISIONS.md](DECISIONS.md) D12, D16).
@@ -25,15 +30,16 @@ information (see [DECISIONS.md](DECISIONS.md) D12, D16).
 
 | path | what |
 |---|---|
-| [`rules/r/`](rules/r/) | **The default rule set: 54 rules.** 30 of them are security rules. Nothing here duplicates lintr or jarl. |
-| `rules/r/injection.yaml` | 10 taint rules, from request data (Shiny `input`, URL query, plumber `req` and endpoint parameters) to code execution, XSS, shell, file paths, SSRF, dynamic calls, SQL and deserialisation, plus secrets reaching logs. **Generated** by `scripts/gen_taint_rules.py`. |
-| `rules/r/security.yaml` | 16 pattern rules: SQL pasting, `eval(parse())`, hard-coded credentials and password checks, TLS off, remote `source()`, RDS from URLs, weak hashes and RNG, YAML `eval.expr`, world-writable files, `/tmp` paths, HTTP package repos, plumber RDS parser. |
-| `rules/r/shiny.yaml`, `package.yaml`, `reproducibility.yaml`, `correctness.yaml` | 28 non-security rules that lintr does not cover: Shiny reactivity and modules, package hygiene, reproducibility, correctness. |
+| [`rules/r/`](rules/r/) | **The default rule set: 61 rules.** 36 of them are security rules. Nothing here duplicates lintr or jarl. |
+| `rules/r/injection.yaml` | 15 taint rules, from request data (Shiny `input`, URL query, plumber `req` and endpoint parameters) to code execution, XSS, shell, file paths, SSRF, dynamic calls, SQL, table choice and deserialisation; SQL from function arguments, data files, `glue()` and hand-rolled escaping; secrets reaching logs. **Generated** by `scripts/gen_taint_rules.py`. |
+| `rules/r/security.yaml` | 17 pattern rules: SQL templates built by pasting, `SQL()` bypassing quoting, `eval(parse())`, hard-coded credentials and password checks, TLS off, remote `source()`, RDS from URLs, weak hashes and RNG, YAML `eval.expr`, world-writable files, `/tmp` paths, HTTP package repos, plumber RDS parser. |
+| `rules/r/shiny.yaml`, `package.yaml`, `reproducibility.yaml`, `correctness.yaml` | 29 rules (4 Shiny security rules, the rest non-security) that lintr does not cover: Shiny reactivity and modules, package hygiene, reproducibility, correctness. |
 | [`rules/lintr-overlap/`](rules/lintr-overlap/) | 17 rules that duplicate lintr/jarl checks. Kept and tested, but **not** in the default set (D15). |
-| [`db/`](db/) | **The practice database.** 209 entries, 1,189 labelled R snippets, 37 cited sources. Schema in [`db/SCHEMA.md`](db/SCHEMA.md). |
-| `db/practices/*.yml` | 74 curated entries (33 of them security). Each cites books, policies, docs or CWE, and many are backed by real GitHub issues or by near-miss code from real repositories. |
+| [`db/`](db/) | **The practice database.** 216 entries, 1,249 labelled R snippets, 43 cited sources. Schema in [`db/SCHEMA.md`](db/SCHEMA.md). |
+| `db/practices/*.yml` | 81 curated entries (39 of them security). Each cites books, policies, docs or CWE, and many are backed by real GitHub issues or by near-miss code from real repositories. |
 | `db/imported/lintr/`, `db/imported/pkgaudit/` | 109 and 26 entries generated from those tools' own labelled examples (MIT / Apache-2.0, verbatim). |
 | [`docs/GOLDSTANDARD.md`](docs/GOLDSTANDARD.md) | Sense check on 15 well-maintained repositories: every security finding triaged. |
+| [`docs/SQL.md`](docs/SQL.md) | SQL injection: the rules, the evidence, positive controls (`scripts/positive_controls.sh`), and a scan of 13 SQL-heavy repositories. |
 | [`docs/REALWORLD.md`](docs/REALWORLD.md) | Trial on Shiny example apps, packages and TidyTuesday analysis scripts. |
 | [`docs/RESULTS.md`](docs/RESULTS.md), [`docs/CATALOGUE.md`](docs/CATALOGUE.md) | Per-rule scores against the database, and a readable catalogue (both generated). |
 | [`DECISIONS.md`](DECISIONS.md) | Decision log: every design choice, why, and what would change it. |
@@ -44,7 +50,7 @@ information (see [DECISIONS.md](DECISIONS.md) D12, D16).
 pip install semgrep            # tested with 1.188.0
 
 # Default set (security + things lintr doesn't do), on one repo:
-semgrep scan --metrics=off --config rules/r/ path/to/repo
+semgrep scan --metrics=off --timeout 60 --config rules/r/ path/to/repo
 
 # Security only:
 semgrep scan --metrics=off --config rules/r/injection.yaml --config rules/r/security.yaml path/to/repo
@@ -55,6 +61,10 @@ semgrep scan --metrics=off --config rules/r/ --severity ERROR --severity WARNING
 # Also run the lintr-equivalent rules (only if you don't run lintr):
 semgrep scan --metrics=off --config rules/r/ --config rules/lintr-overlap/ path/to/repo
 ```
+
+Pass `--timeout 60` (or more) on large code bases: Semgrep's default of 5
+s per rule and file drops that rule's findings for the file, and only says
+so in the error list (D19).
 
 Run **lintr** alongside for style and the general best-practice checks
 (D15). Semgrep skips `tests/` by default; the security rules exclude tests
@@ -67,7 +77,7 @@ themselves anyway. Suppress a reviewed finding inline with
 |---|---|---|
 | Code injection (CWE-94) | `r-input-to-code-execution`, `r-eval-parse-text`, `r-yaml-eval-expr` | taint: request data → `parse`/`str2lang`/`parse_expr`, `source`, formulas, `aes_string`, glue templates, `rmarkdown::render`, reticulate |
 | OS command injection (CWE-78) | `r-input-to-shell-command`, `r-shell-command-from-string` (INFO) | taint → `system`, `system2` args (unquoted by R), `shell`, `pipe`, `fread(cmd)`, processx with `sh -c`; `shQuote` sanitises |
-| SQL injection (CWE-89) | `r-input-to-sql`, `r-sql-string-building` | taint → DBI/pool/odbc/RODBC query text, `sql()`/`SQL()`; pasted queries in general |
+| SQL injection (CWE-89) | `r-input-to-sql`, `r-sql-string-building`, `r-sql-string-building-data`, `r-sql-built-with-glue`, `r-sql-hand-rolled-escaping`, `r-template-built-by-paste`, `r-sql-quoting-bypassed`, `r-input-chooses-table` | taint from request data, package function arguments, data files and earlier query results → DBI/pool/odbc/RODBC/DatabaseConnector/bigrquery/sparklyr query text, sqldf, `sql()`/`SQL()`, non-literal templates, SqlRender; params, `glue_sql()`, `dbQuote*()` and allow-list guards sanitise. See [docs/SQL.md](docs/SQL.md) |
 | XSS (CWE-79) | `r-input-to-html`, `r-shiny-dt-escape-false` | taint → `HTML()`, `JS()`, `tags$script()` |
 | Path traversal (CWE-22) | `r-input-to-file-path`, `r-shiny-upload-name-in-path` | taint → readers, writers, `unlink`, `include*()`; `basename`, `match.arg`, `switch` sanitise; Shiny's upload `datapath` is trusted as a path |
 | SSRF (CWE-918) | `r-input-to-url-fetch` | taint → `download.file`, `url`, httr/httr2/curl; a literal `https://host/` prefix fixes the host |
@@ -118,14 +128,16 @@ Built as a spike; see [DECISIONS.md](DECISIONS.md) for the reasoning.
 Suggested next steps, in order:
 
 1. **Run the security rules on your own Shiny apps and plumber APIs**:
-   `make scan REPOS=...`. Public code has few databases and uploads, so
-   the SQL, upload and secrets rules are tested mainly by the database.
-   Your code is the real test.
+   `make scan REPOS=...`. Public code has few uploads and secrets, so
+   those rules are tested mainly by the database. Your code is the real
+   test.
 2. **Scan R Markdown / Quarto.** Extract chunks with `knitr::purl()` to
    temporary `.R` files before scanning.
 3. **Add organisation-specific sources and sanitizers** to
    `gen_taint_rules.py`, e.g. your own input-validation helpers, and
-   in-house database wrappers as SQL sinks.
+   in-house database wrappers as SQL sinks. This matters most for SQL:
+   one positive control (sysndd) was missed only because its query
+   wrapper lives in another file (docs/SQL.md).
 4. **Cross-file flows.** Semgrep OSS is per-file: a Shiny module whose
    input reaches a helper in another file is not followed. Semgrep's paid
    engine, or inlining helpers, would close that gap.

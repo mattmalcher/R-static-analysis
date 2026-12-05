@@ -1,45 +1,4 @@
 rules:
-  - id: r-sql-string-building
-    languages: [r]
-    severity: ERROR
-    paths:
-      exclude: ["**/tests/**"]
-    message: >-
-      SQL is built by pasting values into a string. A crafted value can change the query
-      (SQL injection), and quotes in ordinary data break it. Pass values as parameters
-      (`params = list(...)` / dbBind()), or build the query with glue::glue_sql() or
-      DBI::sqlInterpolate().
-    patterns:
-      - pattern-either:
-          - pattern: $Q($CON, $BUILD(...), ...)
-          - pattern: $Q($CON, statement = $BUILD(...), ...)
-          - patterns:
-              - pattern-inside: |
-                  $SQL <- $BUILD(...)
-                  ...
-              - pattern: $Q($CON, $SQL, ...)
-      # The pasted values are quoted for SQL in place.
-      - pattern-not: $Q($CON, $BUILD(..., dbQuoteIdentifier(...), ...), ...)
-      - pattern-not: $Q($CON, $BUILD(..., DBI::dbQuoteIdentifier(...), ...), ...)
-      - pattern-not: $Q($CON, $BUILD(..., dbQuoteString(...), ...), ...)
-      - pattern-not: $Q($CON, $BUILD(..., DBI::dbQuoteString(...), ...), ...)
-      - pattern-not: $Q($CON, $BUILD(..., dbQuoteLiteral(...), ...), ...)
-      - pattern-not: $Q($CON, $BUILD(..., DBI::dbQuoteLiteral(...), ...), ...)
-      - metavariable-regex:
-          metavariable: $Q
-          regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbFetch)$
-      - metavariable-regex:
-          metavariable: $BUILD
-          regex: ^((base|glue|stringr)::)?(paste|paste0|sprintf|glue|str_c|str_glue|gettextf)$
-    metadata:
-      category: security
-      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
-      owasp: "A03:2021 - Injection"
-      confidence: HIGH
-      db-entries: [security.sql-string-building]
-      references:
-        - https://solutions.posit.co/connections/db/best-practices/run-queries-safely/
-
   - id: r-shell-command-from-string
     languages: [r]
     severity: INFO
@@ -457,3 +416,126 @@ rules:
       db-related: [security.request-to-deserialization]
       references:
         - https://www.rplumber.io/reference/parsers.html
+
+  - id: r-template-built-by-paste
+    languages: [r]
+    severity: ERROR
+    paths:
+      exclude: ["**/tests/**"]
+    message: >-
+      A glue_sql()/sqlInterpolate()/glue() template is itself built by pasting values in.
+      The pasted text is not quoted (so SQL can be injected), and glue evaluates any
+      `{...}` that appears in the data as R code. Keep the template a literal and pass
+      values as named arguments: glue_sql("... {x}", x = value, .con = con).
+    patterns:
+      - pattern-either:
+          # The template is pasted in place ...
+          - patterns:
+              - pattern-either:
+                  - pattern: glue::glue_sql($T, ...)
+                  - pattern: glue_sql($T, ...)
+                  - pattern: DBI::sqlInterpolate($CON, $T, ...)
+                  - pattern: sqlInterpolate($CON, $T, ...)
+                  - pattern: glue::glue($T, ...)
+                  - pattern: glue($T, ...)
+                  - pattern: glue::glue_data($D, $T, ...)
+                  - pattern: glue_data($D, $T, ...)
+                  - pattern: stringr::str_glue($T, ...)
+                  - pattern: str_glue($T, ...)
+                  - pattern: SqlRender::render($T, ...)
+              - metavariable-pattern:
+                  metavariable: $T
+                  patterns:
+                    - pattern-either:
+                        - pattern: $B(..., $V, ...)
+                    - metavariable-regex:
+                        metavariable: $B
+                        regex: ^((base|stringr)::)?(paste|paste0|sprintf|str_c)$
+                    # at least one pasted piece is not a literal
+                    # (a conditional choosing between literals counts as literal)
+                    - metavariable-regex:
+                        metavariable: $V
+                        regex: (?s)^(?!if\s*\(.*\)\s*"[^"]*"\s*(else\s*"[^"]*")?$)[^"'0-9]
+          # ... or in an earlier statement.
+          - patterns:
+              - pattern-inside: |
+                  $T <- $B(..., $V, ...)
+                  ...
+              - metavariable-regex:
+                  metavariable: $B
+                  regex: ^((base|stringr)::)?(paste|paste0|sprintf|str_c)$
+              - metavariable-regex:
+                  metavariable: $V
+                  regex: (?s)^(?!if\s*\(.*\)\s*"[^"]*"\s*(else\s*"[^"]*")?$)[^"'0-9]
+              - pattern-either:
+                  - pattern: glue::glue_sql($T, ...)
+                  - pattern: glue_sql($T, ...)
+                  - pattern: DBI::sqlInterpolate($CON, $T, ...)
+                  - pattern: sqlInterpolate($CON, $T, ...)
+                  - pattern: glue::glue($T, ...)
+                  - pattern: glue($T, ...)
+                  - pattern: glue::glue_data($D, $T, ...)
+                  - pattern: glue_data($D, $T, ...)
+                  - pattern: stringr::str_glue($T, ...)
+                  - pattern: str_glue($T, ...)
+                  - pattern: SqlRender::render($T, ...)
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp: "A03:2021 - Injection"
+      confidence: HIGH
+      db-entries: [security.sql-template-built-by-paste]
+      references:
+        - https://glue.tidyverse.org/reference/glue_sql.html
+        - https://dbi.r-dbi.org/reference/sqlInterpolate.html
+
+  - id: r-sql-quoting-bypassed
+    languages: [r]
+    severity: WARNING
+    paths:
+      exclude: ["**/tests/**"]
+    message: >-
+      A value is wrapped in SQL()/sql() where it is about to be quoted. SQL() marks text as
+      already-safe SQL, so sqlInterpolate(), glue_sql() and dbQuoteIdentifier() pass it
+      through unchanged and the value is spliced in raw. Pass the plain value, or
+      DBI::Id() for qualified table names.
+    pattern-either:
+      - patterns:
+          - pattern: $INTERP(..., $N = $WRAP($X), ...)
+          - metavariable-regex:
+              metavariable: $INTERP
+              regex: ^((DBI|glue)::)?(sqlInterpolate|glue_sql)$
+          - metavariable-regex:
+              metavariable: $WRAP
+              regex: ^((DBI|dbplyr|dplyr)::)?(SQL|sql)$
+          - metavariable-pattern:
+              metavariable: $X
+              patterns:
+                - pattern-not: '"..."'
+                - pattern: $ANY
+      - patterns:
+          - pattern: $QUOTE($CON, $WRAP($X), ...)
+          - metavariable-regex:
+              metavariable: $QUOTE
+              regex: ^(DBI::)?(dbQuoteIdentifier|dbQuoteString|dbQuoteLiteral)$
+          - metavariable-regex:
+              metavariable: $WRAP
+              regex: ^((DBI|dbplyr|dplyr)::)?(SQL|sql)$
+          - metavariable-regex:
+              metavariable: $X
+              regex: ^[^"']
+      - patterns:
+          - pattern-either:
+              - pattern: glue::glue_sql("$TPL", ...)
+              - pattern: glue_sql("$TPL", ...)
+          - metavariable-regex:
+              metavariable: $TPL
+              regex: (?s).*\{\s*((DBI|dbplyr|dplyr)::)?(SQL|sql)\(
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      confidence: MEDIUM
+      db-entries: [security.sql-quoting-bypassed]
+      references:
+        - https://github.com/r-dbi/dbi3/issues/55
+

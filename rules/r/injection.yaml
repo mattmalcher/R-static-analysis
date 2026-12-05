@@ -26,6 +26,15 @@ rules:
   - pattern: getUrlHash(...)
   - pattern: shiny::getUrlHash(...)
   - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)
+  - patterns:
     - pattern: req$$FIELD
     - metavariable-regex:
         metavariable: $FIELD
@@ -249,14 +258,20 @@ rules:
       - pattern: quarto::quarto_render($X, ...)
       - pattern: as.formula($X, ...)
       - pattern: formula($X, ...)
-      - pattern: glue::glue($X, ...)
-      - pattern: glue($X, ...)
       - pattern: reticulate::py_run_string($X, ...)
       - pattern: py_run_string($X, ...)
       - pattern: reticulate::py_eval($X, ...)
       - pattern: py_eval($X, ...)
       - pattern: reticulate::py_run_file($X, ...)
       - pattern: py_run_file($X, ...)
+    - focus-metavariable: $X
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue($X, ...)
+      - pattern: glue($X, ...)
+    - metavariable-regex:
+        metavariable: $X
+        regex: ^[^"']
     - focus-metavariable: $X
   - pattern: aes_string(...)
   - pattern: ggplot2::aes_string(...)
@@ -280,6 +295,36 @@ rules:
   - pattern: $A != $B
   - pattern: glue::glue_safe(...)
   - pattern: glue_safe(...)
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
   metadata:
     category: security
     cwe: 'CWE-94: Improper Control of Generation of Code (''Code Injection'')'
@@ -315,6 +360,15 @@ rules:
   - pattern: shiny::getQueryString(...)
   - pattern: getUrlHash(...)
   - pattern: shiny::getUrlHash(...)
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)
   - patterns:
     - pattern: req$$FIELD
     - metavariable-regex:
@@ -552,6 +606,36 @@ rules:
   - pattern: $A != $B
   - pattern: htmltools::htmlEscape(...)
   - pattern: htmlEscape(...)
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
   metadata:
     category: security
     cwe: 'CWE-79: Improper Neutralization of Input During Web Page Generation (''Cross-site Scripting'')'
@@ -585,6 +669,15 @@ rules:
   - pattern: shiny::getQueryString(...)
   - pattern: getUrlHash(...)
   - pattern: shiny::getUrlHash(...)
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)
   - patterns:
     - pattern: req$$FIELD
     - metavariable-regex:
@@ -848,6 +941,36 @@ rules:
   - pattern: base::shQuote(...)
   - pattern: $UPLOAD$datapath
   - pattern: $UPLOAD[["datapath"]]
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
   metadata:
     category: security
     cwe: 'CWE-78: Improper Neutralization of Special Elements used in an OS Command (''OS Command Injection'')'
@@ -880,6 +1003,15 @@ rules:
   - pattern: shiny::getQueryString(...)
   - pattern: getUrlHash(...)
   - pattern: shiny::getUrlHash(...)
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)
   - patterns:
     - pattern: req$$FIELD
     - metavariable-regex:
@@ -1162,6 +1294,36 @@ rules:
   - pattern: gsub("$P", "", ...)
   - pattern: $UPLOAD$datapath
   - pattern: $UPLOAD[["datapath"]]
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
   metadata:
     category: security
     cwe: 'CWE-22: Improper Limitation of a Pathname to a Restricted Directory (''Path Traversal'')'
@@ -1194,6 +1356,15 @@ rules:
   - pattern: shiny::getQueryString(...)
   - pattern: getUrlHash(...)
   - pattern: shiny::getUrlHash(...)
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)
   - patterns:
     - pattern: req$$FIELD
     - metavariable-regex:
@@ -1447,6 +1618,36 @@ rules:
   - pattern: curl::curl_escape(...)
   - pattern: $UPLOAD$datapath
   - pattern: $UPLOAD[["datapath"]]
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
   metadata:
     category: security
     cwe: 'CWE-918: Server-Side Request Forgery (SSRF)'
@@ -1479,6 +1680,15 @@ rules:
   - pattern: shiny::getQueryString(...)
   - pattern: getUrlHash(...)
   - pattern: shiny::getUrlHash(...)
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)
   - patterns:
     - pattern: req$$FIELD
     - metavariable-regex:
@@ -1697,6 +1907,36 @@ rules:
   - pattern: $A %in% $B
   - pattern: $A == $B
   - pattern: $A != $B
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
   metadata:
     category: security
     cwe: 'CWE-470: Use of Externally-Controlled Input to Select Classes or Code (''Unsafe Reflection'')'
@@ -1729,6 +1969,15 @@ rules:
   - pattern: shiny::getQueryString(...)
   - pattern: getUrlHash(...)
   - pattern: shiny::getUrlHash(...)
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)
   - patterns:
     - pattern: req$$FIELD
     - metavariable-regex:
@@ -1811,26 +2060,6 @@ rules:
         ...
 
         '
-    - pattern-not-inside: '$P <- glue::glue_sql(...)
-
-        ...
-
-        '
-    - pattern-not-inside: '$P <- glue_sql(...)
-
-        ...
-
-        '
-    - pattern-not-inside: '$P <- DBI::sqlInterpolate(...)
-
-        ...
-
-        '
-    - pattern-not-inside: '$P <- sqlInterpolate(...)
-
-        ...
-
-        '
     - pattern-not-inside: '$P <- DBI::dbQuoteString(...)
 
         ...
@@ -1862,6 +2091,41 @@ rules:
 
         '
     - pattern-not-inside: '$P <- dbplyr::escape(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- dbplyr::build_sql(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- DBI::sqlAppendTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- sqlAppendTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- DBI::sqlCreateTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- sqlCreateTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- DBI::sqlAppendTableTemplate(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- sqlAppendTableTemplate(...)
 
         ...
 
@@ -1957,26 +2221,6 @@ rules:
         ...
 
         '
-    - pattern-not-inside: '$P <- glue::glue_sql(...)
-
-        ...
-
-        '
-    - pattern-not-inside: '$P <- glue_sql(...)
-
-        ...
-
-        '
-    - pattern-not-inside: '$P <- DBI::sqlInterpolate(...)
-
-        ...
-
-        '
-    - pattern-not-inside: '$P <- sqlInterpolate(...)
-
-        ...
-
-        '
     - pattern-not-inside: '$P <- DBI::dbQuoteString(...)
 
         ...
@@ -2012,6 +2256,41 @@ rules:
         ...
 
         '
+    - pattern-not-inside: '$P <- dbplyr::build_sql(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- DBI::sqlAppendTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- sqlAppendTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- DBI::sqlCreateTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- sqlCreateTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- DBI::sqlAppendTableTemplate(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- sqlAppendTableTemplate(...)
+
+        ...
+
+        '
     - metavariable-regex:
         metavariable: $P
         regex: ^(?!(input|output|session|res|req)$)
@@ -2031,17 +2310,38 @@ rules:
     - pattern-either:
       - pattern: $Q($CON, $X, ...)
       - pattern: $Q($CON, statement = $X, ...)
+      - pattern: $Q($CON, query = $X, ...)
+      - pattern: $Q($CON, sql = $X, ...)
     - metavariable-regex:
         metavariable: $Q
-        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|sqlQuery)$
+        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC|RJDBC|RPostgreSQL|RMySQL|ROracle|DatabaseConnector|dbx|bigrquery|sparklyr)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|dbSendQueryArrow|dbSendUpdate|sqlQuery|odbcQuery|querySql|executeSql|lowLevelQuerySql|lowLevelExecuteSql|dbxSelect|dbxExecute|bq_project_query|bq_dataset_query|bq_perform_query|sdf_sql)$
     - focus-metavariable: $X
   - patterns:
     - pattern-either:
+      - pattern: sqldf::sqldf($X, ...)
+      - pattern: sqldf($X, ...)
+      - pattern: bigrquery::query_exec($X, ...)
+      - pattern: query_exec($X, ...)
       - pattern: dbplyr::sql($X)
+      - pattern: dplyr::sql($X)
       - pattern: sql($X)
       - pattern: DBI::SQL($X)
       - pattern: SQL($X)
-      - pattern: dplyr::sql($X)
+      - pattern: dbplyr::ident_q($X)
+      - pattern: ident_q($X)
+      - pattern: DBI::sqlInterpolate($CON, $X, ...)
+      - pattern: sqlInterpolate($CON, $X, ...)
+      - pattern: glue::glue_sql($X, ...)
+      - pattern: glue_sql($X, ...)
+    - focus-metavariable: $X
+  - patterns:
+    - pattern: $R(..., $N = $X, ...)
+    - metavariable-regex:
+        metavariable: $R
+        regex: ^(SqlRender::render|((SqlRender|DatabaseConnector)::)?(renderSql|renderTranslateQuerySql|renderTranslateExecuteSql|renderTranslateQueryApplyBatched|loadRenderTranslateSql))$
+    - metavariable-regex:
+        metavariable: $N
+        regex: ^(?!(sql|connection|dbms|packageName|sqlFilename|targetDialect|warnOnMissingParameters|snakeCaseToCamelCase|oracleTempSchema|tempEmulationSchema|integerAsNumeric|integer64AsNumeric|reportOverallTime|progressBar|errorReportFile|runAsBatch|profile|fun|args)$)
     - focus-metavariable: $X
   pattern-sanitizers:
   - pattern: match.arg(...)
@@ -2061,10 +2361,10 @@ rules:
   - pattern: $A %in% $B
   - pattern: $A == $B
   - pattern: $A != $B
-  - pattern: glue::glue_sql(...)
-  - pattern: glue_sql(...)
-  - pattern: DBI::sqlInterpolate(...)
-  - pattern: sqlInterpolate(...)
+  - pattern: glue::glue_sql("...", ...)
+  - pattern: glue_sql("...", ...)
+  - pattern: DBI::sqlInterpolate($CON, "...", ...)
+  - pattern: sqlInterpolate($CON, "...", ...)
   - pattern: DBI::dbQuoteString(...)
   - pattern: dbQuoteString(...)
   - pattern: DBI::dbQuoteLiteral(...)
@@ -2072,6 +2372,43 @@ rules:
   - pattern: DBI::dbQuoteIdentifier(...)
   - pattern: dbQuoteIdentifier(...)
   - pattern: dbplyr::escape(...)
+  - pattern: dbplyr::build_sql(...)
+  - pattern: DBI::sqlAppendTable(...)
+  - pattern: sqlAppendTable(...)
+  - pattern: DBI::sqlCreateTable(...)
+  - pattern: sqlCreateTable(...)
+  - pattern: DBI::sqlAppendTableTemplate(...)
+  - pattern: sqlAppendTableTemplate(...)
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
   metadata:
     category: security
     cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
@@ -2104,6 +2441,15 @@ rules:
   - pattern: shiny::getQueryString(...)
   - pattern: getUrlHash(...)
   - pattern: shiny::getUrlHash(...)
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)
   - patterns:
     - pattern: req$$FIELD
     - metavariable-regex:
@@ -2316,6 +2662,36 @@ rules:
   - pattern: $A %in% $B
   - pattern: $A == $B
   - pattern: $A != $B
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
   metadata:
     category: security
     cwe: 'CWE-502: Deserialization of Untrusted Data'
@@ -2325,6 +2701,296 @@ rules:
     - security.request-to-deserialization
     references:
     - https://www.cve.org/CVERecord?id=CVE-2024-27322
+    generated-by: scripts/gen_taint_rules.py
+- id: r-input-chooses-table
+  languages:
+  - r
+  severity: WARNING
+  paths:
+    exclude:
+    - '**/tests/**'
+  message: 'Request data chooses which database table is read, written or dropped. The name is quoted,
+    so this is not SQL injection, but the user can reach any table the connection can: other users'' data,
+    credentials tables, or tables to overwrite. Pick the table from an allowlist (match.arg(), switch()).'
+  mode: taint
+  pattern-sources:
+  - pattern: input$$FIELD
+  - pattern: input[[$KEY]]
+  - pattern: session$clientData$url_search
+  - pattern: session$clientData$url_hash
+  - pattern: parseQueryString(...)
+  - pattern: shiny::parseQueryString(...)
+  - pattern: getQueryString(...)
+  - pattern: shiny::getQueryString(...)
+  - pattern: getUrlHash(...)
+  - pattern: shiny::getUrlHash(...)
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)
+  - patterns:
+    - pattern: req$$FIELD
+    - metavariable-regex:
+        metavariable: $FIELD
+        regex: ^(args|argsQuery|argsBody|argsPath|postBody|bodyRaw|cookies|QUERY_STRING|PATH_INFO|HTTP_[A-Z_]+)$
+  - patterns:
+    - pattern-either:
+      - pattern-inside: $VERB(..., function(..., $P, ...) $B, ...)
+      - pattern-inside: $VERB(..., handler = function(..., $P, ...) $B, ...)
+    - metavariable-regex:
+        metavariable: $VERB
+        regex: ^(plumber::)?pr_(get|post|put|delete|patch|head|handle)$
+    - pattern-not-inside: '$P <- match.arg(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- switch(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- as.integer(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- as.numeric(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- as.double(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- as.logical(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- nchar(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- nzchar(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- length(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- is.null(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- is.na(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- isTRUE(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- isFALSE(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- identical(...)
+
+        ...
+
+        '
+    - metavariable-regex:
+        metavariable: $P
+        regex: ^(?!(input|output|session|res|req)$)
+    - pattern: $P
+    - focus-metavariable: $P
+  - patterns:
+    - pattern-either:
+      - pattern-inside: $VERB(..., function(..., $P, ...) $B, ...)
+      - pattern-inside: $VERB(..., handler = function(..., $P, ...) $B, ...)
+    - metavariable-regex:
+        metavariable: $VERB
+        regex: ^(plumber::)?pr_(get|post|put|delete|patch|head|handle)$
+    - pattern: req$body
+  - patterns:
+    - pattern-inside: function(..., $P, ...) $B
+    - pattern-not-inside: $NAME <- function(...) $B2
+    - pattern-not-inside: $NAME = function(...) $B2
+    - pattern-not-inside: $CALL(..., function(...) $B2, ...)
+    - pattern-not-inside: $CALL(..., $ARG = function(...) $B2, ...)
+    - pattern-not-inside: local(...)
+    - pattern-not-inside: $NAME <- { ... }
+    - pattern-not-inside: '$P <- match.arg(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- switch(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- as.integer(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- as.numeric(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- as.double(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- as.logical(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- nchar(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- nzchar(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- length(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- is.null(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- is.na(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- isTRUE(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- isFALSE(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- identical(...)
+
+        ...
+
+        '
+    - metavariable-regex:
+        metavariable: $P
+        regex: ^(?!(input|output|session|res|req)$)
+    - pattern: $P
+    - focus-metavariable: $P
+  - patterns:
+    - pattern-inside: function(..., $P, ...) $B
+    - pattern-not-inside: $NAME <- function(...) $B2
+    - pattern-not-inside: $NAME = function(...) $B2
+    - pattern-not-inside: $CALL(..., function(...) $B2, ...)
+    - pattern-not-inside: $CALL(..., $ARG = function(...) $B2, ...)
+    - pattern-not-inside: local(...)
+    - pattern-not-inside: $NAME <- { ... }
+    - pattern: req$body
+  pattern-sinks:
+  - patterns:
+    - pattern: $F($CON, $X, ...)
+    - metavariable-regex:
+        metavariable: $F
+        regex: ^((DBI|pool|dplyr|dbplyr)::)?(dbReadTable|dbWriteTable|dbRemoveTable|dbAppendTable|dbCreateTable|dbListFields|tbl)$
+    - focus-metavariable: $X
+  - patterns:
+    - pattern-either:
+      - pattern: DBI::Id(..., table = $X, ...)
+      - pattern: Id(..., table = $X, ...)
+      - pattern: dbplyr::in_schema($S, $X)
+      - pattern: in_schema($S, $X)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: match.arg(...)
+  - pattern: switch(...)
+  - pattern: as.integer(...)
+  - pattern: as.numeric(...)
+  - pattern: as.double(...)
+  - pattern: as.logical(...)
+  - pattern: nchar(...)
+  - pattern: nzchar(...)
+  - pattern: length(...)
+  - pattern: is.null(...)
+  - pattern: is.na(...)
+  - pattern: isTRUE(...)
+  - pattern: isFALSE(...)
+  - pattern: identical(...)
+  - pattern: $A %in% $B
+  - pattern: $A == $B
+  - pattern: $A != $B
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
+  metadata:
+    category: security
+    cwe: 'CWE-639: Authorization Bypass Through User-Controlled Key'
+    owasp: A01:2021 - Broken Access Control
+    confidence: MEDIUM
+    db-entries:
+    - security.request-chooses-table
+    references:
+    - https://mastering-shiny.org/scaling-security.html#data
     generated-by: scripts/gen_taint_rules.py
 - id: r-plumber-endpoint-arg-to-sink
   languages:
@@ -2459,26 +3125,6 @@ rules:
         ...
 
         '
-    - pattern-not-inside: '$P <- glue::glue_sql(...)
-
-        ...
-
-        '
-    - pattern-not-inside: '$P <- glue_sql(...)
-
-        ...
-
-        '
-    - pattern-not-inside: '$P <- DBI::sqlInterpolate(...)
-
-        ...
-
-        '
-    - pattern-not-inside: '$P <- sqlInterpolate(...)
-
-        ...
-
-        '
     - pattern-not-inside: '$P <- DBI::dbQuoteString(...)
 
         ...
@@ -2514,6 +3160,41 @@ rules:
         ...
 
         '
+    - pattern-not-inside: '$P <- dbplyr::build_sql(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- DBI::sqlAppendTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- sqlAppendTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- DBI::sqlCreateTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- sqlCreateTable(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- DBI::sqlAppendTableTemplate(...)
+
+        ...
+
+        '
+    - pattern-not-inside: '$P <- sqlAppendTableTemplate(...)
+
+        ...
+
+        '
     - metavariable-regex:
         metavariable: $P
         regex: ^(?!(input|output|session|res|req)$)
@@ -2536,14 +3217,20 @@ rules:
       - pattern: quarto::quarto_render($X, ...)
       - pattern: as.formula($X, ...)
       - pattern: formula($X, ...)
-      - pattern: glue::glue($X, ...)
-      - pattern: glue($X, ...)
       - pattern: reticulate::py_run_string($X, ...)
       - pattern: py_run_string($X, ...)
       - pattern: reticulate::py_eval($X, ...)
       - pattern: py_eval($X, ...)
       - pattern: reticulate::py_run_file($X, ...)
       - pattern: py_run_file($X, ...)
+    - focus-metavariable: $X
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue($X, ...)
+      - pattern: glue($X, ...)
+    - metavariable-regex:
+        metavariable: $X
+        regex: ^[^"']
     - focus-metavariable: $X
   - pattern: aes_string(...)
   - pattern: ggplot2::aes_string(...)
@@ -2657,17 +3344,38 @@ rules:
     - pattern-either:
       - pattern: $Q($CON, $X, ...)
       - pattern: $Q($CON, statement = $X, ...)
+      - pattern: $Q($CON, query = $X, ...)
+      - pattern: $Q($CON, sql = $X, ...)
     - metavariable-regex:
         metavariable: $Q
-        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|sqlQuery)$
+        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC|RJDBC|RPostgreSQL|RMySQL|ROracle|DatabaseConnector|dbx|bigrquery|sparklyr)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|dbSendQueryArrow|dbSendUpdate|sqlQuery|odbcQuery|querySql|executeSql|lowLevelQuerySql|lowLevelExecuteSql|dbxSelect|dbxExecute|bq_project_query|bq_dataset_query|bq_perform_query|sdf_sql)$
     - focus-metavariable: $X
   - patterns:
     - pattern-either:
+      - pattern: sqldf::sqldf($X, ...)
+      - pattern: sqldf($X, ...)
+      - pattern: bigrquery::query_exec($X, ...)
+      - pattern: query_exec($X, ...)
       - pattern: dbplyr::sql($X)
+      - pattern: dplyr::sql($X)
       - pattern: sql($X)
       - pattern: DBI::SQL($X)
       - pattern: SQL($X)
-      - pattern: dplyr::sql($X)
+      - pattern: dbplyr::ident_q($X)
+      - pattern: ident_q($X)
+      - pattern: DBI::sqlInterpolate($CON, $X, ...)
+      - pattern: sqlInterpolate($CON, $X, ...)
+      - pattern: glue::glue_sql($X, ...)
+      - pattern: glue_sql($X, ...)
+    - focus-metavariable: $X
+  - patterns:
+    - pattern: $R(..., $N = $X, ...)
+    - metavariable-regex:
+        metavariable: $R
+        regex: ^(SqlRender::render|((SqlRender|DatabaseConnector)::)?(renderSql|renderTranslateQuerySql|renderTranslateExecuteSql|renderTranslateQueryApplyBatched|loadRenderTranslateSql))$
+    - metavariable-regex:
+        metavariable: $N
+        regex: ^(?!(sql|connection|dbms|packageName|sqlFilename|targetDialect|warnOnMissingParameters|snakeCaseToCamelCase|oracleTempSchema|tempEmulationSchema|integerAsNumeric|integer64AsNumeric|reportOverallTime|progressBar|errorReportFile|runAsBatch|profile|fun|args)$)
     - focus-metavariable: $X
   - patterns:
     - pattern: $F($X, ...)
@@ -2707,10 +3415,10 @@ rules:
   - pattern: utils::URLencode(..., reserved = TRUE)
   - pattern: URLencode(..., reserved = TRUE)
   - pattern: curl::curl_escape(...)
-  - pattern: glue::glue_sql(...)
-  - pattern: glue_sql(...)
-  - pattern: DBI::sqlInterpolate(...)
-  - pattern: sqlInterpolate(...)
+  - pattern: glue::glue_sql("...", ...)
+  - pattern: glue_sql("...", ...)
+  - pattern: DBI::sqlInterpolate($CON, "...", ...)
+  - pattern: sqlInterpolate($CON, "...", ...)
   - pattern: DBI::dbQuoteString(...)
   - pattern: dbQuoteString(...)
   - pattern: DBI::dbQuoteLiteral(...)
@@ -2718,6 +3426,43 @@ rules:
   - pattern: DBI::dbQuoteIdentifier(...)
   - pattern: dbQuoteIdentifier(...)
   - pattern: dbplyr::escape(...)
+  - pattern: dbplyr::build_sql(...)
+  - pattern: DBI::sqlAppendTable(...)
+  - pattern: sqlAppendTable(...)
+  - pattern: DBI::sqlCreateTable(...)
+  - pattern: sqlCreateTable(...)
+  - pattern: DBI::sqlAppendTableTemplate(...)
+  - pattern: sqlAppendTableTemplate(...)
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
   metadata:
     category: security
     cwe: 'CWE-20: Improper Input Validation'
@@ -2727,6 +3472,664 @@ rules:
     - security.plumber-named-endpoint
     references:
     - https://www.rplumber.io/articles/security.html
+    generated-by: scripts/gen_taint_rules.py
+- id: r-sql-string-building
+  languages:
+  - r
+  severity: WARNING
+  paths:
+    include:
+    - '**/R/**'
+    exclude:
+    - '**/tests/**'
+    - '**/plumber.R'
+    - '**/entrypoint.R'
+  message: SQL text is built from a function argument, from data read at run time, or with glue() (which
+    never quotes), without quoting. Whoever controls that value (a caller of this function, the author
+    of the file) can change the query, and an ordinary apostrophe breaks it. Pass values as parameters
+    (`params = list(...)`), quote with glue::glue_sql() / DBI::dbQuoteString() / dbQuoteIdentifier(),
+    or use dbplyr.
+  mode: taint
+  options:
+    taint_assume_safe_functions: true
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern-inside: $NAME <- function(..., $P, ...) $B
+      - pattern-inside: $NAME = function(..., $P, ...) $B
+      - pattern-inside: $CALL(..., $N = function(..., $P, ...) $B, ...)
+    - pattern-not-inside: '$P <- $E
+
+        ...
+
+        '
+    - pattern-not-inside: '$P = $E
+
+        ...
+
+        '
+    - metavariable-regex:
+        metavariable: $P
+        regex: ^(?!(input|output|session|req|res|con|conn|connection|pool|db|\.\.\.)$)
+    - metavariable-regex:
+        metavariable: $P
+        regex: ^(?!((?i:sql|query|qry|q|statement|stmt|command|template|tpl|where|clause|condition|filter|select\.cols|sql_?[a-z_.]*|[a-z_.]*_sql|[a-z_.]*_?quer(y|ies)|[a-z_.]*_where|[a-z_.]*_clause|[a-z_]*Sql|[a-z_]*Quer(y|ies)|[a-z_]*Where)$))
+    - pattern: $P
+    - focus-metavariable: $P
+  - patterns:
+    - pattern-either:
+      - pattern-inside: $NAME <- function(..., $P, ...) $B
+      - pattern-inside: $NAME = function(..., $P, ...) $B
+      - pattern-inside: $CALL(..., $N = function(..., $P, ...) $B, ...)
+    - pattern-either:
+      - pattern-inside: $P <- $E
+      - pattern-inside: $P = $E
+    - metavariable-regex:
+        metavariable: $P
+        regex: ^(?!(input|output|session|req|res|con|conn|connection|pool|db|\.\.\.)$)
+    - metavariable-regex:
+        metavariable: $P
+        regex: ^(?!((?i:sql|query|qry|q|statement|stmt|command|template|tpl|where|clause|condition|filter|select\.cols|sql_?[a-z_.]*|[a-z_.]*_sql|[a-z_.]*_?quer(y|ies)|[a-z_.]*_where|[a-z_.]*_clause|[a-z_]*Sql|[a-z_]*Quer(y|ies)|[a-z_]*Where)$))
+    - pattern: $P
+    - focus-metavariable: $P
+  - patterns:
+    - pattern: $READ(...)
+    - metavariable-regex:
+        metavariable: $READ
+        regex: ^((utils|readr|readxl|data\.table|vroom|arrow|haven|jsonlite|base|DBI|pool|httr|httr2)::)?(read\.csv|read\.csv2|read\.table|read\.delim|read_csv|read_csv2|read_tsv|read_delim|read_excel|read_xlsx|read_xls|fread|vroom|read_parquet|read_feather|read_sav|read_dta|read_sas|readRDS|read_rds|fromJSON|read_json|content|resp_body_json|resp_body_string)$
+  - exact: true
+    patterns:
+    - pattern: $DBREAD(...)
+    - metavariable-regex:
+        metavariable: $DBREAD
+        regex: ^((DBI|pool)::)?(dbGetQuery|dbReadTable|dbFetch)$
+  pattern-propagators:
+  - patterns:
+    - pattern: $CALL
+    - metavariable-regex:
+        metavariable: $CALL
+        regex: ^((base|stringr|stringi|glue|utils|dplyr)::)?(paste|paste0|sprintf|gettextf|format|formatC|toString|as\.character|c|unique|unlist|sort|rev|head|tail|trimws|tolower|toupper|enc2utf8|enc2native|substr|substring|strsplit|gsub|sub|str_c|str_glue|str_replace|str_replace_all|str_trim|str_to_lower|str_to_upper|str_squish|stri_paste|glue|glue_data|glue_collapse|pull|identity|unname|setdiff|union|intersect|ifelse|if_else|na\.omit|Reduce|vapply|sapply|lapply|purrr::map_chr)\s*\(
+    - metavariable-pattern:
+        metavariable: $CALL
+        patterns:
+        - pattern: $PROP(..., $FROM, ...)
+        - metavariable-regex:
+            metavariable: $PROP
+            regex: ^((base|stringr|stringi|glue|utils|dplyr)::)?(paste|paste0|sprintf|gettextf|format|formatC|toString|as\.character|c|unique|unlist|sort|rev|head|tail|trimws|tolower|toupper|enc2utf8|enc2native|substr|substring|strsplit|gsub|sub|str_c|str_glue|str_replace|str_replace_all|str_trim|str_to_lower|str_to_upper|str_squish|stri_paste|glue|glue_data|glue_collapse|pull|identity|unname|setdiff|union|intersect|ifelse|if_else|na\.omit|Reduce|vapply|sapply|lapply|purrr::map_chr)$
+    from: $FROM
+    to: $CALL
+  - patterns:
+    - pattern: $CALL
+    - metavariable-regex:
+        metavariable: $CALL
+        regex: (?s).*%\|\|%
+    - metavariable-pattern:
+        metavariable: $CALL
+        pattern: $FROM %||% $DEFAULT
+    from: $FROM
+    to: $CALL
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $Q($CON, $X, ...)
+      - pattern: $Q($CON, statement = $X, ...)
+      - pattern: $Q($CON, query = $X, ...)
+      - pattern: $Q($CON, sql = $X, ...)
+    - metavariable-regex:
+        metavariable: $Q
+        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC|RJDBC|RPostgreSQL|RMySQL|ROracle|DatabaseConnector|dbx|bigrquery|sparklyr)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|dbSendQueryArrow|dbSendUpdate|sqlQuery|odbcQuery|querySql|executeSql|lowLevelQuerySql|lowLevelExecuteSql|dbxSelect|dbxExecute|bq_project_query|bq_dataset_query|bq_perform_query|sdf_sql)$
+    - focus-metavariable: $X
+  - patterns:
+    - pattern-either:
+      - pattern: sqldf::sqldf($X, ...)
+      - pattern: sqldf($X, ...)
+      - pattern: bigrquery::query_exec($X, ...)
+      - pattern: query_exec($X, ...)
+      - pattern: dbplyr::sql($X)
+      - pattern: dplyr::sql($X)
+      - pattern: sql($X)
+      - pattern: DBI::SQL($X)
+      - pattern: SQL($X)
+      - pattern: dbplyr::ident_q($X)
+      - pattern: ident_q($X)
+      - pattern: DBI::sqlInterpolate($CON, $X, ...)
+      - pattern: sqlInterpolate($CON, $X, ...)
+      - pattern: glue::glue_sql($X, ...)
+      - pattern: glue_sql($X, ...)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: match.arg(...)
+  - pattern: switch(...)
+  - pattern: as.integer(...)
+  - pattern: as.numeric(...)
+  - pattern: as.double(...)
+  - pattern: as.logical(...)
+  - pattern: nchar(...)
+  - pattern: nzchar(...)
+  - pattern: length(...)
+  - pattern: is.null(...)
+  - pattern: is.na(...)
+  - pattern: isTRUE(...)
+  - pattern: isFALSE(...)
+  - pattern: identical(...)
+  - pattern: $A %in% $B
+  - pattern: $A == $B
+  - pattern: $A != $B
+  - pattern: glue::glue_sql("...", ...)
+  - pattern: glue_sql("...", ...)
+  - pattern: DBI::sqlInterpolate($CON, "...", ...)
+  - pattern: sqlInterpolate($CON, "...", ...)
+  - pattern: DBI::dbQuoteString(...)
+  - pattern: dbQuoteString(...)
+  - pattern: DBI::dbQuoteLiteral(...)
+  - pattern: dbQuoteLiteral(...)
+  - pattern: DBI::dbQuoteIdentifier(...)
+  - pattern: dbQuoteIdentifier(...)
+  - pattern: dbplyr::escape(...)
+  - pattern: dbplyr::build_sql(...)
+  - pattern: DBI::sqlAppendTable(...)
+  - pattern: sqlAppendTable(...)
+  - pattern: DBI::sqlCreateTable(...)
+  - pattern: sqlCreateTable(...)
+  - pattern: DBI::sqlAppendTableTemplate(...)
+  - pattern: sqlAppendTableTemplate(...)
+  - patterns:
+    - pattern: $QFN(...)
+    - metavariable-regex:
+        metavariable: $QFN
+        regex: (?i)^(?!(base::)?(sQuote|dQuote|shQuote)$).*(quote|escape)
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
+  - patterns:
+    - pattern-either:
+      - pattern-inside: R6Class(..., private = list(..., $M = function(..., $P, ...) $B, ...), ...)
+      - pattern-inside: R6::R6Class(..., private = list(..., $M = function(..., $P, ...) $B, ...), ...)
+    - pattern-inside: function(..., $P, ...) $B
+    - pattern: $P
+  - patterns:
+    - pattern-inside: $MARK($X)
+    - metavariable-regex:
+        metavariable: $MARK
+        regex: ^((dbplyr|dplyr|DBI)::)?(sql|SQL|ident_q)$
+    - metavariable-regex:
+        metavariable: $X
+        regex: ^[A-Za-z.][A-Za-z0-9._]*(\$[A-Za-z.][A-Za-z0-9._]*)*$
+    - pattern: $X
+  - patterns:
+    - pattern-either:
+      - pattern-inside: $NAME <- function(..., $P, ...) $B
+      - pattern-inside: $NAME = function(..., $P, ...) $B
+      - pattern-inside: $CALL(..., $N = function(..., $P, ...) $B, ...)
+    - pattern-not-inside: '$P <- $E
+
+        ...
+
+        '
+    - pattern-either:
+      - patterns:
+        - pattern-either:
+          - pattern-inside: $Q($CON, $P, ...)
+          - pattern-inside: $Q($CON, $P[$I], ...)
+          - pattern-inside: $Q($CON, $P[[$I]], ...)
+        - pattern: $P
+      - patterns:
+        - pattern-inside: for ($V in $P) $BODY
+        - pattern-inside: $Q($CON, $V, ...)
+        - pattern: $V
+    - metavariable-regex:
+        metavariable: $Q
+        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC|RJDBC|RPostgreSQL|RMySQL|ROracle|DatabaseConnector|dbx|bigrquery|sparklyr)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|dbSendQueryArrow|dbSendUpdate|sqlQuery|odbcQuery|querySql|executeSql|lowLevelQuerySql|lowLevelExecuteSql|dbxSelect|dbxExecute|bq_project_query|bq_dataset_query|bq_perform_query|sdf_sql)$
+  - patterns:
+    - pattern-either:
+      - pattern: gsub("$QUOTE", $REPL, ...)
+      - pattern: sub("$QUOTE", $REPL, ...)
+      - pattern: base::gsub("$QUOTE", $REPL, ...)
+      - pattern: stringr::str_replace_all($S, "$QUOTE", $REPL)
+      - pattern: str_replace_all($S, "$QUOTE", $REPL)
+      - pattern: stringr::str_replace($S, "$QUOTE", $REPL)
+      - pattern: str_replace($S, "$QUOTE", $REPL)
+      - pattern: stringi::stri_replace_all_fixed($S, "$QUOTE", $REPL, ...)
+    - metavariable-regex:
+        metavariable: $QUOTE
+        regex: ^(\\?'|\\?"|\[\\?'\]|\[\\?"\])$
+  metadata:
+    category: security
+    cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
+    owasp: A03:2021 - Injection
+    confidence: MEDIUM
+    db-entries:
+    - security.sql-string-building
+    references:
+    - https://solutions.posit.co/connections/db/best-practices/run-queries-safely/
+    generated-by: scripts/gen_taint_rules.py
+- id: r-sql-string-building-data
+  languages:
+  - r
+  severity: WARNING
+  paths:
+    exclude:
+    - '**/R/**'
+    - '**/tests/**'
+    - '**/plumber.R'
+    - '**/entrypoint.R'
+  message: SQL text is built from data read at run time (a file, an earlier query) or with glue() (which
+    never quotes), without quoting. Whoever controls that value (a caller of this function, the author
+    of the file) can change the query, and an ordinary apostrophe breaks it. Pass values as parameters
+    (`params = list(...)`), quote with glue::glue_sql() / DBI::dbQuoteString() / dbQuoteIdentifier(),
+    or use dbplyr.
+  mode: taint
+  options:
+    taint_assume_safe_functions: true
+  pattern-sources:
+  - patterns:
+    - pattern: $READ(...)
+    - metavariable-regex:
+        metavariable: $READ
+        regex: ^((utils|readr|readxl|data\.table|vroom|arrow|haven|jsonlite|base|DBI|pool|httr|httr2)::)?(read\.csv|read\.csv2|read\.table|read\.delim|read_csv|read_csv2|read_tsv|read_delim|read_excel|read_xlsx|read_xls|fread|vroom|read_parquet|read_feather|read_sav|read_dta|read_sas|readRDS|read_rds|fromJSON|read_json|content|resp_body_json|resp_body_string)$
+  - exact: true
+    patterns:
+    - pattern: $DBREAD(...)
+    - metavariable-regex:
+        metavariable: $DBREAD
+        regex: ^((DBI|pool)::)?(dbGetQuery|dbReadTable|dbFetch)$
+  pattern-propagators:
+  - patterns:
+    - pattern: $CALL
+    - metavariable-regex:
+        metavariable: $CALL
+        regex: ^((base|stringr|stringi|glue|utils|dplyr)::)?(paste|paste0|sprintf|gettextf|format|formatC|toString|as\.character|c|unique|unlist|sort|rev|head|tail|trimws|tolower|toupper|enc2utf8|enc2native|substr|substring|strsplit|gsub|sub|str_c|str_glue|str_replace|str_replace_all|str_trim|str_to_lower|str_to_upper|str_squish|stri_paste|glue|glue_data|glue_collapse|pull|identity|unname|setdiff|union|intersect|ifelse|if_else|na\.omit|Reduce|vapply|sapply|lapply|purrr::map_chr)\s*\(
+    - metavariable-pattern:
+        metavariable: $CALL
+        patterns:
+        - pattern: $PROP(..., $FROM, ...)
+        - metavariable-regex:
+            metavariable: $PROP
+            regex: ^((base|stringr|stringi|glue|utils|dplyr)::)?(paste|paste0|sprintf|gettextf|format|formatC|toString|as\.character|c|unique|unlist|sort|rev|head|tail|trimws|tolower|toupper|enc2utf8|enc2native|substr|substring|strsplit|gsub|sub|str_c|str_glue|str_replace|str_replace_all|str_trim|str_to_lower|str_to_upper|str_squish|stri_paste|glue|glue_data|glue_collapse|pull|identity|unname|setdiff|union|intersect|ifelse|if_else|na\.omit|Reduce|vapply|sapply|lapply|purrr::map_chr)$
+    from: $FROM
+    to: $CALL
+  - patterns:
+    - pattern: $CALL
+    - metavariable-regex:
+        metavariable: $CALL
+        regex: (?s).*%\|\|%
+    - metavariable-pattern:
+        metavariable: $CALL
+        pattern: $FROM %||% $DEFAULT
+    from: $FROM
+    to: $CALL
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $Q($CON, $X, ...)
+      - pattern: $Q($CON, statement = $X, ...)
+      - pattern: $Q($CON, query = $X, ...)
+      - pattern: $Q($CON, sql = $X, ...)
+    - metavariable-regex:
+        metavariable: $Q
+        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC|RJDBC|RPostgreSQL|RMySQL|ROracle|DatabaseConnector|dbx|bigrquery|sparklyr)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|dbSendQueryArrow|dbSendUpdate|sqlQuery|odbcQuery|querySql|executeSql|lowLevelQuerySql|lowLevelExecuteSql|dbxSelect|dbxExecute|bq_project_query|bq_dataset_query|bq_perform_query|sdf_sql)$
+    - focus-metavariable: $X
+  - patterns:
+    - pattern-either:
+      - pattern: sqldf::sqldf($X, ...)
+      - pattern: sqldf($X, ...)
+      - pattern: bigrquery::query_exec($X, ...)
+      - pattern: query_exec($X, ...)
+      - pattern: dbplyr::sql($X)
+      - pattern: dplyr::sql($X)
+      - pattern: sql($X)
+      - pattern: DBI::SQL($X)
+      - pattern: SQL($X)
+      - pattern: dbplyr::ident_q($X)
+      - pattern: ident_q($X)
+      - pattern: DBI::sqlInterpolate($CON, $X, ...)
+      - pattern: sqlInterpolate($CON, $X, ...)
+      - pattern: glue::glue_sql($X, ...)
+      - pattern: glue_sql($X, ...)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: match.arg(...)
+  - pattern: switch(...)
+  - pattern: as.integer(...)
+  - pattern: as.numeric(...)
+  - pattern: as.double(...)
+  - pattern: as.logical(...)
+  - pattern: nchar(...)
+  - pattern: nzchar(...)
+  - pattern: length(...)
+  - pattern: is.null(...)
+  - pattern: is.na(...)
+  - pattern: isTRUE(...)
+  - pattern: isFALSE(...)
+  - pattern: identical(...)
+  - pattern: $A %in% $B
+  - pattern: $A == $B
+  - pattern: $A != $B
+  - pattern: glue::glue_sql("...", ...)
+  - pattern: glue_sql("...", ...)
+  - pattern: DBI::sqlInterpolate($CON, "...", ...)
+  - pattern: sqlInterpolate($CON, "...", ...)
+  - pattern: DBI::dbQuoteString(...)
+  - pattern: dbQuoteString(...)
+  - pattern: DBI::dbQuoteLiteral(...)
+  - pattern: dbQuoteLiteral(...)
+  - pattern: DBI::dbQuoteIdentifier(...)
+  - pattern: dbQuoteIdentifier(...)
+  - pattern: dbplyr::escape(...)
+  - pattern: dbplyr::build_sql(...)
+  - pattern: DBI::sqlAppendTable(...)
+  - pattern: sqlAppendTable(...)
+  - pattern: DBI::sqlCreateTable(...)
+  - pattern: sqlCreateTable(...)
+  - pattern: DBI::sqlAppendTableTemplate(...)
+  - pattern: sqlAppendTableTemplate(...)
+  - patterns:
+    - pattern: $QFN(...)
+    - metavariable-regex:
+        metavariable: $QFN
+        regex: (?i)^(?!(base::)?(sQuote|dQuote|shQuote)$).*(quote|escape)
+  - patterns:
+    - pattern-either:
+      - pattern-inside: 'if ($C) $S
+
+          ...
+
+          '
+      - pattern-inside: 'if ($C) $S else $T
+
+          ...
+
+          '
+      - pattern-inside: 'stopifnot($C)
+
+          ...
+
+          '
+    - metavariable-pattern:
+        metavariable: $C
+        patterns:
+        - pattern-either:
+          - pattern: grepl("$RE", $P, ...)
+          - pattern: base::grepl("$RE", $P, ...)
+          - pattern: stringr::str_detect($P, "$RE")
+          - pattern: str_detect($P, "$RE")
+        - metavariable-regex:
+            metavariable: $RE
+            regex: ^\^.*\$$
+    - pattern: $P
+    - focus-metavariable: $P
+  - patterns:
+    - pattern-either:
+      - pattern-inside: R6Class(..., private = list(..., $M = function(..., $P, ...) $B, ...), ...)
+      - pattern-inside: R6::R6Class(..., private = list(..., $M = function(..., $P, ...) $B, ...), ...)
+    - pattern-inside: function(..., $P, ...) $B
+    - pattern: $P
+  - patterns:
+    - pattern-inside: $MARK($X)
+    - metavariable-regex:
+        metavariable: $MARK
+        regex: ^((dbplyr|dplyr|DBI)::)?(sql|SQL|ident_q)$
+    - metavariable-regex:
+        metavariable: $X
+        regex: ^[A-Za-z.][A-Za-z0-9._]*(\$[A-Za-z.][A-Za-z0-9._]*)*$
+    - pattern: $X
+  - patterns:
+    - pattern-either:
+      - pattern-inside: $NAME <- function(..., $P, ...) $B
+      - pattern-inside: $NAME = function(..., $P, ...) $B
+      - pattern-inside: $CALL(..., $N = function(..., $P, ...) $B, ...)
+    - pattern-not-inside: '$P <- $E
+
+        ...
+
+        '
+    - pattern-either:
+      - patterns:
+        - pattern-either:
+          - pattern-inside: $Q($CON, $P, ...)
+          - pattern-inside: $Q($CON, $P[$I], ...)
+          - pattern-inside: $Q($CON, $P[[$I]], ...)
+        - pattern: $P
+      - patterns:
+        - pattern-inside: for ($V in $P) $BODY
+        - pattern-inside: $Q($CON, $V, ...)
+        - pattern: $V
+    - metavariable-regex:
+        metavariable: $Q
+        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC|RJDBC|RPostgreSQL|RMySQL|ROracle|DatabaseConnector|dbx|bigrquery|sparklyr)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|dbSendQueryArrow|dbSendUpdate|sqlQuery|odbcQuery|querySql|executeSql|lowLevelQuerySql|lowLevelExecuteSql|dbxSelect|dbxExecute|bq_project_query|bq_dataset_query|bq_perform_query|sdf_sql)$
+  - patterns:
+    - pattern-either:
+      - pattern: gsub("$QUOTE", $REPL, ...)
+      - pattern: sub("$QUOTE", $REPL, ...)
+      - pattern: base::gsub("$QUOTE", $REPL, ...)
+      - pattern: stringr::str_replace_all($S, "$QUOTE", $REPL)
+      - pattern: str_replace_all($S, "$QUOTE", $REPL)
+      - pattern: stringr::str_replace($S, "$QUOTE", $REPL)
+      - pattern: str_replace($S, "$QUOTE", $REPL)
+      - pattern: stringi::stri_replace_all_fixed($S, "$QUOTE", $REPL, ...)
+    - metavariable-regex:
+        metavariable: $QUOTE
+        regex: ^(\\?'|\\?"|\[\\?'\]|\[\\?"\])$
+  metadata:
+    category: security
+    cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
+    owasp: A03:2021 - Injection
+    confidence: MEDIUM
+    db-entries:
+    - security.sql-from-data
+    references:
+    - https://solutions.posit.co/connections/db/best-practices/run-queries-safely/
+    generated-by: scripts/gen_taint_rules.py
+- id: r-sql-hand-rolled-escaping
+  languages:
+  - r
+  severity: WARNING
+  paths:
+    exclude:
+    - '**/tests/**'
+  message: Quotes are escaped by hand (e.g. gsub("'", "''", x)) and the result is pasted into SQL. Escaping
+    rules differ between databases (MySQL/MariaDB also treat backslashes specially), and hand-written
+    versions are easy to get wrong. Use query parameters, or DBI::dbQuoteString() / glue::glue_sql(),
+    which quote for the connection's dialect.
+  mode: taint
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern: gsub("$QUOTE", $REPL, ...)
+      - pattern: sub("$QUOTE", $REPL, ...)
+      - pattern: base::gsub("$QUOTE", $REPL, ...)
+      - pattern: stringr::str_replace_all($S, "$QUOTE", $REPL)
+      - pattern: str_replace_all($S, "$QUOTE", $REPL)
+      - pattern: stringr::str_replace($S, "$QUOTE", $REPL)
+      - pattern: str_replace($S, "$QUOTE", $REPL)
+      - pattern: stringi::stri_replace_all_fixed($S, "$QUOTE", $REPL, ...)
+    - metavariable-regex:
+        metavariable: $QUOTE
+        regex: ^(\\?'|\\?"|\[\\?'\]|\[\\?"\])$
+    - pattern-not-inside: setMethod("=~/^(dbQuote|sqlQuote)/", ...)
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $Q($CON, $X, ...)
+      - pattern: $Q($CON, statement = $X, ...)
+      - pattern: $Q($CON, query = $X, ...)
+      - pattern: $Q($CON, sql = $X, ...)
+    - metavariable-regex:
+        metavariable: $Q
+        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC|RJDBC|RPostgreSQL|RMySQL|ROracle|DatabaseConnector|dbx|bigrquery|sparklyr)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|dbSendQueryArrow|dbSendUpdate|sqlQuery|odbcQuery|querySql|executeSql|lowLevelQuerySql|lowLevelExecuteSql|dbxSelect|dbxExecute|bq_project_query|bq_dataset_query|bq_perform_query|sdf_sql)$
+    - focus-metavariable: $X
+  - patterns:
+    - pattern-either:
+      - pattern: sqldf::sqldf($X, ...)
+      - pattern: sqldf($X, ...)
+      - pattern: bigrquery::query_exec($X, ...)
+      - pattern: query_exec($X, ...)
+      - pattern: dbplyr::sql($X)
+      - pattern: dplyr::sql($X)
+      - pattern: sql($X)
+      - pattern: DBI::SQL($X)
+      - pattern: SQL($X)
+      - pattern: dbplyr::ident_q($X)
+      - pattern: ident_q($X)
+      - pattern: DBI::sqlInterpolate($CON, $X, ...)
+      - pattern: sqlInterpolate($CON, $X, ...)
+      - pattern: glue::glue_sql($X, ...)
+      - pattern: glue_sql($X, ...)
+    - focus-metavariable: $X
+  - patterns:
+    - pattern: $R(..., $N = $X, ...)
+    - metavariable-regex:
+        metavariable: $R
+        regex: ^(SqlRender::render|((SqlRender|DatabaseConnector)::)?(renderSql|renderTranslateQuerySql|renderTranslateExecuteSql|renderTranslateQueryApplyBatched|loadRenderTranslateSql))$
+    - metavariable-regex:
+        metavariable: $N
+        regex: ^(?!(sql|connection|dbms|packageName|sqlFilename|targetDialect|warnOnMissingParameters|snakeCaseToCamelCase|oracleTempSchema|tempEmulationSchema|integerAsNumeric|integer64AsNumeric|reportOverallTime|progressBar|errorReportFile|runAsBatch|profile|fun|args)$)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: glue::glue_sql("...", ...)
+  - pattern: glue_sql("...", ...)
+  - pattern: DBI::sqlInterpolate($CON, "...", ...)
+  - pattern: sqlInterpolate($CON, "...", ...)
+  - pattern: DBI::dbQuoteString(...)
+  - pattern: dbQuoteString(...)
+  - pattern: DBI::dbQuoteLiteral(...)
+  - pattern: dbQuoteLiteral(...)
+  - pattern: DBI::dbQuoteIdentifier(...)
+  - pattern: dbQuoteIdentifier(...)
+  - pattern: dbplyr::escape(...)
+  - pattern: dbplyr::build_sql(...)
+  - pattern: DBI::sqlAppendTable(...)
+  - pattern: sqlAppendTable(...)
+  - pattern: DBI::sqlCreateTable(...)
+  - pattern: sqlCreateTable(...)
+  - pattern: DBI::sqlAppendTableTemplate(...)
+  - pattern: sqlAppendTableTemplate(...)
+  - patterns:
+    - pattern: $QFN(...)
+    - metavariable-regex:
+        metavariable: $QFN
+        regex: (?i)^(?!(base::)?(sQuote|dQuote|shQuote)$).*(quote|escape)
+  metadata:
+    category: security
+    cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
+    owasp: A03:2021 - Injection
+    confidence: HIGH
+    db-entries:
+    - security.sql-hand-rolled-escaping
+    references:
+    - https://dbi.r-dbi.org/reference/dbQuoteString.html
+    generated-by: scripts/gen_taint_rules.py
+- id: r-sql-built-with-glue
+  languages:
+  - r
+  severity: WARNING
+  paths:
+    exclude:
+    - '**/tests/**'
+  message: SQL is built with glue() (or str_glue()), which pastes values in without quoting. Any interpolated
+    value that a caller, a data file or a user controls can change the query, and values like O'Brien
+    break it. Use glue::glue_sql(..., .con = con), which quotes values and `{`identifiers`}` for the connection,
+    or query parameters.
+  mode: taint
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern: glue::glue("$TPL", ...)
+      - pattern: glue("$TPL", ...)
+      - pattern: stringr::str_glue("$TPL", ...)
+      - pattern: str_glue("$TPL", ...)
+    - metavariable-regex:
+        metavariable: $TPL
+        regex: (?s).*\{[^}]+\}
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $Q($CON, $X, ...)
+      - pattern: $Q($CON, statement = $X, ...)
+      - pattern: $Q($CON, query = $X, ...)
+      - pattern: $Q($CON, sql = $X, ...)
+    - metavariable-regex:
+        metavariable: $Q
+        regex: ^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC|RJDBC|RPostgreSQL|RMySQL|ROracle|DatabaseConnector|dbx|bigrquery|sparklyr)::)?(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|dbSendQueryArrow|dbSendUpdate|sqlQuery|odbcQuery|querySql|executeSql|lowLevelQuerySql|lowLevelExecuteSql|dbxSelect|dbxExecute|bq_project_query|bq_dataset_query|bq_perform_query|sdf_sql)$
+    - focus-metavariable: $X
+  - patterns:
+    - pattern-either:
+      - pattern: sqldf::sqldf($X, ...)
+      - pattern: sqldf($X, ...)
+      - pattern: bigrquery::query_exec($X, ...)
+      - pattern: query_exec($X, ...)
+      - pattern: dbplyr::sql($X)
+      - pattern: dplyr::sql($X)
+      - pattern: sql($X)
+      - pattern: DBI::SQL($X)
+      - pattern: SQL($X)
+      - pattern: dbplyr::ident_q($X)
+      - pattern: ident_q($X)
+      - pattern: DBI::sqlInterpolate($CON, $X, ...)
+      - pattern: sqlInterpolate($CON, $X, ...)
+      - pattern: glue::glue_sql($X, ...)
+      - pattern: glue_sql($X, ...)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: glue::glue_sql("...", ...)
+  - pattern: glue_sql("...", ...)
+  - pattern: DBI::sqlInterpolate($CON, "...", ...)
+  - pattern: sqlInterpolate($CON, "...", ...)
+  - pattern: DBI::dbQuoteString(...)
+  - pattern: dbQuoteString(...)
+  - pattern: DBI::dbQuoteLiteral(...)
+  - pattern: dbQuoteLiteral(...)
+  - pattern: DBI::dbQuoteIdentifier(...)
+  - pattern: dbQuoteIdentifier(...)
+  - pattern: dbplyr::escape(...)
+  - pattern: dbplyr::build_sql(...)
+  - pattern: DBI::sqlAppendTable(...)
+  - pattern: sqlAppendTable(...)
+  - pattern: DBI::sqlCreateTable(...)
+  - pattern: sqlCreateTable(...)
+  - pattern: DBI::sqlAppendTableTemplate(...)
+  - pattern: sqlAppendTableTemplate(...)
+  - patterns:
+    - pattern: $QFN(...)
+    - metavariable-regex:
+        metavariable: $QFN
+        regex: (?i)^(?!(base::)?(sQuote|dQuote|shQuote)$).*(quote|escape)
+  metadata:
+    category: security
+    cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
+    owasp: A03:2021 - Injection
+    confidence: MEDIUM
+    db-entries:
+    - security.sql-built-with-glue
+    references:
+    - https://glue.tidyverse.org/reference/glue_sql.html
     generated-by: scripts/gen_taint_rules.py
 - id: r-secret-in-log-output
   languages:

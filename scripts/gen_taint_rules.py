@@ -30,6 +30,14 @@ BASE_SOURCES = [
     {"pattern": "shiny::getQueryString(...)"},
     {"pattern": "getUrlHash(...)"},
     {"pattern": "shiny::getUrlHash(...)"},
+    # A glue template that interpolates request data: the value is inside the
+    # string literal, where taint tracking can't see it.
+    {"patterns": [
+        {"pattern-either": [{"pattern": f'{fn}("$TPL", ...)'} for fn in
+                            ("glue::glue", "glue", "stringr::str_glue", "str_glue")]},
+        {"metavariable-regex": {"metavariable": "$TPL",
+                                "regex": r"(?s).*\{[^}]*\b(input\s*(\$|\[\[)|req\$)"}},
+    ]},
     # plumber: fields of the request object that only plumber's `req` has.
     # (`req` is also httr2's name for an outgoing request, with $url, $body,
     # $headers and $policies, so the name alone is not enough; plumber's
@@ -131,6 +139,128 @@ def regex_sink(fn_regex, arg_pattern="$F($X, ...)", focus="$X"):
     ]}
 
 
+# --------------------------------------------------------------------------
+# SQL. Shared by r-input-to-sql (request data), r-sql-string-building (values
+# from function arguments and data) and r-sql-hand-rolled-escaping.
+
+# Functions whose second argument is SQL text sent to the database.
+SQL_QUERY_FNS = (
+    r"^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC|RJDBC|RPostgreSQL|RMySQL|"
+    r"ROracle|DatabaseConnector|dbx|bigrquery|sparklyr)::)?"
+    r"(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|dbSendQueryArrow|"
+    r"dbSendUpdate|sqlQuery|odbcQuery|querySql|executeSql|lowLevelQuerySql|lowLevelExecuteSql|"
+    r"dbxSelect|dbxExecute|bq_project_query|bq_dataset_query|bq_perform_query|sdf_sql)$"
+)
+
+# SqlRender substitutes @parameters as raw text ("it is just as easy to
+# parameterize table or field names as values"), so its named arguments are
+# SQL text too. Arguments that configure the call are not.
+SQLRENDER_FNS = (
+    r"^(SqlRender::render|((SqlRender|DatabaseConnector)::)?(renderSql|renderTranslateQuerySql|"
+    r"renderTranslateExecuteSql|renderTranslateQueryApplyBatched|loadRenderTranslateSql))$"
+)
+SQLRENDER_CONFIG_ARGS = (
+    r"^(?!(sql|connection|dbms|packageName|sqlFilename|targetDialect|warnOnMissingParameters|"
+    r"snakeCaseToCamelCase|oracleTempSchema|tempEmulationSchema|integerAsNumeric|"
+    r"integer64AsNumeric|reportOverallTime|progressBar|errorReportFile|runAsBatch|profile|"
+    r"fun|args)$)"
+)
+
+SQL_SINKS = [
+    {"patterns": [
+        {"pattern-either": [{"pattern": p} for p in [
+            "$Q($CON, $X, ...)", "$Q($CON, statement = $X, ...)",
+            "$Q($CON, query = $X, ...)", "$Q($CON, sql = $X, ...)",
+        ]]},
+        {"metavariable-regex": {"metavariable": "$Q", "regex": SQL_QUERY_FNS}},
+        {"focus-metavariable": "$X"},
+    ]},
+    sink_args([
+        "sqldf::sqldf($X, ...)", "sqldf($X, ...)",
+        "bigrquery::query_exec($X, ...)", "query_exec($X, ...)",
+        # Marking a string as already-safe SQL or an unquoted identifier.
+        "dbplyr::sql($X)", "dplyr::sql($X)", "sql($X)", "DBI::SQL($X)", "SQL($X)",
+        "dbplyr::ident_q($X)", "ident_q($X)",
+        # A template that is itself built from data (literal templates are safe).
+        "DBI::sqlInterpolate($CON, $X, ...)", "sqlInterpolate($CON, $X, ...)",
+        "glue::glue_sql($X, ...)", "glue_sql($X, ...)",
+    ]),
+    {"patterns": [
+        {"pattern": "$R(..., $N = $X, ...)"},
+        {"metavariable-regex": {"metavariable": "$R", "regex": SQLRENDER_FNS}},
+        {"metavariable-regex": {"metavariable": "$N", "regex": SQLRENDER_CONFIG_ARGS}},
+        {"focus-metavariable": "$X"},
+    ]},
+]
+
+# Quoting done by the driver, for the driver's dialect. Only literal templates
+# count: glue_sql()/sqlInterpolate() on a template built from data are sinks.
+SQL_SANITIZERS = [
+    'glue::glue_sql("...", ...)', 'glue_sql("...", ...)',
+    'DBI::sqlInterpolate($CON, "...", ...)', 'sqlInterpolate($CON, "...", ...)',
+    "DBI::dbQuoteString(...)", "dbQuoteString(...)",
+    "DBI::dbQuoteLiteral(...)", "dbQuoteLiteral(...)",
+    "DBI::dbQuoteIdentifier(...)", "dbQuoteIdentifier(...)",
+    "dbplyr::escape(...)", "dbplyr::build_sql(...)",
+    # DBI's statement builders quote the identifiers and values they are given.
+    "DBI::sqlAppendTable(...)", "sqlAppendTable(...)", "DBI::sqlCreateTable(...)",
+    "sqlCreateTable(...)", "DBI::sqlAppendTableTemplate(...)", "sqlAppendTableTemplate(...)",
+]
+# Drivers' and packages' own quoting helpers (quote_identifier(), escape_string(),
+# connection_quote_string(), ...). Not base R's sQuote()/dQuote()/shQuote(),
+# which quote for people or shells, not SQL.
+SQL_QUOTE_HELPERS = {"patterns": [
+    {"pattern": "$QFN(...)"},
+    {"metavariable-regex": {"metavariable": "$QFN",
+                            "regex": r"(?i)^(?!(base::)?(sQuote|dQuote|shQuote)$).*(quote|escape)"}},
+]}
+
+# Hand-rolled quote escaping: gsub("'", "''", x) and friends.
+QUOTE_ESCAPE = {"patterns": [
+    {"pattern-either": [{"pattern": p} for p in [
+        'gsub("$QUOTE", $REPL, ...)', 'sub("$QUOTE", $REPL, ...)',
+        'base::gsub("$QUOTE", $REPL, ...)',
+        'stringr::str_replace_all($S, "$QUOTE", $REPL)', 'str_replace_all($S, "$QUOTE", $REPL)',
+        'stringr::str_replace($S, "$QUOTE", $REPL)', 'str_replace($S, "$QUOTE", $REPL)',
+        'stringi::stri_replace_all_fixed($S, "$QUOTE", $REPL, ...)',
+    ]]},
+    {"metavariable-regex": {"metavariable": "$QUOTE", "regex": r"""^(\\?'|\\?"|\[\\?'\]|\[\\?"\])$"""}},
+]}
+
+
+# An allow-list check that stops on failure validates the value for every
+# later use: `if (!grepl("^[A-Za-z0-9_]+$", x)) stop(...)`, or stopifnot().
+# The regex must be anchored at both ends. (A deep `<... ...>` pattern inside
+# an if() condition does not parse for R, hence the metavariable-pattern.)
+GUARD_SANITIZER = {"patterns": [
+    {"pattern-either": [
+        {"pattern-inside": "if ($C) $S\n...\n"},
+        {"pattern-inside": "if ($C) $S else $T\n...\n"},
+        {"pattern-inside": "stopifnot($C)\n...\n"},
+    ]},
+    {"metavariable-pattern": {"metavariable": "$C", "patterns": [
+        {"pattern-either": [
+            {"pattern": 'grepl("$RE", $P, ...)'},
+            {"pattern": 'base::grepl("$RE", $P, ...)'},
+            {"pattern": 'stringr::str_detect($P, "$RE")'},
+            {"pattern": 'str_detect($P, "$RE")'},
+        ]},
+        {"metavariable-regex": {"metavariable": "$RE", "regex": r"^\^.*\$$"}},
+    ]}},
+    {"pattern": "$P"},
+    {"focus-metavariable": "$P"},
+]}
+
+
+# A glue() literal template with `{...}` (not glue_sql()): never quoted,
+# whatever the value. Semgrep cannot see which variables the template uses, so
+# this is reported by its own rule, r-sql-built-with-glue, not as a traced flow.
+GLUE_LITERAL = {"patterns": [
+    {"pattern-either": [{"pattern": f'{fn}("$TPL", ...)'} for fn in
+                        ("glue::glue", "glue", "stringr::str_glue", "str_glue")]},
+    {"metavariable-regex": {"metavariable": "$TPL", "regex": r"(?s).*\{[^}]+\}"}},
+]}
+
 RULES = [
     dict(
         id="r-input-to-code-execution",
@@ -150,11 +280,16 @@ RULES = [
                 "rmarkdown::render($X, ...)", "knitr::knit($X, ...)",
                 "quarto::quarto_render($X, ...)",
                 "as.formula($X, ...)", "formula($X, ...)",
-                "glue::glue($X, ...)", "glue($X, ...)",
                 "reticulate::py_run_string($X, ...)", "py_run_string($X, ...)",
                 "reticulate::py_eval($X, ...)", "py_eval($X, ...)",
                 "reticulate::py_run_file($X, ...)", "py_run_file($X, ...)",
             ]),
+            # A glue template built from data (a literal template is code).
+            {"patterns": [
+                {"pattern-either": [{"pattern": "glue::glue($X, ...)"}, {"pattern": "glue($X, ...)"}]},
+                {"metavariable-regex": {"metavariable": "$X", "regex": r"""^[^"']"""}},
+                {"focus-metavariable": "$X"},
+            ]},
             {"pattern": "aes_string(...)"},
             {"pattern": "ggplot2::aes_string(...)"},
         ],
@@ -343,23 +478,8 @@ RULES = [
             "connection can reach. Pass values as parameters (`params = list(...)`), or "
             "build the query with glue::glue_sql() / DBI::sqlInterpolate(), or use dbplyr "
             "verbs."),
-        sinks=[
-            {"patterns": [
-                {"pattern-either": [{"pattern": "$Q($CON, $X, ...)"},
-                                    {"pattern": "$Q($CON, statement = $X, ...)"}]},
-                {"metavariable-regex": {"metavariable": "$Q", "regex":
-                    r"^((DBI|pool|odbc|RPostgres|RMariaDB|RSQLite|duckdb|RODBC)::)?"
-                    r"(dbGetQuery|dbExecute|dbSendQuery|dbSendStatement|dbGetQueryArrow|sqlQuery)$"}},
-                {"focus-metavariable": "$X"},
-            ]},
-            sink_args(["dbplyr::sql($X)", "sql($X)", "DBI::SQL($X)", "SQL($X)",
-                       "dplyr::sql($X)"]),
-        ],
-        sanitizers=["glue::glue_sql(...)", "glue_sql(...)", "DBI::sqlInterpolate(...)",
-                    "sqlInterpolate(...)", "DBI::dbQuoteString(...)", "dbQuoteString(...)",
-                    "DBI::dbQuoteLiteral(...)", "dbQuoteLiteral(...)",
-                    "DBI::dbQuoteIdentifier(...)", "dbQuoteIdentifier(...)",
-                    "dbplyr::escape(...)"],
+        sinks=SQL_SINKS,
+        sanitizers=SQL_SANITIZERS,
         cwe="CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
         owasp="A03:2021 - Injection",
         confidence="HIGH",
@@ -384,6 +504,29 @@ RULES = [
         confidence="HIGH",
         db_entries=["security.request-to-deserialization"],
         refs=["https://www.cve.org/CVERecord?id=CVE-2024-27322"],
+    ),
+    dict(
+        id="r-input-chooses-table",
+        severity="WARNING",
+        message=(
+            "Request data chooses which database table is read, written or dropped. The "
+            "name is quoted, so this is not SQL injection, but the user can reach any table "
+            "the connection can: other users' data, credentials tables, or tables to "
+            "overwrite. Pick the table from an allowlist (match.arg(), switch())."),
+        sinks=[
+            regex_sink(
+                r"^((DBI|pool|dplyr|dbplyr)::)?(dbReadTable|dbWriteTable|dbRemoveTable|"
+                r"dbAppendTable|dbCreateTable|dbListFields|tbl)$",
+                arg_pattern="$F($CON, $X, ...)"),
+            sink_args(["DBI::Id(..., table = $X, ...)", "Id(..., table = $X, ...)",
+                       "dbplyr::in_schema($S, $X)", "in_schema($S, $X)"]),
+        ],
+        sanitizers=[],
+        cwe="CWE-639: Authorization Bypass Through User-Controlled Key",
+        owasp="A01:2021 - Broken Access Control",
+        confidence="MEDIUM",
+        db_entries=["security.request-chooses-table"],
+        refs=["https://mastering-shiny.org/scaling-security.html#data"],
     ),
 ]
 
@@ -440,8 +583,301 @@ SECRET_RULE = {
 }
 
 
+# Where values come from in code that isn't handling a web request: the
+# arguments of a function (a package API, an R6 method: the caller decides),
+# and data read at run time (second-order injection: a CSV, an RDS object, a
+# JSON payload or an earlier query result can hold a quote). Literal constants
+# and values computed in code are not sources, so `region <- "North"` pasted
+# into SQL stays quiet. Option and environment values are trusted as
+# configuration, and SQL template files (readLines) as code.
+DATA_READ_FNS = (
+    r"^((utils|readr|readxl|data\.table|vroom|arrow|haven|jsonlite|base|DBI|pool|httr|httr2)::)?"
+    r"(read\.csv|read\.csv2|read\.table|read\.delim|read_csv|read_csv2|read_tsv|read_delim|"
+    r"read_excel|read_xlsx|read_xls|fread|vroom|read_parquet|read_feather|read_sav|read_dta|"
+    r"read_sas|readRDS|read_rds|fromJSON|read_json|content|resp_body_json|resp_body_string)$"
+)
+# Earlier query results (second-order). These calls take SQL themselves, so the
+# source is exact: the result is tainted, the SQL inside the call is not.
+DB_READ_FNS = r"^((DBI|pool)::)?(dbGetQuery|dbReadTable|dbFetch)$"
+NOT_REQUEST_PARAM = r"^(?!(input|output|session|req|res|con|conn|connection|pool|db|\.\.\.)$)"
+# A parameter named for SQL (`sql`, `query`, `statement`, `where_sql`, ...) is
+# SQL text by design: the function is a wrapper and its caller writes the SQL.
+NOT_SQL_PARAM = (r"^(?!((?i:sql|query|qry|q|statement|stmt|command|template|tpl|where|clause|"
+                 r"condition|filter|select\.cols|sql_?[a-z_.]*|[a-z_.]*_sql|[a-z_.]*_?quer(y|ies)|"
+                 r"[a-z_.]*_where|[a-z_.]*_clause|[a-z_]*Sql|[a-z_]*Quer(y|ies)|[a-z_]*Where)$))")
+
+
+# R6 private methods are called only by the class's own code, with values its
+# public methods (still sources) have already seen. A sanitizer, because a
+# pattern-not-inside on R6Class(...) would cover the public methods too: the
+# second pattern-inside ties $P to the private method's own body $B.
+R6_PRIVATE_PARAM = {"patterns": [
+    {"pattern-either": [
+        {"pattern-inside": "R6Class(..., private = list(..., $M = function(..., $P, ...) $B, ...), ...)"},
+        {"pattern-inside": "R6::R6Class(..., private = list(..., $M = function(..., $P, ...) $B, ...), ...)"},
+    ]},
+    {"pattern-inside": "function(..., $P, ...) $B"},
+    {"pattern": "$P"},
+]}
+
+# sql(x) / SQL(x) on a bare variable is a type marker: whoever called the
+# function chose to pass SQL, as with parameters named `sql` (NOT_SQL_PARAM).
+# Only for the argument-based rule: request data marked as SQL is still
+# reported by r-input-to-sql. Building, e.g. sql(paste0("(", x, ")")), counts.
+SQL_MARKER_OF_VARIABLE = {"patterns": [
+    {"pattern-inside": "$MARK($X)"},
+    {"metavariable-regex": {"metavariable": "$MARK",
+                            "regex": r"^((dbplyr|dplyr|DBI)::)?(sql|SQL|ident_q)$"}},
+    {"metavariable-regex": {"metavariable": "$X", "regex": r"^[A-Za-z.][A-Za-z0-9._]*(\$[A-Za-z.][A-Za-z0-9._]*)*$"}},
+    {"pattern": "$X"},
+]}
+
+# A parameter passed unchanged as the query (directly, indexed, or as the
+# variable of a for loop over it) makes the function a wrapper that takes SQL
+# from its caller, like sqldf(x) or query_sql(connection, sql): the same
+# judgement as NOT_SQL_PARAM, for wrappers whose argument has a generic name.
+SQL_PASSTHROUGH_PARAM = {"patterns": [
+    {"pattern-either": [
+        {"pattern-inside": "$NAME <- function(..., $P, ...) $B"},
+        {"pattern-inside": "$NAME = function(..., $P, ...) $B"},
+        {"pattern-inside": "$CALL(..., $N = function(..., $P, ...) $B, ...)"},
+    ]},
+    {"pattern-not-inside": "$P <- $E\n...\n"},
+    {"pattern-either": [
+        {"patterns": [
+            {"pattern-either": [
+                {"pattern-inside": "$Q($CON, $P, ...)"},
+                {"pattern-inside": "$Q($CON, $P[$I], ...)"},
+                {"pattern-inside": "$Q($CON, $P[[$I]], ...)"},
+            ]},
+            {"pattern": "$P"},
+        ]},
+        {"patterns": [
+            {"pattern-inside": "for ($V in $P) $BODY"},
+            {"pattern-inside": "$Q($CON, $V, ...)"},
+            {"pattern": "$V"},
+        ]},
+    ]},
+    {"metavariable-regex": {"metavariable": "$Q", "regex": SQL_QUERY_FNS}},
+]}
+
+def origin_sources(with_params=True):
+    # After any reassignment the parameter's new value is whatever the right-hand
+    # side computed: a sanitizer's result is clean, and propagation through
+    # paste() & co. is followed by the taint engine itself.
+    not_reassigned = [{"pattern-not-inside": "$P <- $E\n...\n"},
+                      {"pattern-not-inside": "$P = $E\n...\n"}]
+    sources = []
+    if with_params:
+        sources.append({"patterns": [
+            {"pattern-either": [
+                {"pattern-inside": "$NAME <- function(..., $P, ...) $B"},
+                {"pattern-inside": "$NAME = function(..., $P, ...) $B"},
+                # R6 methods and other functions stored in lists.
+                {"pattern-inside": "$CALL(..., $N = function(..., $P, ...) $B, ...)"},
+            ]},
+            *not_reassigned,
+            {"metavariable-regex": {"metavariable": "$P", "regex": NOT_REQUEST_PARAM}},
+            {"metavariable-regex": {"metavariable": "$P", "regex": NOT_SQL_PARAM}},
+            {"pattern": "$P"},
+            {"focus-metavariable": "$P"},
+        ]})
+        # The exclusion above also covers the right-hand side of the
+        # reassignment itself, which still holds the caller's value:
+        # `x <- x %||% default` must carry taint on, `x <- as.integer(x)` not.
+        sources.append({"patterns": [
+            {"pattern-either": [
+                {"pattern-inside": "$NAME <- function(..., $P, ...) $B"},
+                {"pattern-inside": "$NAME = function(..., $P, ...) $B"},
+                {"pattern-inside": "$CALL(..., $N = function(..., $P, ...) $B, ...)"},
+            ]},
+            {"pattern-either": [
+                {"pattern-inside": "$P <- $E"},
+                {"pattern-inside": "$P = $E"},
+            ]},
+            {"metavariable-regex": {"metavariable": "$P", "regex": NOT_REQUEST_PARAM}},
+            {"metavariable-regex": {"metavariable": "$P", "regex": NOT_SQL_PARAM}},
+            {"pattern": "$P"},
+            {"focus-metavariable": "$P"},
+        ]})
+    return sources + [
+        {"patterns": [
+            {"pattern": "$READ(...)"},
+            {"metavariable-regex": {"metavariable": "$READ", "regex": DATA_READ_FNS}},
+        ]},
+        # Exact: the result is tainted, the SQL inside the call is not. In some
+        # nested contexts Semgrep still reports the call's own SQL argument
+        # (seen in duckdb-r experiment scripts; D19). Matching the assigned
+        # variable's later uses instead was far noisier: names like `r` are
+        # reused across functions.
+        {"exact": True, "patterns": [
+            {"pattern": "$DBREAD(...)"},
+            {"metavariable-regex": {"metavariable": "$DBREAD", "regex": DB_READ_FNS}},
+        ]},
+    ]
+
+
+def sql_rule_reassign():
+    fns = []
+    for p in SQL_SANITIZERS + ["as.integer(...)", "as.numeric(...)", "match.arg(...)", "switch(...)"]:
+        name = p.split("(")[0]
+        if "$" not in name and name not in fns:
+            fns.append(name)
+    return fns
+
+
+# For r-sql-string-building, an unknown function's result is assumed clean
+# (taint_assume_safe_functions): a logical flag passed to a helper that returns
+# a schema name should not count. Text and vectors flow only through these.
+STRING_PROPAGATORS = (
+    r"^((base|stringr|stringi|glue|utils|dplyr)::)?("
+    r"paste|paste0|sprintf|gettextf|format|formatC|toString|as\.character|c|unique|unlist|sort|"
+    r"rev|head|tail|trimws|tolower|toupper|enc2utf8|enc2native|substr|substring|strsplit|"
+    r"gsub|sub|str_c|str_glue|str_replace|str_replace_all|str_trim|str_to_lower|str_to_upper|"
+    r"str_squish|stri_paste|glue|glue_data|glue_collapse|pull|identity|unname|setdiff|union|"
+    r"intersect|ifelse|if_else|na\.omit|Reduce|vapply|sapply|lapply|purrr::map_chr)$"
+)
+
+
+def sql_building_rule(in_package):
+    """Two variants with disjoint paths. In R/ folders (packages, and the helpers
+    of golem/rhino-style apps) a function's arguments are an API: the caller may
+    be passing user input. Elsewhere (scripts, notebooks, experiments) helpers
+    are usually called with literals in the same file, so only data read at run
+    time is a source."""
+    if in_package:
+        rid, paths = "r-sql-string-building", {
+            "include": ["**/R/**"],
+            "exclude": ["**/tests/**", "**/plumber.R", "**/entrypoint.R"]}
+        origin = "a function argument, from data read at run time, or with glue()"
+        db = ["security.sql-string-building"]
+    else:
+        rid, paths = "r-sql-string-building-data", {
+            "exclude": ["**/R/**", "**/tests/**", "**/plumber.R", "**/entrypoint.R"]}
+        origin = "data read at run time (a file, an earlier query) or with glue()"
+        db = ["security.sql-from-data"]
+    return {
+        "id": rid,
+        "languages": ["r"],
+        "severity": "WARNING",
+        "paths": paths,
+        "message": (
+            f"SQL text is built from {origin} (which never quotes), without quoting. Whoever controls that value (a caller of this function, the "
+            "author of the file) can change the query, and an ordinary apostrophe breaks "
+            "it. Pass values as parameters (`params = list(...)`), quote with "
+            "glue::glue_sql() / DBI::dbQuoteString() / dbQuoteIdentifier(), or use dbplyr."),
+        "mode": "taint",
+        "options": {"taint_assume_safe_functions": True},
+        "pattern-sources": origin_sources(with_params=in_package),
+        # Propagate to the call expression. Propagating to the function name
+        # ($PROP) taints the symbol, so every later paste() in the function
+        # looked tainted (e.g. via a paste() inside a stop() message; D19).
+        "pattern-propagators": [{
+            "patterns": [
+                {"pattern": "$CALL"},
+                # A cheap text filter first: metavariable-pattern on every
+                # expression made one 1,300-line file take 15 s, past
+                # Semgrep's default 5 s per-rule timeout.
+                {"metavariable-regex": {"metavariable": "$CALL",
+                                        "regex": STRING_PROPAGATORS.rstrip("$") + r"\s*\("}},
+                {"metavariable-pattern": {"metavariable": "$CALL", "patterns": [
+                    {"pattern": "$PROP(..., $FROM, ...)"},
+                    {"metavariable-regex": {"metavariable": "$PROP", "regex": STRING_PROPAGATORS}},
+                ]}},
+            ],
+            "from": "$FROM",
+            "to": "$CALL",
+        }, {
+            # `x %||% default` (rlang/base R 4.4) keeps the caller's value.
+            "patterns": [
+                {"pattern": "$CALL"},
+                {"metavariable-regex": {"metavariable": "$CALL", "regex": r"(?s).*%\|\|%"}},
+                {"metavariable-pattern": {"metavariable": "$CALL", "pattern": "$FROM %||% $DEFAULT"}},
+            ],
+            "from": "$FROM",
+            "to": "$CALL",
+        }],
+        # Not SqlRender: OHDSI packages pass analyst-supplied schema and table names
+        # through @parameters by design, so function arguments reaching them are the
+        # norm. Request data reaching SqlRender is still r-input-to-sql's job.
+        "pattern-sinks": SQL_SINKS[:-1],
+        "pattern-sanitizers": [{"pattern": p} for p in COMMON_SANITIZERS + SQL_SANITIZERS]
+                              + [SQL_QUOTE_HELPERS, GUARD_SANITIZER, R6_PRIVATE_PARAM,
+                                 SQL_MARKER_OF_VARIABLE, SQL_PASSTHROUGH_PARAM,
+                                 QUOTE_ESCAPE],  # reported by r-sql-hand-rolled-escaping
+        "metadata": {
+            "category": "security",
+            "cwe": "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+            "owasp": "A03:2021 - Injection",
+            "confidence": "MEDIUM",
+            "db-entries": db,
+            "references": ["https://solutions.posit.co/connections/db/best-practices/run-queries-safely/"],
+            "generated-by": "scripts/gen_taint_rules.py",
+        },
+    }
+
+
+def sql_escaping_rule():
+    return {
+        "id": "r-sql-hand-rolled-escaping",
+        "languages": ["r"],
+        "severity": "WARNING",
+        "paths": {"exclude": ["**/tests/**"]},
+        "message": (
+            "Quotes are escaped by hand (e.g. gsub(\"'\", \"''\", x)) and the result is pasted "
+            "into SQL. Escaping rules differ between databases (MySQL/MariaDB also treat "
+            "backslashes specially), and hand-written versions are easy to get wrong. Use "
+            "query parameters, or DBI::dbQuoteString() / glue::glue_sql(), which quote for "
+            "the connection's dialect."),
+        "mode": "taint",
+        "pattern-sources": [{"patterns": QUOTE_ESCAPE["patterns"] + [
+            # A driver's own quoting method is where escaping belongs.
+            {"pattern-not-inside": 'setMethod("=~/^(dbQuote|sqlQuote)/", ...)'},
+        ]}],
+        "pattern-sinks": SQL_SINKS,
+        "pattern-sanitizers": [{"pattern": p} for p in SQL_SANITIZERS] + [SQL_QUOTE_HELPERS],
+        "metadata": {
+            "category": "security",
+            "cwe": "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+            "owasp": "A03:2021 - Injection",
+            "confidence": "HIGH",
+            "db-entries": ["security.sql-hand-rolled-escaping"],
+            "references": ["https://dbi.r-dbi.org/reference/dbQuoteString.html"],
+            "generated-by": "scripts/gen_taint_rules.py",
+        },
+    }
+
+
+def sql_glue_rule():
+    return {
+        "id": "r-sql-built-with-glue",
+        "languages": ["r"],
+        "severity": "WARNING",
+        "paths": {"exclude": ["**/tests/**"]},
+        "message": (
+            "SQL is built with glue() (or str_glue()), which pastes values in without "
+            "quoting. Any interpolated value that a caller, a data file or a user controls "
+            "can change the query, and values like O'Brien break it. Use "
+            "glue::glue_sql(..., .con = con), which quotes values and `{`identifiers`}` for "
+            "the connection, or query parameters."),
+        "mode": "taint",
+        "pattern-sources": [GLUE_LITERAL],
+        "pattern-sinks": SQL_SINKS[:-1],
+        "pattern-sanitizers": [{"pattern": p} for p in SQL_SANITIZERS] + [SQL_QUOTE_HELPERS],
+        "metadata": {
+            "category": "security",
+            "cwe": "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+            "owasp": "A03:2021 - Injection",
+            "confidence": "MEDIUM",
+            "db-entries": ["security.sql-built-with-glue"],
+            "references": ["https://glue.tidyverse.org/reference/glue_sql.html"],
+            "generated-by": "scripts/gen_taint_rules.py",
+        },
+    }
+
+
 def build_rule(r):
-    sanitizers = [{"pattern": p} for p in COMMON_SANITIZERS + r["sanitizers"]]
+    sanitizers = [{"pattern": p} for p in COMMON_SANITIZERS + r["sanitizers"]] + [GUARD_SANITIZER]
     meta = {
         "category": "security",
         "cwe": r["cwe"],
@@ -480,7 +916,8 @@ def plumber_file_rule():
     sanitizers = []
     sinks = []
     for r in RULES:
-        if r["id"] in ("r-input-to-html",):  # renders in the browser, not plumber
+        # HTML renders in the browser, not in plumber; table choice is not injection.
+        if r["id"] in ("r-input-to-html", "r-input-chooses-table"):
             continue
         sinks += r["sinks"]
         for p in r["sanitizers"]:
@@ -513,7 +950,7 @@ def plumber_file_rule():
         "mode": "taint",
         "pattern-sources": [source],
         "pattern-sinks": sinks,
-        "pattern-sanitizers": [{"pattern": p} for p in COMMON_SANITIZERS + sanitizers],
+        "pattern-sanitizers": [{"pattern": p} for p in COMMON_SANITIZERS + sanitizers] + [GUARD_SANITIZER],
         "metadata": {
             "category": "security",
             "cwe": "CWE-20: Improper Input Validation",
@@ -527,7 +964,9 @@ def plumber_file_rule():
 
 
 def main():
-    rules = [build_rule(r) for r in RULES] + [plumber_file_rule(), SECRET_RULE]
+    rules = ([build_rule(r) for r in RULES]
+             + [plumber_file_rule(), sql_building_rule(True), sql_building_rule(False),
+                sql_escaping_rule(), sql_glue_rule(), SECRET_RULE])
 
     class Dumper(yaml.SafeDumper):
         def ignore_aliases(self, data):  # write shared lists out in full

@@ -5,12 +5,13 @@
    "r_files": 189,
    "scanned": 189,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-pkg-print-cat-for-messages": 15,
     "r-on-exit-without-add": 13,
     "r-grow-in-loop": 3,
-    "r-sql-string-building": 1,
     "r-blanket-condition-suppression": 5,
+    "r-sql-string-building": 1,
     "r-shell-command-from-string": 2,
     "r-installed-packages-check": 2,
     "r-test-writes-relative-path": 1
@@ -95,12 +96,6 @@
      "code": "on.exit(dbClearResult(rs))"
     },
     {
-     "rule": "r-sql-string-building",
-     "path": "R/dbReadTable_DBIConnection_character.R",
-     "line": 19,
-     "code": "out <- dbGetQuery(conn, paste0(\"SELECT * FROM \", sql_name))"
-    },
-    {
      "rule": "r-grow-in-loop",
      "path": "R/interpolate.R",
      "line": 93,
@@ -171,6 +166,12 @@
      "path": "R/show_SQL.R",
      "line": 4,
      "code": "cat(paste0(\"<SQL> \", object@.Data, collapse = \"\\n\"), \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/sqlCreateTable_DBIConnection.R",
+     "line": 29,
+     "code": "SQL(paste0("
     },
     {
      "rule": "r-pkg-print-cat-for-messages",
@@ -275,6 +276,7 @@
    "r_files": 41,
    "scanned": 41,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-blanket-condition-suppression": 7,
     "r-on-exit-without-add": 1,
@@ -451,6 +453,7 @@
    "r_files": 128,
    "scanned": 129,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-installed-packages-check": 1,
     "r-blanket-condition-suppression": 7,
@@ -671,12 +674,14 @@
    "r_files": 173,
    "scanned": 173,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-blanket-condition-suppression": 22,
     "r-grow-in-loop": 9,
     "r-on-exit-without-add": 2,
     "r-pkg-print-cat-for-messages": 14,
     "r-eval-parse-text": 1,
+    "r-template-built-by-paste": 1,
     "r-installed-packages-check": 2,
     "r-save-whole-workspace": 2
    },
@@ -764,6 +769,12 @@
      "path": "R/hash.R",
      "line": 478,
      "code": "digits <- c(digits, ehash %% len_adj)"
+    },
+    {
+     "rule": "r-template-built-by-paste",
+     "path": "R/inline.R",
+     "line": 404,
+     "code": "pstr <- glue("
     },
     {
      "rule": "r-blanket-condition-suppression",
@@ -1000,8 +1011,10 @@
    "r_files": 195,
    "scanned": 195,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-on-exit-without-add": 7,
+    "r-sql-string-building": 13,
     "r-blanket-condition-suppression": 7,
     "r-eval-parse-text": 2,
     "r-pkg-print-cat-for-messages": 2,
@@ -1014,6 +1027,12 @@
      "path": "R/backend-.R",
      "line": 648,
      "code": "on.exit(set_win_current_order(old))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/backend-access.R",
+     "line": 252,
+     "code": "from <- sql(paste0("
     },
     {
      "rule": "r-blanket-condition-suppression",
@@ -1040,6 +1059,12 @@
      "code": "try(out <- f(x), silent = TRUE)"
     },
     {
+     "rule": "r-sql-string-building",
+     "path": "R/db-io.R",
+     "line": 282,
+     "code": "sql(paste0(field_names, \" \", unname(fields)))"
+    },
+    {
      "rule": "r-on-exit-without-add",
      "path": "R/db-io.R",
      "line": 308,
@@ -1052,10 +1077,76 @@
      "code": "out <- utils::capture.output(print(expl))"
     },
     {
+     "rule": "r-sql-string-building",
+     "path": "R/escape.R",
+     "line": 269,
+     "code": "sql(paste0(c(\"X'\", format(x), \"'\"), collapse = \"\"))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/escape.R",
+     "line": 366,
+     "code": "sql(paste0(x, as))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/rows.R",
+     "line": 593,
+     "code": "sql(paste0(\"COALESCE(\", x, \", \", y, \")\"))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/sql-clause.R",
+     "line": 68,
+     "code": "having <- sql(paste0(\"(\", having, \")\", recycle0 = TRUE))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/sql-clause.R",
+     "line": 92,
+     "code": "sql_clause(\"LIMIT\", sql(format(limit, scientific = FALSE)))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/sql-clause.R",
+     "line": 101,
+     "code": "update_clauses <- sql(paste0(lhs, \" = \", rhs, recycle0 = TRUE))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/sql-clause.R",
+     "line": 196,
+     "code": "sql(paste0(lvl_indent(lvl), x))"
+    },
+    {
      "rule": "r-eval-parse-text",
      "path": "R/sql-glue.R",
      "line": 84,
      "code": "eval(parse(text = parsed$value, keep.source = FALSE), envir),"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/table-name.R",
+     "line": 165,
+     "code": "sql(ifelse(has_alias, unname(x), paste0(x, as_sql, alias)))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/translate-sql-scalar.R",
+     "line": 69,
+     "code": "sql(paste0(\"(\", x, \")\"))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/translate-sql-window.R",
+     "line": 84,
+     "code": "sql_context$windows <- sql(c(sql_context$windows, over))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/translate-sql.R",
+     "line": 141,
+     "code": "sql(unlist(pieces))"
     },
     {
      "rule": "r-pkg-print-cat-for-messages",
@@ -1184,6 +1275,7 @@
    "r_files": 360,
    "scanned": 360,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-pkg-print-cat-for-messages": 12,
     "r-blanket-condition-suppression": 25,
@@ -1525,6 +1617,7 @@
    "r_files": 34,
    "scanned": 34,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-blanket-condition-suppression": 4,
     "r-pkg-print-cat-for-messages": 1,
@@ -1574,6 +1667,7 @@
    "r_files": 129,
    "scanned": 129,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-blanket-condition-suppression": 8,
     "r-on-exit-without-add": 16,
@@ -1856,6 +1950,7 @@
    "r_files": 202,
    "scanned": 202,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-on-exit-without-add": 9,
     "r-pkg-print-cat-for-messages": 12,
@@ -2145,6 +2240,7 @@
    "r_files": 23,
    "scanned": 23,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-blanket-condition-suppression": 1,
     "r-on-exit-without-add": 1
@@ -2169,6 +2265,7 @@
    "r_files": 368,
    "scanned": 368,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-blanket-condition-suppression": 58,
     "r-on-exit-without-add": 2,
@@ -3059,6 +3156,7 @@
    "r_files": 64,
    "scanned": 64,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-eval-parse-text": 2,
     "r-pkg-write-outside-tempdir": 2,
@@ -3142,6 +3240,7 @@
    "r_files": 160,
    "scanned": 160,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-on-exit-without-add": 17,
     "r-pkg-print-cat-for-messages": 5,
@@ -3330,6 +3429,7 @@
    "r_files": 151,
    "scanned": 152,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-blanket-condition-suppression": 23,
     "r-pkg-print-cat-for-messages": 21,
@@ -3695,6 +3795,7 @@
    "r_files": 264,
    "scanned": 265,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-pkg-print-cat-for-messages": 17,
     "r-blanket-condition-suppression": 13,

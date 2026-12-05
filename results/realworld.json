@@ -5,6 +5,7 @@
    "r_files": 43,
    "scanned": 43,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-on-exit-without-add": 1,
     "r-shiny-reactive-defined-in-observer": 1,
@@ -80,6 +81,7 @@
    "r_files": 153,
    "scanned": 153,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-pkg-print-cat-for-messages": 2,
     "r-blanket-condition-suppression": 21,
@@ -359,6 +361,7 @@
    "r_files": 184,
    "scanned": 184,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-eval-parse-text": 1,
     "r-blanket-condition-suppression": 20,
@@ -504,6 +507,7 @@
    "r_files": 92,
    "scanned": 92,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-install-packages-in-code": 3,
     "r-blanket-condition-suppression": 19,
@@ -679,6 +683,7 @@
    "r_files": 605,
    "scanned": 605,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-on-exit-without-add": 404,
     "r-blanket-condition-suppression": 135,
@@ -4519,6 +4524,7 @@
    "r_files": 274,
    "scanned": 280,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-blanket-condition-suppression": 34,
     "r-shiny-prefer-observeevent": 175,
@@ -6340,6 +6346,7 @@
    "r_files": 274,
    "scanned": 286,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-input-to-code-execution": 7,
     "r-on-exit-without-add": 6,
@@ -6648,6 +6655,7 @@
    "r_files": 195,
    "scanned": 195,
    "parse_errors": 0,
+   "timeouts": [],
    "counts": {
     "r-blanket-condition-suppression": 5,
     "r-pkg-print-cat-for-messages": 2,

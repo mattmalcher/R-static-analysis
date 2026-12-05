@@ -97,3 +97,24 @@ rules:
       references:
         - https://adv-r.hadley.nz/perf-improve.html#avoid-copies
 
+  - id: r-glue-sql-quoted-placeholder
+    languages: [r]
+    severity: WARNING
+    message: >-
+      A glue_sql() placeholder is written inside quotes ('{x}' or "{x}"). glue_sql() adds
+      the quotes itself, so the query gets them twice ('{x}' becomes ''value'') and fails
+      or matches nothing. Write {x} for values and {`x`} for identifiers.
+    patterns:
+      - pattern-either:
+          - pattern: glue::glue_sql("$TPL", ...)
+          - pattern: glue_sql("$TPL", ...)
+      - metavariable-regex:
+          metavariable: $TPL
+          regex: (?s).*(\x27\{[^}`*]+\}\x27|\\?"\{[^}`*]+\}\\?")
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.glue-sql-quoted-placeholder]
+      references:
+        - https://glue.tidyverse.org/reference/glue_sql.html
+

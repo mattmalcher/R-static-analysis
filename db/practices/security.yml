@@ -2,58 +2,161 @@
 # scheduled jobs, plumber APIs). All code is original.
 
 - id: security.sql-string-building
-  title: Don't build SQL by pasting values into strings; use parameters
+  title: Don't paste function arguments or data into SQL; use parameters or quoting
   category: security
-  contexts: [shiny, analysis, package]
-  tags: [sql-injection, dbi]
+  contexts: [analysis, package, shiny]
+  tags: [sql-injection, dbi, second-order]
   severity: high
   semgrep_feasibility: high
   feasibility_note: >
-    The DBI query functions with a `paste`/`paste0`/`sprintf`/`glue` (not
-    `glue_sql`) argument are easy to match. A query string built in an
-    earlier statement needs Semgrep taint mode or a two-step pattern.
+    Taint mode, from where the value comes from: the arguments of a named
+    function or R6 method (whoever calls the function decides them), and
+    data read at run time (CSV, RDS, JSON, earlier query results). Values
+    that are literal in the code are not flagged. Sinks: DBI-style query
+    functions (DBI, pool, odbc, RODBC, RJDBC, dbx, DatabaseConnector,
+    bigrquery, sparklyr), sqldf, `sql()`/`SQL()`/`ident_q()`. Parameters
+    named for SQL (`sql`, `query`, `where_sql`) are SQL by design and not
+    sources. Request data (Shiny, plumber), including into SqlRender, is
+    covered by security.sql-from-request. An anchored allow-list guard that
+    stops (`if (!grepl("^[a-z_]+$", x)) stop()`, `stopifnot()`) counts as
+    validation. glue() templates are reported by security.sql-built-with-glue:
+    Semgrep cannot see which variables a template string uses.
   rationale: >
-    Interpolating values into SQL text lets a crafted value change the
-    query (`'); DROP TABLE students; --`). Even for trusted values it breaks
-    on quotes and is a common source of silent wrong results. Pass values as
-    parameters (`dbGetQuery(con, sql, params = list(...))` /
-    `dbBind()`), or quote them with `glue::glue_sql()` /
-    `DBI::sqlInterpolate()`, or use dbplyr.
+    Interpolating values into SQL text lets a crafted value change the query
+    (`x' UNION SELECT ... --` reads another table), and ordinary data such
+    as `O'Brien` breaks it. In a package the caller controls the arguments,
+    and they may be passing on user input; in a pipeline the values come
+    from files that someone else wrote (second-order injection). Pass
+    values as parameters (`dbGetQuery(con, sql, params = list(...))`), or
+    quote them for the connection's dialect with `glue::glue_sql()`,
+    `DBI::dbQuoteString()` and `DBI::dbQuoteIdentifier()` for table and
+    column names, or let dbplyr write the SQL. SqlRender's `@parameters`
+    are substituted as raw text, so they need the same care.
   sources:
     - ref: posit-sql-safely
       locator: "Parameterized queries; Using glue_sql(); sqlInterpolate()"
+    - ref: shiny-sql-injections
+      locator: "SQL injection prevention: sqlInterpolate()"
     - ref: mastering-shiny
       locator: "Ch. 22 Security, Compute resources (SQL built with paste())"
       url: https://mastering-shiny.org/scaling-security.html#compute-resources
+    - ref: sqlrender
+      locator: "Substituting parameter values (table or field names as easily as values)"
     - ref: owasp-top10
       locator: "A03:2021 Injection"
+  evidence:
+    - url: https://github.com/sgl-projects/rsgl/pull/3
+      note: "type_classifications(con, table_name) pasted the table name with sprintf; fixed with dbQuoteIdentifier()"
+    - url: https://github.com/APAF-bioinformatics/HydraR/pull/41
+      note: "An R6 class's table_name argument interpolated with sprintf; fixed with validation"
+    - url: https://github.com/niphr/csdb/pull/4
+      note: "Role name from an environment variable pasted into SET ROLE; broke on hyphens, fixed with dbQuoteIdentifier()"
+    - url: https://github.com/PixelgenTechnologies/pixelatorR/pull/224
+      note: "Component IDs read from data files pasted into DuckDB SQL with glue()/sprintf(); now bound as parameters"
+    - url: https://github.com/PixelgenTechnologies/pixelatorR/pull/233
+      note: "File paths stored in shared objects pasted into ATTACH '...'; now glue_sql()"
+    - url: https://github.com/OHDSI/CohortIncidence/issues/29
+      note: "User-provided cohort and outcome names not escaped in generated SQL"
+    - url: https://github.com/jorainer/ensembldb/pull/169
+      note: "SQL injection risks fixed after a Bioconductor security audit"
+    - url: https://github.com/PecanProject/pecan/issues/395
+      note: "Many SQL injection paths in a large R code base; move to prepared statements / dplyr"
+    - url: https://github.com/ropensci/taxizedb/issues/24
+      note: "Protect against SQL injection attacks"
   bad:
-    - code: |
-        res <- DBI::dbGetQuery(con, paste0("SELECT * FROM patients WHERE id = '", patient_id, "'"))
-    - code: |
-        DBI::dbExecute(con, sprintf("DELETE FROM orders WHERE customer = '%s'", customer))
-    - code: |
-        sql <- paste("SELECT * FROM t WHERE region =", region)
-        out <- dbGetQuery(con, sql)
-      note: Query built in a separate statement.
-    - path: app.R
+    - path: R/types.R
       code: |
-        server <- function(input, output, session) {
-          output$tbl <- renderTable({
-            dbGetQuery(pool, glue::glue("SELECT * FROM sales WHERE rep = '{input$rep}'"))
+        type_classifications <- function(con, table_name) {
+          DBI::dbGetQuery(con, sprintf("SELECT * FROM %s LIMIT 0", table_name))
+        }
+      note: A package function; the caller chooses table_name.
+    - path: R/orders.R
+      code: |
+        get_orders <- function(con, customer) {
+          sql <- paste0("SELECT * FROM orders WHERE customer = '", customer, "'")
+          DBI::dbGetQuery(con, sql)
+        }
+    - path: R/saver.R
+      code: |
+        Saver <- R6::R6Class("Saver", public = list(
+          con = NULL,
+          table = NULL,
+          initialize = function(con, table_name) {
+            self$con <- con
+            DBI::dbExecute(con, sprintf("CREATE TABLE IF NOT EXISTS %s (k TEXT, v TEXT)", table_name))
+          }
+        ))
+      note: An R6 method argument.
+    - path: R/summary.R
+      code: |
+        filter_rows <- function(df, min_value) {
+          sqldf::sqldf(paste("SELECT * FROM df WHERE value >", min_value))
+        }
+    - path: R/lazy.R
+      code: |
+        lazy_rows <- function(con, kind) {
+          dplyr::tbl(con, dbplyr::sql(paste0("SELECT * FROM events WHERE kind = '", kind, "'")))
+        }
+      note: sql() marks the text as already-safe SQL.
+    - path: R/edges.R
+      code: |
+        fetch_edges <- function(con, components = NULL) {
+          components <- components %||% c("A1", "B2")
+          lapply(seq_along(components), function(i) {
+            x <- components[[i]]
+            DBI::dbGetQuery(con, sprintf("SELECT * FROM edgelist WHERE component = '%s'", x))
           })
         }
+      note: >-
+        From pixelatorR before PR #224. A default filled in with %||% keeps the
+        caller's value.
   good:
-    - code: |
-        res <- DBI::dbGetQuery(con, "SELECT * FROM patients WHERE id = ?", params = list(patient_id))
-    - code: |
-        sql <- glue::glue_sql("SELECT * FROM sales WHERE rep = {rep}", .con = con)
-        res <- DBI::dbGetQuery(con, sql)
-    - code: |
-        sql <- DBI::sqlInterpolate(con, "SELECT * FROM t WHERE region = ?region", region = region)
-        out <- DBI::dbGetQuery(con, sql)
-    - code: |
-        out <- dplyr::tbl(con, "t") |> dplyr::filter(region == !!region) |> dplyr::collect()
+    - path: R/types.R
+      code: |
+        type_classifications <- function(con, table_name) {
+          DBI::dbGetQuery(con, paste("SELECT * FROM", DBI::dbQuoteIdentifier(con, table_name), "LIMIT 0"))
+        }
+    - path: R/orders.R
+      code: |
+        get_orders <- function(con, customer) {
+          DBI::dbGetQuery(con, "SELECT * FROM orders WHERE customer = ?", params = list(customer))
+        }
+    - path: R/orders.R
+      code: |
+        get_orders <- function(con, customer) {
+          sql <- glue::glue_sql("SELECT * FROM orders WHERE customer = {customer}", .con = con)
+          DBI::dbGetQuery(con, sql)
+        }
+    - path: R/fields.R
+      code: |
+        select_cols <- function(con, cols) {
+          cols_sql <- paste(DBI::dbQuoteIdentifier(con, cols), collapse = ", ")
+          DBI::dbGetQuery(con, paste("SELECT", cols_sql, "FROM t"))
+        }
+      note: Quoted before being collapsed into a list.
+    - path: R/one.R
+      code: |
+        get_one <- function(con, id) {
+          DBI::dbGetQuery(con, paste0("SELECT * FROM t WHERE id = ", as.integer(id)))
+        }
+    - path: R/wrapper.R
+      code: |
+        query_sql <- function(connection, sql, ...) {
+          DBI::dbGetQuery(connection, sql, ...)
+        }
+      note: >
+        Near miss (DatabaseConnector-style wrapper). A parameter named for SQL
+        (`sql`, `query`, `where`, `command`) is SQL by design; its callers write it.
+    - path: R/helpers.R
+      code: |
+        drop_temp <- function(conn, name, fail_if_missing = TRUE) {
+          name <- DBI::dbQuoteIdentifier(conn, name)
+          schema <- find_temp_schema(conn, fail_if_missing)
+          DBI::dbExecute(conn, paste0("DROP TABLE ", schema, ".", name))
+        }
+      note: >
+        Near miss (from RPostgres). A logical flag passed to a helper doesn't
+        make the helper's result request-controlled text.
     - path: R/fields.R
       code: |
         list_fields <- function(conn, name) {
@@ -62,6 +165,75 @@
           names(dbFetch(rs))
         }
       note: Near miss (from DBI). The identifier is quoted in place.
+    - path: R/cohort.R
+      code: |
+        cohort_counts <- function(connection, cohort_table, cohort_ids) {
+          sql <- "SELECT cohort_id, COUNT(*) FROM @cohort_table WHERE cohort_id IN (@ids) GROUP BY cohort_id;"
+          DatabaseConnector::renderTranslateQuerySql(connection, sql,
+                                                     cohort_table = cohort_table,
+                                                     ids = cohort_ids)
+        }
+      note: >
+        Not flagged by r-sql-string-building: OHDSI packages pass
+        analyst-supplied table names through SqlRender by design (D19).
+        Request data reaching SqlRender is flagged by r-input-to-sql.
+    - path: R/checkpointer.R
+      code: |
+        Saver <- R6::R6Class("Saver", public = list(
+          initialize = function(con, table_name = "checkpoints") {
+            if (!is.character(table_name) || !grepl("^[a-zA-Z0-9_]+$", table_name)) {
+              stop("Invalid table_name")
+            }
+            DBI::dbExecute(con, sprintf("CREATE TABLE IF NOT EXISTS %s (k TEXT)", table_name))
+          }
+        ))
+      note: >-
+        HydraR's fix (PR #41): an anchored allow-list check that stops on failure.
+        The positive control goes quiet after it.
+    - path: R/limit.R
+      code: |
+        head_rows <- function(con, n = 10) {
+          n <- as.integer(n)
+          DBI::dbGetQuery(con, sprintf("SELECT * FROM runs LIMIT %d", n))
+        }
+      note: Reassigned through a coercion, the parameter is clean.
+    - path: R/update.R
+      code: |
+        update_rows <- function(con, table, keycols) {
+          unknown <- setdiff(keycols, colnames(table))
+          if (length(unknown)) stop("keycols not found: ", paste(unknown, collapse = ", "))
+          DBI::dbExecute(con, paste("DELETE FROM", "staging"))
+        }
+      note: >-
+        Near miss, from rmaria. A paste() of a parameter into an error message
+        must not make later paste() calls look tainted.
+    - path: R/pixeldb.R
+      code: |
+        PixelDB <- R6::R6Class("PixelDB",
+          public = list(
+            edgelist = function() private$read_table("edgelist")
+          ),
+          private = list(
+            con = NULL,
+            read_table = function(table_name) {
+              DBI::dbGetQuery(private$con, paste0("SELECT * FROM ", table_name))
+            }
+          )
+        )
+      note: >-
+        Near miss, from pixelatorR. An R6 private method's argument is chosen by
+        the class's own code; public methods are still checked.
+    - path: R/run.R
+      code: |
+        run_all <- function(x, connection) {
+          for (xi in x) {
+            rs <- DBI::dbGetQuery(connection, xi)
+          }
+          rs
+        }
+      note: >-
+        Near miss, from sqldf. The argument is passed unchanged as the query: the
+        function's job is to run the caller's SQL.
 
 - id: security.shell-command-from-string
   title: Don't run shell commands assembled from strings
@@ -833,8 +1005,19 @@
   sources:
     - ref: posit-sql-safely
       locator: "Parameterized queries; Using glue_sql(); sqlInterpolate()"
+    - ref: shiny-sql-injections
+      locator: "SQL injection prevention: inputs can be crafted; use sqlInterpolate()"
     - ref: owasp-top10
       locator: "A03:2021 Injection"
+  evidence:
+    - url: https://github.com/benjaminhlina/glatar-app/issues/36
+      note: "Shiny module pasted input$table_select into SELECT * FROM \"...\"; dropdown values can be forged over the websocket"
+    - url: https://github.com/berntpopp/sysndd/pull/520
+      note: "plumber API interpolated JSON body keys as SQL identifiers (and parsed one as R code); fixed with an allowlist"
+    - url: https://github.com/Appsilon/shiny.telemetry/issues/34
+      note: "Take measures against SQL injection by actors manipulating input values; move to sqlInterpolate()"
+    - url: https://github.com/pharmaR/riskassessment/issues/239
+      note: "Shiny app's dbSelect/dbUpdate helpers relied on str_replace_all(\"'\", \"''\"); move to sqlInterpolate()"
   bad:
     - path: plumber.R
       code: |
@@ -859,6 +1042,44 @@
           output$tbl <- renderTable(DBI::dbGetQuery(pool, query()))
         }
       note: Through a reactive. Column names can't be parameters; use dbQuoteIdentifier().
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- renderTable({
+            dbGetQuery(pool, glue::glue("SELECT * FROM sales WHERE rep = '{input$rep}'"))
+          })
+        }
+    - path: plumber.R
+      code: |
+        #* @put /review
+        function(req, id) {
+          fields <- names(req$body)
+          sets <- paste0(fields, " = ?", collapse = ", ")
+          DBI::dbExecute(pool, paste0("UPDATE review SET ", sets, " WHERE id = ?"),
+                         params = c(unname(req$body), id))
+        }
+      note: JSON keys become column names; values are bound safely but the identifiers are not.
+    - path: modules/view_data.R
+      code: |
+        view_data_server <- function(id, con) {
+          moduleServer(id, function(input, output, session) {
+            output$tbl <- DT::renderDT({
+              DBI::dbGetQuery(con, paste0('SELECT * FROM "', input$table_select, '"'))
+            })
+          })
+        }
+      note: Hand-written identifier quoting; a value containing a double quote escapes it.
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$counts <- renderTable({
+            sql <- "SELECT COUNT(*) FROM @cdm.person WHERE year_of_birth > @year;"
+            DatabaseConnector::renderTranslateQuerySql(connection, sql,
+                                                       cdm = cdm_schema,
+                                                       year = input$min_year)
+          })
+        }
+      note: SqlRender substitutes @parameters as raw text.
   good:
     - path: plumber.R
       code: |
@@ -879,6 +1100,7 @@
           DBI::dbGetQuery(con, paste0("SELECT * FROM orders WHERE id = ", as.integer(id)))
         }
       note: Coerced to integer, so the value can't carry SQL.
+
 
 - id: security.request-to-deserialization
   title: Don't deserialise R objects from request data or uploads
@@ -1330,3 +1552,397 @@
           readLines(file.path("reports", name))
         }
       note: Near miss. Outside a plumber file, a function argument is not request data.
+
+- id: security.sql-from-data
+  title: Don't paste values read from files or earlier queries into SQL
+  category: security
+  contexts: [analysis, shiny]
+  tags: [sql-injection, second-order, dbi]
+  severity: medium
+  semgrep_feasibility: medium
+  feasibility_note: >
+    Outside `R/` folders (scripts, notebooks, app files). Sources are data
+    read at run time (CSV/Excel/Parquet/RDS/JSON readers, HTTP response
+    bodies, earlier query results) and glue() interpolation. Arguments of
+    helper functions in scripts are not sources; they are usually literals
+    in the same file.
+  rationale: >
+    Values that arrive in data are not under the script author's control.
+    An ID list from a colleague's spreadsheet or an export from another
+    system can contain an apostrophe (`O'Brien`) that breaks the query, or a
+    crafted value that changes it (second-order injection). Loops that paste
+    each value into a `DELETE` or `UPDATE` are the classic case. Bind the
+    values as parameters, which also lets the driver run the statement
+    once for the whole vector.
+  sources:
+    - ref: posit-sql-safely
+      locator: "Parameterized queries"
+    - ref: owasp-top10
+      locator: "A03:2021 Injection"
+  evidence:
+    - url: https://github.com/PixelgenTechnologies/pixelatorR/pull/224
+      note: "IDs read from data files pasted into DuckDB SQL; a crafted file could run SQL"
+  bad:
+    - code: |
+        ids <- read.csv("ids_to_remove.csv")$id
+        for (id in ids) {
+          DBI::dbExecute(con, paste0("DELETE FROM samples WHERE id = '", id, "'"))
+        }
+      note: Second-order. The values come from a file.
+    - code: |
+        sites <- readxl::read_excel("site_list.xlsx")
+        sql <- paste0("SELECT * FROM visits WHERE site IN ('", paste(sites$code, collapse = "', '"), "')")
+        visits <- DBI::dbGetQuery(con, sql)
+    - code: |
+        latest <- DBI::dbGetQuery(con, "SELECT max(batch) AS b FROM runs")
+        DBI::dbExecute(con, paste0("DELETE FROM staging WHERE batch <> '", latest$b, "'"))
+      note: An earlier query's result.
+  good:
+    - code: |
+        ids <- read.csv("ids_to_remove.csv")$id
+        DBI::dbExecute(con, "DELETE FROM samples WHERE id = ?", params = list(ids))
+    - code: |
+        sites <- readxl::read_excel("site_list.xlsx")
+        sql <- glue::glue_sql("SELECT * FROM visits WHERE site IN ({sites$code*})", .con = con)
+        visits <- DBI::dbGetQuery(con, sql)
+    - code: |
+        region <- "North"
+        out <- DBI::dbGetQuery(con, paste0("SELECT * FROM sales WHERE region = '", region, "'"))
+      note: >
+        Not flagged: the value is a literal in the code. (Parameters are still
+        better style.)
+    - code: |
+        sql <- paste(readLines("sql/monthly.sql"), collapse = "\n")
+        out <- DBI::dbGetQuery(con, sql)
+      note: Near miss. A SQL file shipped with the code is code, not data.
+    - code: |
+        res <- DBI::dbGetQuery(con, "SELECT * FROM patients WHERE id = ?", params = list(patient_id))
+    - code: |
+        out <- dplyr::tbl(con, "t") |> dplyr::filter(region == !!region) |> dplyr::collect()
+    - code: |
+        build <- function(width) {
+          DBI::dbExecute(con, sprintf("CREATE TABLE t AS SELECT range AS i, i * %d AS w FROM range(10)", width))
+        }
+        build(3)
+      note: >
+        Near miss (from duckdb's experiment scripts). A helper in a script
+        called with literals; script helpers' arguments are not sources.
+
+- id: security.sql-hand-rolled-escaping
+  title: Don't escape SQL quotes by hand; let the driver quote values
+  category: security
+  contexts: [analysis, package, shiny]
+  tags: [sql-injection, escaping, dbi]
+  severity: medium
+  semgrep_feasibility: high
+  feasibility_note: >
+    Taint from `gsub("'", ...)`-style replacements of a quote character to
+    SQL text. A replacement used for other purposes (JavaScript strings,
+    shell) is not flagged unless it reaches a SQL function.
+  rationale: >
+    Doubling single quotes is correct for SQLite and standard-conforming
+    PostgreSQL, but not for MySQL/MariaDB, which also treat backslashes as
+    escapes, so a trailing backslash reopens the string. Hand-written
+    versions are also easy to get subtly wrong. `DBI::dbQuoteString()`,
+    `glue::glue_sql()` and query parameters quote for the connection's own
+    dialect.
+  sources:
+    - ref: posit-sql-safely
+      locator: "Parameterized queries; Using glue_sql()"
+    - ref: dbi-quote
+      locator: "dbQuoteString(): quote literal strings for the connection's dialect"
+  evidence:
+    - url: https://github.com/Vongo/rmaria/pull/2
+      note: "The insert helper's escape gsub(\"'\", '\\'', x) was a no-op; upsert/update were injectable via a trailing backslash on MariaDB. Replaced with dbQuoteLiteral()/dbQuoteIdentifier()"
+    - url: https://github.com/JohnGavin/historical/pull/179
+      note: "gsub(\"'\", \"''\", pattern) replaced with DBI::dbQuoteString()"
+    - url: https://github.com/pharmaR/riskassessment/issues/239
+      note: "Replace str_replace_all(\"'\", \"''\") with sqlInterpolate()"
+  bad:
+    - path: R/search.R
+      code: |
+        hd_search <- function(con, pattern) {
+          safe <- gsub("'", "''", pattern)
+          DBI::dbGetQuery(con, paste0("SELECT * FROM meta WHERE name LIKE '%", safe, "%'"))
+        }
+    - path: R/db.R
+      code: |
+        db_update <- function(con, table, comment, id) {
+          comment <- stringr::str_replace_all(comment, "'", "''")
+          DBI::dbExecute(con, paste0("UPDATE ", table, " SET comment = '", comment, "' WHERE id = ", id))
+        }
+      note: Also reported by r-sql-string-building for `table` and `id`.
+  good:
+    - path: R/search.R
+      code: |
+        hd_search <- function(con, pattern) {
+          like <- DBI::dbQuoteString(con, paste0("%", pattern, "%"))
+          DBI::dbGetQuery(con, paste0("SELECT * FROM meta WHERE name LIKE ", like))
+        }
+    - path: R/js.R
+      code: |
+        js_string <- function(x) {
+          paste0("'", gsub("'", "\\\\'", x), "'")
+        }
+      note: Near miss. Escaping for JavaScript, not passed to a database.
+    - path: R/DBI.R
+      code: |
+        setMethod("dbQuoteString", signature("MyConnection", "character"),
+          function(conn, x, ...) {
+            x <- gsub("'", "''", x, fixed = TRUE)
+            DBI::SQL(paste0("'", encodeString(x), "'"))
+          }
+        )
+      note: >-
+        Near miss, from DatabaseConnector's R/DBI.R. A driver's own dbQuoteString()
+        method is where the escaping belongs.
+
+- id: security.sql-built-with-glue
+  title: Build SQL with glue_sql(), not glue()
+  category: security
+  contexts: [analysis, package, shiny]
+  tags: [sql-injection, glue]
+  severity: high
+  semgrep_feasibility: medium
+  feasibility_note: >
+    Taint from any glue()/str_glue() literal template containing `{...}` to a
+    SQL sink. Semgrep cannot see which variables a template string uses, so a
+    template that only interpolates constants or pre-quoted values is
+    reported too; that is deliberate: glue_sql() is the idiom, and it costs
+    nothing to switch.
+  rationale: >
+    glue() pastes values in as they are. A template such as
+    `"... WHERE component = '{component}'"` is SQL injection when the value
+    comes from a caller, a file or a request, and breaks on ordinary values
+    like `O'Brien`. glue_sql() has the same syntax but quotes each value for
+    the connection (`{x}`), quotes identifiers (`{`x`}`) and expands vectors
+    (`{x*}`). Checked with glue 1.7.0 and RSQLite.
+  sources:
+    - ref: glue-sql
+      locator: "glue_sql(): values are quoted for the connection"
+    - ref: posit-sql-safely
+      locator: "Using glue_sql()"
+    - ref: owasp-top10
+      locator: "A03:2021 Injection"
+  evidence:
+    - url: https://github.com/PixelgenTechnologies/pixelatorR/pull/233
+      note: "File paths pasted into ATTACH '{path}' with glue(); changed to glue_sql()"
+    - url: https://github.com/niphr/csdb/pull/4
+      note: "SQL assembled with glue::glue() throughout a database helper package"
+  bad:
+    - path: R/neighbours.R
+      code: |
+        fetch_component <- function(con, component) {
+          DBI::dbGetQuery(con, glue::glue("SELECT * FROM edges WHERE component = '{component}'"))
+        }
+      note: glue() is not glue_sql(); it neither quotes nor escapes.
+    - code: |
+        sql <- glue::glue("ATTACH '{pxl_file}' AS db{i} (READ_ONLY)")
+        DBI::dbExecute(con, sql)
+      note: A file path in single quotes breaks on a quote in the path.
+    - code: |
+        ids <- c(3, 5)
+        q <- stringr::str_glue("DELETE FROM jobs WHERE id IN ({paste(ids, collapse = ',')})")
+        DBI::dbExecute(con, q)
+  good:
+    - path: R/neighbours.R
+      code: |
+        fetch_component <- function(con, component) {
+          DBI::dbGetQuery(con, glue::glue_sql("SELECT * FROM edges WHERE component = {component}", .con = con))
+        }
+    - code: |
+        sql <- glue::glue_sql("ATTACH {pxl_file} AS {`paste0('db', i)`} (READ_ONLY)", .con = con)
+        DBI::dbExecute(con, sql)
+    - code: |
+        message(glue::glue("Loaded {n} rows from {table}"))
+        DBI::dbGetQuery(con, "SELECT count(*) FROM runs")
+      note: Near miss. glue() for a message; the SQL is a literal.
+    - code: |
+        DBI::dbGetQuery(con, glue::glue("SELECT * FROM runs"))
+      note: Near miss. A template with nothing interpolated.
+
+- id: security.sql-template-built-by-paste
+  title: Keep glue_sql() and sqlInterpolate() templates literal
+  category: security
+  contexts: [analysis, package, shiny]
+  tags: [sql-injection, glue, code-injection]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    `glue_sql()` and `sqlInterpolate()` only quote the values passed to
+    them as arguments. Text pasted into the template beforehand is spliced
+    in raw, which defeats the point. glue also evaluates every `{...}` in
+    the template as R code, so data that contains braces runs R. We
+    checked this with glue 1.7.0: `glue_sql(paste0("... = ", x))` with
+    `x <- "{Sys.getpid() > 0}"` evaluated the expression. Keep the template
+    a literal and pass values by name.
+  sources:
+    - ref: glue-sql
+      locator: "glue_sql(): values are quoted; the template is code"
+    - ref: dbi-sqlinterpolate
+      locator: "sqlInterpolate(conn, sql, ...): sql is the template"
+  evidence:
+    - url: https://github.com/PixelgenTechnologies/pixelatorR/pull/224
+      note: "Marker names from data files passed through glue::glue() could evaluate {...} expressions; query assembly changed to avoid it"
+  bad:
+    - path: R/query.R
+      code: |
+        by_name <- function(con, table, name) {
+          tpl <- paste0("SELECT * FROM ", table, " WHERE name = {name}")
+          DBI::dbGetQuery(con, glue::glue_sql(tpl, .con = con))
+        }
+    - path: R/query.R
+      code: |
+        by_name <- function(con, field, value) {
+          DBI::sqlInterpolate(con, paste0("SELECT * FROM t WHERE ", field, " = ?v"), v = value)
+        }
+    - code: |
+        label <- glue::glue(paste0("Marker {marker}: ", marker_names[i]))
+      note: Not SQL, but any brace in the data is evaluated.
+  good:
+    - path: R/query.R
+      code: |
+        by_name <- function(con, table, name) {
+          sql <- glue::glue_sql("SELECT * FROM {`table`} WHERE name = {name}", .con = con)
+          DBI::dbGetQuery(con, sql)
+        }
+    - code: |
+        label <- glue::glue("Marker {marker}: {marker_names[i]}")
+      note: The data is a value, not part of the template.
+    - code: |
+        tpl <- glue::glue_sql(paste0("SELECT * FROM t", " WHERE id = {id}"), .con = con)
+      note: Near miss. Only literals are pasted.
+    - path: R/dbRemoveTable.R
+      code: |
+        remove_table <- function(conn, name, fail_if_missing = TRUE) {
+          sql <- paste0("DROP TABLE ", if (!fail_if_missing) "IF EXISTS ", "?")
+          DBI::dbExecute(conn, DBI::sqlInterpolate(conn, sql, DBI::dbQuoteIdentifier(conn, name)))
+        }
+      note: >-
+        Near miss, from duckdb-r. The only pasted piece is a conditional between two
+        literals, so the template is still fixed text.
+
+- id: security.sql-quoting-bypassed
+  title: Don't wrap values in SQL() where they are about to be quoted
+  category: security
+  contexts: [analysis, package, shiny]
+  tags: [sql-injection, dbi]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    `DBI::SQL()` and `dbplyr::sql()` mark a string as SQL that is already
+    safe. `sqlInterpolate()`, `glue_sql()` and even `dbQuoteIdentifier()`
+    return such values unchanged. We checked this with DBI 1.2.2:
+    `sqlInterpolate(con, "... ?n", n = SQL("'x' OR 1=1"))` produced
+    `... 'x' OR 1=1`, and `dbQuoteIdentifier(con, SQL("users; DROP TABLE
+    users"))` came back untouched. Wrapping a value in `SQL()` to "make the
+    query work" turns the quoting off. Pass plain values, and `DBI::Id()`
+    for schema-qualified names.
+  sources:
+    - ref: dbi-sqlinterpolate
+      locator: "sqlInterpolate(): values wrapped in SQL() are inserted as-is"
+    - ref: dbplyr-sql
+      locator: "sql(): marks a string as SQL so it is not escaped"
+  evidence:
+    - url: https://github.com/r-dbi/dbi3/issues/55
+      note: "dbQuoteIdentifier() returns SQL() inputs unchanged, an avenue for injection"
+    - url: https://github.com/tomroh/bcputility/issues/14
+      note: "Users told to wrap schema-qualified table names in DBI::SQL(), bypassing identifier quoting"
+  bad:
+    - path: R/lookup.R
+      code: |
+        lookup <- function(con, name) {
+          sql <- DBI::sqlInterpolate(con, "SELECT * FROM users WHERE name = ?n", n = DBI::SQL(name))
+          DBI::dbGetQuery(con, sql)
+        }
+    - path: R/read.R
+      code: |
+        read_any <- function(con, table) {
+          DBI::dbGetQuery(con, paste("SELECT * FROM", DBI::dbQuoteIdentifier(con, DBI::SQL(table))))
+        }
+    - path: R/sort.R
+      code: |
+        sorted <- function(con, col) {
+          DBI::dbGetQuery(con, glue::glue_sql("SELECT * FROM t ORDER BY {DBI::SQL(col)}", .con = con))
+        }
+  good:
+    - path: R/lookup.R
+      code: |
+        lookup <- function(con, name) {
+          sql <- DBI::sqlInterpolate(con, "SELECT * FROM users WHERE name = ?n", n = name)
+          DBI::dbGetQuery(con, sql)
+        }
+    - path: R/read.R
+      code: |
+        read_any <- function(con, schema, table) {
+          DBI::dbReadTable(con, DBI::Id(schema = schema, table = table))
+        }
+    - path: R/sort.R
+      code: |
+        sorted <- function(con, col) {
+          DBI::dbGetQuery(con, glue::glue_sql("SELECT * FROM t ORDER BY {`col`}", .con = con))
+        }
+    - code: |
+        q <- DBI::sqlInterpolate(con, "SELECT * FROM t WHERE created > ?d", d = DBI::SQL("CURRENT_DATE"))
+      note: Near miss. A literal SQL fragment written in code.
+
+- id: security.request-chooses-table
+  title: Don't let request data choose which table to read, write or drop
+  category: security
+  contexts: [shiny, package]
+  tags: [authorization, dbi, dbplyr]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    `dbReadTable()`, `dbWriteTable()`, `dbRemoveTable()` and `dplyr::tbl()`
+    quote the table name they are given, so a crafted name can't inject
+    SQL. We checked with RSQLite: `dbReadTable(con, "users; DROP TABLE
+    users")` failed with "no such table". But a forged input can still name
+    any table the connection can see: other users' data, an audit or
+    credentials table, or a table to overwrite or drop. A dropdown in the
+    UI doesn't restrict what the client sends.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Data (inputs are not restricted to the UI's choices)"
+      url: https://mastering-shiny.org/scaling-security.html#data
+    - ref: cwe
+      locator: "CWE-639 Authorization Bypass Through User-Controlled Key"
+      url: https://cwe.mitre.org/data/definitions/639.html
+  evidence:
+    - url: https://github.com/benjaminhlina/glatar-app/issues/36
+      note: "Suggested fix: whitelist allowed table names with req(input$table_select %in% allowed_tables)"
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- renderTable(DBI::dbReadTable(pool, input$table))
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          data <- reactive(dplyr::tbl(pool, input$dataset) |> head(100) |> dplyr::collect())
+        }
+    - path: plumber.R
+      code: |
+        #* @delete /table
+        function(name) {
+          DBI::dbRemoveTable(con, name)
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- renderTable({
+            table <- match.arg(input$table, c("sales", "stock"))
+            DBI::dbReadTable(pool, table)
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          data <- reactive({
+            table <- switch(input$dataset, sales = "sales_public", stock = "stock_public")
+            dplyr::tbl(pool, table) |> head(100) |> dplyr::collect()
+          })
+        }
+

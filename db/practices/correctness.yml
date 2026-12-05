@@ -379,3 +379,32 @@
           x[dup] <- paste0(x[dup], suffix)
         }
       note: Element-wise string modification is not growing a vector (seen in dplyr R/join-cols.R).
+
+- id: correct.glue-sql-quoted-placeholder
+  title: Don't put quotes around glue_sql() placeholders
+  category: correctness
+  contexts: [analysis, package, shiny]
+  tags: [glue, sql]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    `glue_sql()` quotes each value for the connection's dialect, strings
+    included. Quotes written around the placeholder are added on top of
+    that: with glue 1.7.0 and RSQLite, `glue_sql("... name = '{nm}'")`
+    produced `name = ''ann''` and the query failed with a syntax error. In
+    other positions the extra quotes silently match nothing. Write `{x}`
+    for values and `` {`x`} `` for identifiers.
+  sources:
+    - ref: glue-sql
+      locator: "glue_sql(): values are quoted; use backticks for identifiers"
+  bad:
+    - code: |
+        q <- glue::glue_sql("SELECT * FROM users WHERE name = '{name}'", .con = con)
+    - code: |
+        q <- glue::glue_sql('SELECT * FROM "{tbl}" WHERE id = {id}', .con = con)
+  good:
+    - code: |
+        q <- glue::glue_sql("SELECT * FROM users WHERE name = {name}", .con = con)
+    - code: |
+        q <- glue::glue_sql("SELECT * FROM {`tbl`} WHERE id IN ({ids*})", .con = con)
+

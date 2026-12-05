@@ -42,6 +42,9 @@ def main() -> int:
         n_files = sum(1 for _ in d.rglob("*.R"))
         cmd = ["semgrep", "scan", "--metrics=off", "--json", "--quiet", "--no-git-ignore",
                "--disable-version-check", "--x-ignore-semgrepignore-files",
+               # The default 5 s per rule and file drops findings silently on
+               # long files (DECISIONS.md D19).
+               "--timeout", "60",
                "--config", str(a.rules), str(d)]
         out = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
         if out.returncode not in (0, 1):
@@ -60,14 +63,18 @@ def main() -> int:
             findings.append({"rule": rid, "path": str(path.relative_to(d)), "line": line,
                              "code": src[:200]})
         errors = [e for e in raw.get("errors", []) if e.get("level") != "warn"]
+        timeouts = [f'{e.get("rule_id", "?").rsplit(".", 1)[-1]} on {e.get("path", "?")}'
+                    for e in raw.get("errors", []) if "Timeout" in str(e.get("type"))]
         report["repos"][d.name] = {
             "revision": revision(d), "r_files": n_files,
             "scanned": len(raw.get("paths", {}).get("scanned", [])),
-            "parse_errors": len(errors),
+            "parse_errors": len(errors) - len(timeouts),
+            "timeouts": timeouts,
             "counts": dict(collections.Counter(f["rule"] for f in findings)),
             "findings": findings,
         }
-        print(f"{d.name}: {n_files} .R files, {len(findings)} findings, {len(errors)} errors")
+        print(f"{d.name}: {n_files} .R files, {len(findings)} findings, {len(errors)} errors"
+              + (f" ({len(timeouts)} timeouts)" if timeouts else ""))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(report, indent=1))
     write_counts(report, a.out.with_suffix(".md"))

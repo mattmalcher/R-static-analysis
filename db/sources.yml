@@ -298,3 +298,48 @@ sources:
     licence: "CWE Terms of Use (free to use with attribution)"
     reuse: paraphrase
     retrieved: 2026-12-05
+
+  - ref: shiny-sql-injections
+    title: "Shiny: SQL injection prevention (article)"
+    authors: "Posit"
+    url: https://shiny.posit.co/r/articles/build/sql-injections/
+    licence: "unspecified (Posit documentation)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: sqlrender
+    title: "SqlRender: Using SqlRender (vignette)"
+    authors: "OHDSI"
+    url: https://ohdsi.github.io/SqlRender/articles/UsingSqlRender.html
+    licence: "Apache-2.0 (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: dbi-sqlinterpolate
+    title: "DBI reference: sqlInterpolate()"
+    url: https://dbi.r-dbi.org/reference/sqlInterpolate.html
+    licence: "LGPL (>= 2.1) (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: dbi-quote
+    title: "DBI reference: dbQuoteString()"
+    url: https://dbi.r-dbi.org/reference/dbQuoteString.html
+    licence: "LGPL (>= 2.1) (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: glue-sql
+    title: "glue reference: glue_sql()"
+    url: https://glue.tidyverse.org/reference/glue_sql.html
+    licence: "MIT (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: dbplyr-sql
+    title: "dbplyr reference: sql()"
+    url: https://dbplyr.tidyverse.org/reference/sql.html
+    licence: "MIT (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
