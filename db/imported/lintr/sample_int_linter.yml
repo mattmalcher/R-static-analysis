@@ -26,4 +26,3 @@ bad:
 good:
 - code: sample(seq(1, 5, by = 2), 2)
 - code: sample(letters, 2)
-rules: []

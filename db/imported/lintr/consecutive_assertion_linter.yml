@@ -25,4 +25,3 @@ bad:
 good:
 - code: stopifnot(x, y)
 - code: assert_that(x, msg = "Bad x!"); assert_that(y)
-rules: []

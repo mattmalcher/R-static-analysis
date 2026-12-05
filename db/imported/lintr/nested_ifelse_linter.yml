@@ -35,4 +35,3 @@ bad:
 good:
 - code: dplyr::case_when(x == "a" ~ 1L, x == "b" ~ 2L, TRUE ~ 3L)
 - code: data.table::fcase(x == "a", 1L, x == "b", 2L, default = 3L)
-rules: []

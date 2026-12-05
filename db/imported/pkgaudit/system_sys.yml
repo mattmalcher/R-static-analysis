@@ -32,4 +32,3 @@ good:
 - code: foo$exec_wait("x")
 - code: foo@exec_wait("x")
 - code: foo$eval_fork(quote(1))
-rules: []

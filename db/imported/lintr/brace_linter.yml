@@ -37,4 +37,3 @@ good:
 - code: "if (TRUE) { \n return(1) \n}\n"
 - code: if (TRUE) { return(1) }
   note: 'lintr configuration: brace_linter(allow_single_line = TRUE)'
-rules: []

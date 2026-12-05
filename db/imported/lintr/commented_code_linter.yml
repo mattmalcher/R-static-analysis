@@ -26,4 +26,3 @@ bad:
 good:
 - code: x <- 1; x <- f(); x + y
 - code: '#'' x <- 1'
-rules: []

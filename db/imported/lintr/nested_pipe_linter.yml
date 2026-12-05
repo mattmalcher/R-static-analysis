@@ -27,4 +27,3 @@ bad:
 good:
 - code: df1 %>% inner_join(df2 %>% select(a, b))
 - code: tryCatch(x %>% filter(grp == 'a'), error = identity)
-rules: []

@@ -29,4 +29,3 @@ bad:
 - code: print(paste(x, 'y'))
 good:
 - code: print(x)
-rules: []

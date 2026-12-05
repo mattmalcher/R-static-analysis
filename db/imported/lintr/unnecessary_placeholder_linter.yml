@@ -25,4 +25,3 @@ good:
 - code: x %>% sum(na.rm = TRUE)
 - code: x %>% lm(data = ., y ~ z)
 - code: x %>% outer(., .)
-rules: []

@@ -47,4 +47,3 @@ good:
 - code: foo$pkg_install("x")
 - code: install("x")
 - code: foo$install("x")
-rules: []

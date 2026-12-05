@@ -23,4 +23,3 @@ bad:
 - code: expect_equal(length(x), 2L)
 good:
 - code: expect_length(x, 2L)
-rules: []

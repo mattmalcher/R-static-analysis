@@ -26,4 +26,3 @@ bad:
 good:
 - code: x <- { 3 + 4 }
 - code: x <- NULL
-rules: []

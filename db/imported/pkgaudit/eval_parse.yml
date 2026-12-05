@@ -38,4 +38,3 @@ good:
 - code: eval(quote(x + 1))
 - code: parse(text = readLines(con))
 - code: foo$eval(parse(text = readLines(con)))
-rules: []

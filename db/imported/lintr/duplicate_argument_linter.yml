@@ -28,4 +28,3 @@ good:
 - code: list(x = 1, x = 2)
   note: 'lintr configuration: duplicate_argument_linter(except = "list")'
 - code: df %>% dplyr::mutate(x = a + b, x = x + d)
-rules: []

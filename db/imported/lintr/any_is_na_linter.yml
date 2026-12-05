@@ -28,4 +28,3 @@ good:
 - code: anyNA(x)
 - code: anyNA(foo(x))
 - code: any(!is.na(x), na.rm = TRUE)
-rules: []

@@ -40,4 +40,3 @@ good:
 - code: foo@VERB("POST")
 - code: head(mtcars)
 - code: get("mtcars")
-rules: []

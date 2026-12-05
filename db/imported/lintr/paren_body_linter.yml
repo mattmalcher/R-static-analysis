@@ -22,4 +22,3 @@ bad:
 - code: function(x)x + 1
 good:
 - code: function(x) x + 1
-rules: []

@@ -1,0 +1,236 @@
+rules:
+  - id: r-seq-one-to-length
+    languages: [r]
+    severity: WARNING
+    message: >-
+      `1:$LEN(...)` is c(1, 0) when the object is empty, so the loop runs over indices that
+      don't exist. Use seq_along(x) or seq_len(n).
+    patterns:
+      - pattern-either:
+          - pattern: 1:$LEN(...)
+          - pattern: seq($LEN(...))
+          - pattern: seq_len($LEN(...))
+      - pattern-not: seq_len(nrow(...))
+      - pattern-not: seq_len(ncol(...))
+      - pattern-not: seq_len(n())
+      - metavariable-regex:
+          metavariable: $LEN
+          regex: ^(length|nrow|ncol|NROW|NCOL|n|lengths|nchar)$
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.one-to-length]
+      db-related: [lintr.seq]
+      references:
+        - https://adv-r.hadley.nz/control-flow.html#common-pitfalls
+
+  - id: r-sapply-in-function
+    languages: [r]
+    severity: INFO
+    message: >-
+      sapply() decides the output shape from the data (vector, matrix or list; list() for
+      empty input). In functions use vapply(x, f, FUN.VALUE = <template>) or purrr::map_*().
+    patterns:
+      - pattern-either:
+          - pattern: sapply(...)
+          - pattern: base::sapply(...)
+      - pattern-inside: function(...) $BODY
+      - pattern-not-inside: sapply(..., simplify = FALSE, ...)
+    metadata:
+      category: correctness
+      confidence: MEDIUM
+      db-entries: [correct.sapply-in-functions]
+      references:
+        - https://adv-r.hadley.nz/functionals.html#map-atomic
+
+  - id: r-class-equals
+    languages: [r]
+    severity: WARNING
+    message: >-
+      class(x) can have several elements, so comparing it with == gives a vector (an error
+      inside if() since R 4.2.0) and misses subclasses. Use inherits(x, "<class>") or is.*().
+    pattern-either:
+      - pattern: class($X) == $C
+      - pattern: class($X) != $C
+      - pattern: $C == class($X)
+      - pattern: $C != class($X)
+      - pattern: class($X) %in% $C
+      - pattern: $C %in% class($X)
+      - pattern: is.element($C, class($X))
+      - pattern: class($X)[1] == $C
+      - pattern: identical(class($X), $C)
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.class-equals]
+      db-related: [lintr.class_equals]
+
+  - id: r-vectorised-logic-in-condition
+    languages: [r]
+    severity: WARNING
+    message: >-
+      `&`/`|` in an if()/while() condition is vectorised and does not short-circuit; use
+      `&&`/`||` (and any()/all() if you really have vectors).
+    pattern-either:
+      - pattern: if ($A & $B) $X
+      - pattern: if ($A | $B) $X
+      - pattern: if ($A & $B) $X else $Y
+      - pattern: if ($A | $B) $X else $Y
+      - pattern: while ($A & $B) $X
+      - pattern: while ($A | $B) $X
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.vector-in-if]
+      db-related: [lintr.vector_logic]
+      known-misses:
+        correct.vector-in-if/bad-2: >-
+          `if (df$status == "done")` is only wrong because df$status is a vector; that is a
+          type fact Semgrep cannot see.
+
+  - id: r-float-equality
+    languages: [r]
+    severity: INFO
+    message: >-
+      Exact comparison with a decimal literal ($F) is unreliable for floating-point values
+      (0.1 + 0.2 != 0.3). Use isTRUE(all.equal(a, b)), dplyr::near() or a tolerance.
+    patterns:
+      - pattern-either:
+          - pattern: $X == $F
+          - pattern: $F == $X
+          - pattern: $X != $F
+          - pattern: $F != $X
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^\d*\.\d*[1-9]\d*([eE][-+]?\d+)?$
+    metadata:
+      category: correctness
+      confidence: MEDIUM
+      db-entries: [correct.float-equality]
+      references:
+        - https://cran.r-project.org/doc/FAQ/R-FAQ.html#Why-doesn_0027t-R-think-these-numbers-are-equal_003f
+
+  - id: r-factor-to-numeric
+    languages: [r]
+    severity: ERROR
+    message: >-
+      as.numeric()/as.integer() on a factor returns the level codes, not the values. Use
+      as.numeric(as.character(f)) or as.numeric(levels(f))[f].
+    patterns:
+      - pattern-either:
+          - pattern: $AS(factor(...))
+          - pattern: $AS(as.factor(...))
+          - pattern: $AS(forcats::as_factor(...))
+      - metavariable-regex:
+          metavariable: $AS
+          regex: ^(as\.numeric|as\.integer|as\.double)$
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.factor-to-numeric]
+      references:
+        - https://cran.r-project.org/doc/FAQ/R-FAQ.html#How-do-I-convert-factors-to-numeric_003f
+
+  - id: r-self-comparison
+    languages: [r]
+    severity: ERROR
+    message: >-
+      `$X` is compared with itself. Inside dplyr verbs this usually means a function
+      argument is shadowed by a column of the same name, so the filter keeps every row.
+      Use .data$col and .env$var to say which you mean.
+    patterns:
+      - pattern-either:
+          - pattern: $X == $X
+          - pattern: $X != $X
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^[A-Za-z.][A-Za-z0-9._]*$
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.data-masking-ambiguity]
+
+  - id: r-grow-in-loop
+    languages: [r]
+    severity: WARNING
+    message: >-
+      `$X` is grown inside a loop, which copies it on every iteration (quadratic time).
+      Pre-allocate, or build a list and combine once (lapply + do.call(rbind) /
+      dplyr::bind_rows / purrr::map).
+    patterns:
+      - pattern-either:
+          - pattern: $X <- c($X, ...)
+          - pattern: $X <- append($X, ...)
+          - pattern: $X <- rbind($X, ...)
+          - pattern: $X <- cbind($X, ...)
+          - pattern: $X <- dplyr::bind_rows($X, ...)
+          - pattern: $X <- bind_rows($X, ...)
+          - pattern: $X <- rbindlist(list($X, ...))
+          - pattern: $X <- data.table::rbindlist(list($X, ...))
+          - pattern: $X <- paste0($X, ...)
+      - pattern-either:
+          - pattern-inside: for ($I in $SEQ) $BODY
+          - pattern-inside: while ($COND) $BODY
+          - pattern-inside: repeat $BODY
+    metadata:
+      category: performance
+      confidence: HIGH
+      db-entries: [perf.grow-in-loop]
+      references:
+        - https://adv-r.hadley.nz/perf-improve.html#avoid-copies
+
+  - id: r-t-f-symbols
+    languages: [r]
+    severity: INFO
+    message: >-
+      T and F are ordinary variables that can be reassigned (and often are: `T` for time,
+      `F` for an F statistic). Write TRUE and FALSE.
+    patterns:
+      - pattern-either:
+          - pattern: T
+          - pattern: F
+      - pattern-not-inside: T <- $V
+      - pattern-not-inside: F <- $V
+      - pattern-not-inside: function(..., T, ...) { ... }
+    metadata:
+      category: correctness
+      confidence: MEDIUM
+      db-related: [lintr.T_and_F_symbol]
+
+  - id: r-equals-na
+    languages: [r]
+    severity: ERROR
+    message: >-
+      Comparing with NA always gives NA. Use is.na(x).
+    patterns:
+      - pattern-either:
+          - pattern: $X == $NA
+          - pattern: $X != $NA
+          - pattern: $NA == $X
+          - pattern: $NA != $X
+          - pattern: $X %in% $NA
+      - metavariable-regex:
+          metavariable: $NA
+          regex: ^(NA|NA_integer_|NA_real_|NA_character_|NA_complex_)$
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-related: [lintr.equals_na]
+
+  - id: r-all-equal-in-condition
+    languages: [r]
+    severity: WARNING
+    message: >-
+      all.equal() returns a character description (not FALSE) when objects differ, so
+      using it directly as a condition errors. Wrap it: isTRUE(all.equal(a, b)).
+    pattern-either:
+      - pattern: if (all.equal(...)) $X
+      - pattern: if (all.equal(...)) $X else $Y
+      - pattern: if (!all.equal(...)) $X
+      - pattern: if (!all.equal(...)) $X else $Y
+      - pattern: '!all.equal(...)'
+      - pattern: isFALSE(all.equal(...))
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-related: [lintr.all_equal]

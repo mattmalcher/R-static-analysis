@@ -32,4 +32,3 @@ good:
 - code: hello
 - code: sprintf("hello %s %s %d", x, y, ...)
 - code: paste0(x, y)
-rules: []

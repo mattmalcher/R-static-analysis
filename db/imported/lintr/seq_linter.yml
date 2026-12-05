@@ -38,4 +38,3 @@ good:
 - code: dplyr::mutate(x, .id = seq_len(n()))
 - code: seq_along(x)
 - code: sequence(x)
-rules: []

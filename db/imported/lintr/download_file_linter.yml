@@ -31,4 +31,3 @@ bad:
 good:
 - code: download.file(x = my_url, mode = 'wb')
 - code: download.file(x = my_url, method = 'curl')
-rules: []

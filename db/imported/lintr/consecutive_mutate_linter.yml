@@ -26,4 +26,3 @@ bad:
 - code: x %>% mutate(a = 1) %>% mutate(b = 2)
 good:
 - code: x %>% mutate(a = 1, b = 2)
-rules: []

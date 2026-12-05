@@ -49,4 +49,3 @@ good:
   note: 'lintr configuration: object_name_linter(styles = c("dotted.case", "lowercase"))'
 - code: asdf <- 1L; asdF <- 1L
   note: 'lintr configuration: object_name_linter(regexes = c(my_style = "F$", "f$"))'
-rules: []

@@ -27,4 +27,3 @@ good:
 - code: rowSums(x) %>% mean()
 - code: DT[src == 'a', .N, by = grp] %>% .[N > 10]
 - code: DF %<>% mutate(a = 2)
-rules: []

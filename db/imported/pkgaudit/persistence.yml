@@ -36,4 +36,3 @@ good:
 - code: f <- "inst/extdata/cron_schedule.csv"
 - code: msg <- "See the R startup documentation"
 - code: d <- "man/figures/profile.png"
-rules: []

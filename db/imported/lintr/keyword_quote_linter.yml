@@ -31,4 +31,3 @@ bad:
 good:
 - code: data.frame(`a b` = 1)
 - code: my_list$`a b`
-rules: []

@@ -29,4 +29,3 @@ good:
 - code: expect_identical(x, y)
 - code: expect_equal(x, y, check.attributes = FALSE)
 - code: expect_equal(x, y, tolerance = 1e-6)
-rules: []

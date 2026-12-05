@@ -40,4 +40,3 @@ good:
   note: 'lintr configuration: undesirable_operator_linter(call_is_undesirable = FALSE)'
 - code: mtcars[["wt"]]
   note: 'lintr configuration: undesirable_operator_linter("$")'
-rules: []

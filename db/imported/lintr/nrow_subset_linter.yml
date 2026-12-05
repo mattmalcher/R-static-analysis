@@ -27,4 +27,3 @@ bad:
 - code: x %>% filter(x, is_treatment) %>% nrow()
 good:
 - code: with(x, sum(is_treatment, na.rm = TRUE))
-rules: []

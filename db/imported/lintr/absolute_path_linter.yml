@@ -22,4 +22,3 @@ bad:
 - code: R"(/blah/file.txt)"
 good:
 - code: R"(./blah)"
-rules: []

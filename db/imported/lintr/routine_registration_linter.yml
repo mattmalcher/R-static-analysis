@@ -24,4 +24,3 @@ bad:
 good:
 - code: .Call(cpp_routine)
 - code: .Fortran(f_routine)
-rules: []

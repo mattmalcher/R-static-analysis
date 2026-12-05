@@ -33,4 +33,3 @@ good:
   note: 'lintr configuration: namespace_linter(check_exports = FALSE)'
 - code: stats:::ssd(c(1, 2, 3))
   note: 'lintr configuration: namespace_linter(check_nonexports = FALSE)'
-rules: []

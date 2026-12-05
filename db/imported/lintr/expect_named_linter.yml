@@ -25,4 +25,3 @@ good:
 - code: expect_named(x, "a")
 - code: expect_equal(colnames(x), "a")
 - code: expect_equal(dimnames(x), "a")
-rules: []

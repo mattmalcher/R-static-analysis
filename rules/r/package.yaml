@@ -1,0 +1,297 @@
+# Rules for package code. Most are scoped to files under an R/ directory,
+# where package source lives; adjust `paths` if your layout differs.
+rules:
+  - id: r-pkg-library-in-package
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Package code should not attach packages: it changes the user's search path and hides
+      the dependency from DESCRIPTION. Add it to Imports and call pkg::fun(); for optional
+      packages use requireNamespace(quietly = TRUE) or rlang::check_installed().
+    paths:
+      include: ["**/R/**"]
+    pattern-either:
+      - pattern: library(...)
+      - pattern: require(...)
+      - pattern: base::library(...)
+      - pattern: base::require(...)
+      - pattern: pacman::p_load(...)
+    metadata:
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.library-in-package-code]
+      references:
+        - https://r-pkgs.org/code.html#sec-code-r-landscape
+
+  - id: r-pkg-source-in-package
+    languages: [r]
+    severity: WARNING
+    message: >-
+      source() in package code evaluates into the calling environment, depends on the working
+      directory and the file will not exist in the installed package. Put the code in R/.
+    paths:
+      include: ["**/R/**"]
+    pattern-either:
+      - pattern: source(...)
+      - pattern: sys.source(...)
+    metadata:
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.source-in-package]
+
+  - id: r-global-state-not-restored
+    languages: [r]
+    severity: WARNING
+    message: >-
+      This function changes global state ($SETTER) and never restores it, so code the user
+      runs afterwards behaves differently. Save the old value and restore it with
+      on.exit(..., add = TRUE), or use withr::local_*().
+    patterns:
+      - pattern-either:
+          - pattern: $SETTER(...)
+      - metavariable-regex:
+          metavariable: $SETTER
+          regex: ^(base::|graphics::)?(options|par|setwd|Sys\.setenv|Sys\.setlocale|Sys\.umask|sink|RNGkind)$
+      - pattern-inside: function(...) $BODY
+      - pattern-not-inside: |
+          function(...) { ...; on.exit(...); ... }
+      - pattern-not-inside: $OLD <- $SETTER(...)
+      - pattern-not: options($NAME)
+      - pattern-not: options("...")
+      - pattern-not: par("...")
+    metadata:
+      category: package
+      confidence: MEDIUM
+      db-entries: [pkg.global-state-not-restored]
+      references:
+        - https://r-pkgs.org/code.html#sec-code-r-landscape
+
+  - id: r-pkg-set-seed-in-function
+    languages: [r]
+    severity: WARNING
+    message: >-
+      set.seed() inside a package function overwrites the user's RNG state. Let the caller
+      seed, or take a seed argument and use withr::local_seed()/with_seed().
+    paths:
+      include: ["**/R/**"]
+    patterns:
+      - pattern-either:
+          - pattern: set.seed(...)
+          - pattern: base::set.seed(...)
+      - pattern-inside: function(...) $BODY
+    metadata:
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.set-seed-in-function]
+
+  - id: r-on-exit-without-add
+    languages: [r]
+    severity: INFO
+    message: >-
+      on.exit() without add = TRUE replaces any earlier exit handler in this function, so a
+      later edit can silently drop clean-up. Always pass add = TRUE.
+    pattern-either:
+      - pattern: on.exit($EXPR)
+      - pattern: on.exit($EXPR, add = FALSE, ...)
+      - pattern: on.exit($EXPR, FALSE, ...)
+    metadata:
+      category: robustness
+      confidence: HIGH
+      db-entries: [pkg.on-exit-without-add]
+      references:
+        - https://adv-r.hadley.nz/functions.html#on-exit
+
+  - id: r-pkg-write-outside-tempdir
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Package code writes to a fixed path in the user's home or working directory. CRAN
+      forbids this; take the path as an argument (default tempfile()) or use
+      tools::R_user_dir().
+    paths:
+      include: ["**/R/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $WRITE($OBJ, "$PATH", ...)
+          - pattern: $WRITE(..., file = "$PATH", ...)
+          - patterns:
+              - pattern: $WRITE($OBJ, $DEST, ...)
+              - metavariable-pattern:
+                  metavariable: $DEST
+                  pattern-either:
+                    - pattern: file.path("~", ...)
+                    - pattern: path.expand(...)
+                    - pattern: fs::path_home(...)
+                    - pattern: Sys.getenv("HOME")
+      - metavariable-regex:
+          metavariable: $WRITE
+          regex: ^((utils|readr|data\.table|base|arrow|writexl)::)?(write\.csv|write\.csv2|write\.table|write_csv|write_tsv|write_rds|fwrite|saveRDS|save|writeLines|cat|write_parquet|write_xlsx|sink|png|pdf|ggsave)$
+    metadata:
+      category: package
+      confidence: MEDIUM
+      db-entries: [pkg.write-outside-tempdir]
+
+  - id: r-assign-to-globalenv
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Package code assigns into the global environment, overwriting user objects. Return
+      the value instead, or keep state in a package-level environment.
+    paths:
+      include: ["**/R/**"]
+    pattern-either:
+      - pattern: assign(..., envir = .GlobalEnv, ...)
+      - pattern: assign(..., envir = globalenv(), ...)
+      - pattern: assign(..., pos = 1, ...)
+      - pattern: .GlobalEnv$$X <- $V
+      - pattern: globalenv()$$X <- $V
+      - pattern: .GlobalEnv[[$K]] <- $V
+    metadata:
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.modify-globalenv]
+
+  - id: r-pkg-print-cat-for-messages
+    languages: [r]
+    severity: INFO
+    message: >-
+      Status output with cat()/print() cannot be silenced with suppressMessages(). Use
+      message() or cli::cli_inform() (cat() is fine inside print/format methods).
+    paths:
+      include: ["**/R/**"]
+    patterns:
+      - pattern-either:
+          - pattern: cat(...)
+          - pattern: print(...)
+      - pattern-inside: |
+          $FN <- function(...) { ... }
+      - metavariable-regex:
+          metavariable: $FN
+          regex: ^(?!(print|format|str|summary|toString|show|knit_print|cat|obj_print_data|obj_print_header|obj_print_footer)\b)
+      - pattern-not-inside: cat(..., file = $F, ...)
+      - pattern-not-inside: |
+          if (verbose) $X
+      - pattern-not-inside: |
+          if (isTRUE(verbose)) $X
+    metadata:
+      category: package
+      confidence: LOW
+      db-entries: [pkg.print-cat-for-messages]
+      references:
+        - https://devguide.ropensci.org/pkg_building.html#console-messages
+
+  - id: r-quit-in-package-or-app
+    languages: [r]
+    severity: ERROR
+    message: >-
+      q()/quit() terminates the user's R session (or a Shiny worker serving other users).
+      Signal an error with stop()/rlang::abort() instead.
+    paths:
+      include: ["**/R/**", "**/app.R", "**/server.R", "**/global.R", "**/ui.R"]
+    pattern-either:
+      - pattern: q(...)
+      - pattern: quit(...)
+      - pattern: base::q(...)
+      - pattern: base::quit(...)
+    metadata:
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.quit-in-package]
+
+  - id: r-triple-colon
+    languages: [r]
+    severity: WARNING
+    message: >-
+      `$PKG:::$FN` uses an unexported internal of another package, which can change or
+      vanish in any release. Use an exported function or ask the maintainer to export it.
+    paths:
+      exclude: ["**/tests/**"]
+    pattern-either:
+      - pattern: $PKG:::$FN(...)
+      - pattern: $PKG:::$FN
+    metadata:
+      category: package
+      confidence: MEDIUM
+      db-entries: [pkg.triple-colon]
+
+  - id: r-debug-call-left-in
+    languages: [r]
+    severity: WARNING
+    message: >-
+      A debugging call ($DBG) is left in the code; it halts non-interactive runs and hangs
+      Shiny workers.
+    patterns:
+      - pattern: $DBG(...)
+      - metavariable-regex:
+          metavariable: $DBG
+          regex: ^(base::)?(browser|debug|debugonce|debugcall|trace|undebug)$
+    metadata:
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.debug-calls-left-in]
+
+  - id: r-installed-packages-check
+    languages: [r]
+    severity: INFO
+    message: >-
+      installed.packages() scans every library and can be very slow. To test whether a
+      package is available use requireNamespace("pkg", quietly = TRUE) or
+      rlang::is_installed("pkg").
+    pattern-either:
+      - pattern: installed.packages(...)
+      - pattern: utils::installed.packages(...)
+    metadata:
+      category: performance
+      confidence: HIGH
+      db-entries: [pkg.installed-packages-check]
+
+  - id: r-pkg-startup-message
+    languages: [r]
+    severity: INFO
+    message: >-
+      Use packageStartupMessage() in .onAttach() so users can silence it with
+      suppressPackageStartupMessages(); avoid messages in .onLoad() entirely.
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              .onAttach <- function(...) { ... }
+          - pattern-inside: |
+              .onLoad <- function(...) { ... }
+      - pattern-either:
+          - pattern: message(...)
+          - pattern: cat(...)
+          - pattern: print(...)
+          - pattern: cli::cli_inform(...)
+          - pattern: cli::cli_alert_info(...)
+    metadata:
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.startup-message]
+      db-related: [lintr.package_hooks]
+
+  - id: r-test-writes-relative-path
+    languages: [r]
+    severity: INFO
+    message: >-
+      This test writes to a fixed relative path (the tests/ folder or working directory).
+      Write to withr::local_tempfile()/local_tempdir() so files are cleaned up and parallel
+      runs don't collide.
+    paths:
+      include: ["**/tests/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $WRITE($OBJ, "$PATH", ...)
+          - pattern: $WRITE(..., file = "$PATH", ...)
+          - pattern: $F(..., path = "$PATH", ...)
+      - metavariable-regex:
+          metavariable: $WRITE
+          regex: ^((utils|readr|data\.table|base|arrow|writexl)::)?(write\.csv|write\.csv2|write\.table|write_csv|write_tsv|write_rds|fwrite|saveRDS|save|writeLines|write_parquet|write_xlsx|export_[a-z_]+)$
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: ^(?!/)(?!.*tempdir)
+    metadata:
+      category: testing
+      confidence: LOW
+      db-entries: [test.write-files-in-tests]
+      references:
+        - https://r-pkgs.org/testing-design.html#sec-tests-files-where-write

@@ -29,4 +29,3 @@ good:
 - code: foo@base64_dec("x")
 - code: rawToChar(x)
 - code: as.raw(1:4)
-rules: []

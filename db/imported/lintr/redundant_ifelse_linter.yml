@@ -29,4 +29,3 @@ good:
 - code: as.integer(x < 2.5)
 - code: ifelse(x < 2.5, 1L, 0L)
   note: 'lintr configuration: redundant_ifelse_linter(allow10 = TRUE)'
-rules: []

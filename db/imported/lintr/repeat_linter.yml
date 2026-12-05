@@ -23,4 +23,3 @@ bad:
 - code: while (TRUE) { }
 good:
 - code: repeat { }
-rules: []

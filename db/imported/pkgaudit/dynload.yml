@@ -28,4 +28,3 @@ good:
 - code: foo@dyn.load("x")
 - code: foo$library.dynam("x")
 - code: foo@library.dynam("x")
-rules: []

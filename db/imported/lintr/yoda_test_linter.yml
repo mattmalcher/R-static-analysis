@@ -25,4 +25,3 @@ bad:
 good:
 - code: expect_equal(x, 2)
 - code: expect_identical(x, "a")
-rules: []

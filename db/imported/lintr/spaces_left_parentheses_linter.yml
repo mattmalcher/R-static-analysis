@@ -22,4 +22,3 @@ bad:
 - code: if(TRUE) x else y
 good:
 - code: if (TRUE) x else y
-rules: []

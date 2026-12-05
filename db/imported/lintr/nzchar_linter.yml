@@ -29,4 +29,3 @@ bad:
 good:
 - code: x[!nzchar(x, keepNA = TRUE)]
 - code: x[nzchar(x, keepNA = TRUE)]
-rules: []

@@ -30,4 +30,3 @@ bad:
 good:
 - code: log10(c(x, y, z))
 - code: c(log(x, base = 10), log10(x, base = 2))
-rules: []

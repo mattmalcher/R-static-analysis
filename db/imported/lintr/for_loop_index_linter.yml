@@ -25,4 +25,3 @@ bad:
 good:
 - code: for (xi in x) { TRUE }
 - code: for (col in DF$col) { TRUE }
-rules: []

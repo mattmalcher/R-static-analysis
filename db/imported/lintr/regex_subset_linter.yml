@@ -28,4 +28,3 @@ bad:
 good:
 - code: grepv(pattern, x)
 - code: stringr::str_subset(x, pattern)
-rules: []

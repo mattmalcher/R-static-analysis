@@ -22,4 +22,3 @@ bad:
 - code: expect_true(is(x, "Matrix"))
 good:
 - code: expect_s4_class(x, "Matrix")
-rules: []

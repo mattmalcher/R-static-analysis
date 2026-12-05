@@ -37,4 +37,3 @@ good:
 - code: foo@req_perform()
 - code: perform(x)
 - code: req_body_json(req, data)
-rules: []

@@ -36,4 +36,3 @@ good:
   note: 'lintr configuration: unnecessary_lambda_linter(allow_comparison = TRUE)'
 - code: sapply(x, function(xi) sum(abs(xi)) > 10)
 - code: sapply(x, sum) > 0
-rules: []

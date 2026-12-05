@@ -36,4 +36,3 @@ good:
 - code: y[order(x)]
 - code: sort(x, decreasing = TRUE) == x
 - code: sort(x, decreasing = TRUE)
-rules: []

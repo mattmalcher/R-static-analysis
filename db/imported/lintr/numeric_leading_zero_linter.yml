@@ -26,4 +26,3 @@ bad:
 good:
 - code: x <- 0.1
 - code: x <- -0.1
-rules: []

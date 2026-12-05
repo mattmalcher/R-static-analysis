@@ -33,4 +33,3 @@ good:
 - code: if (!A) x else if (B) z else y
 - code: ifelse(is_treatment, y, x)
 - code: if (!is.null(x)) x else 2
-rules: []

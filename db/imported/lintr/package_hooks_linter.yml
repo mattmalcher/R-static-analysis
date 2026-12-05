@@ -35,4 +35,3 @@ good:
 - code: .onAttach <- function(lib, pkg) { loadNamespace("foo") }
 - code: .onDetach <- function(lib) { }
 - code: .onUnload <- function(libpath) { }
-rules: []

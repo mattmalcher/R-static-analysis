@@ -31,4 +31,3 @@ bad:
 good:
 - code: is.numeric(y) || is.factor(y)
 - code: class(z) %in% c("numeric", "integer", "factor")
-rules: []

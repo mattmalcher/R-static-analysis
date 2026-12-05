@@ -26,4 +26,3 @@ good:
 - code: function(x, y, w, z = 1, ...) {}
 - code: function(y = 1, z = 2, x = NULL) {}
 - code: function(x, y, z = 1, ..., w = NULL) {}
-rules: []

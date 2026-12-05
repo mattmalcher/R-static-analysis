@@ -34,4 +34,3 @@ good:
   note: 'lintr configuration: object_length_linter(length = 30L)'
 - code: var <- 1L
   note: 'lintr configuration: object_length_linter(length = 10L)'
-rules: []

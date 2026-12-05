@@ -1,0 +1,163 @@
+rules:
+  - id: r-setwd-literal-path
+    languages: [r]
+    severity: WARNING
+    message: >-
+      setwd() with a hard-coded directory ties the script to one machine. Work in a
+      project and use relative paths or here::here().
+    pattern: setwd("...")
+    metadata:
+      category: reproducibility
+      confidence: HIGH
+      db-entries: [repro.setwd-in-script]
+      references:
+        - https://www.tidyverse.org/blog/2017/12/workflow-vs-script/
+
+  - id: r-absolute-user-path
+    languages: [r]
+    severity: WARNING
+    message: >-
+      This path is specific to one user's machine. Keep data inside the project and use
+      relative paths or here::here(); put external locations in config or env vars.
+    patterns:
+      - pattern: '"$PATH"'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: ^([A-Za-z]:[\\/]|\\\\\\\\|/Users/|/home/|~/|/mnt/[a-z]/|/Volumes/)
+    metadata:
+      category: reproducibility
+      confidence: MEDIUM
+      db-entries: [repro.absolute-path]
+      db-related: [lintr.absolute_path]
+
+  - id: r-rm-list-ls
+    languages: [r]
+    severity: INFO
+    message: >-
+      rm(list = ls()) does not reset packages, options or the working directory, and it
+      wipes the workspace of anyone who source()s this file. Restart R instead.
+    pattern-either:
+      - pattern: rm(list = ls(...), ...)
+      - pattern: remove(list = ls(...), ...)
+    metadata:
+      category: reproducibility
+      confidence: HIGH
+      db-entries: [repro.rm-list-ls]
+
+  - id: r-install-packages-in-code
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Installing packages from analysis or app code changes the user's library on every
+      run and installs whatever version is current. Declare dependencies (renv.lock,
+      DESCRIPTION) and restore them in a setup step.
+    pattern-either:
+      - pattern: install.packages(...)
+      - pattern: utils::install.packages(...)
+      - pattern: $PKG::install_github(...)
+      - pattern: install_github(...)
+      - pattern: BiocManager::install(...)
+      - pattern: pak::pkg_install(...)
+      - pattern: pak::pak(...)
+      - pattern: pacman::p_load(...)
+    metadata:
+      category: reproducibility
+      confidence: HIGH
+      db-entries: [repro.install-packages-in-script]
+
+  - id: r-require-without-check
+    languages: [r]
+    severity: INFO
+    message: >-
+      require() only warns when the package is missing, so the script carries on and fails
+      later. Use library() to load, or requireNamespace() when you test the result.
+    patterns:
+      - pattern-either:
+          - pattern: require(...)
+          - pattern: base::require(...)
+      - pattern-not-inside: if (require(...)) $A
+      - pattern-not-inside: if (!require(...)) $A
+      - pattern-not-inside: if (require(...)) $A else $B
+      - pattern-not-inside: if (!require(...)) $A else $B
+      - pattern-not-inside: if ($W(require(...))) $A
+      - pattern-not-inside: if (!$W(require(...))) $A
+      - pattern-not-inside: if ($W(require(...))) $A else $B
+      - pattern-not-inside: if (!$W(require(...))) $A else $B
+      - pattern-not-inside: $X <- require(...)
+      - pattern-not-inside: stopifnot(...)
+      - pattern-not-inside: $F(require(...))
+    metadata:
+      category: robustness
+      confidence: MEDIUM
+      db-entries: [repro.require-in-script]
+
+  - id: r-attach
+    languages: [r]
+    severity: WARNING
+    message: >-
+      attach() puts a copy of the data on the search path where columns silently mask (or
+      are masked by) other objects. Use data = arguments, with(), or explicit df$col.
+    pattern-either:
+      - pattern: attach(...)
+      - pattern: base::attach(...)
+    metadata:
+      category: robustness
+      confidence: HIGH
+      db-entries: [repro.attach]
+      references:
+        - https://google.github.io/styleguide/Rguide.html
+
+  - id: r-save-whole-workspace
+    languages: [r]
+    severity: INFO
+    message: >-
+      Saving the whole workspace preserves stale objects without the code that made them.
+      Save the specific objects you need with saveRDS().
+    pattern-either:
+      - pattern: save.image(...)
+      - pattern: save(..., list = ls(...), ...)
+    metadata:
+      category: reproducibility
+      confidence: HIGH
+      db-entries: [repro.save-workspace]
+
+  - id: r-write-to-raw-data
+    languages: [r]
+    severity: WARNING
+    message: >-
+      This writes into what looks like a raw-data folder. Treat raw data as read-only and
+      write derived data elsewhere so every output can be rebuilt.
+    patterns:
+      - pattern-inside: $WRITE(...)
+      - metavariable-regex:
+          metavariable: $WRITE
+          regex: ^((utils|readr|data\.table|arrow|writexl|openxlsx|haven|qs|base|vroom)::)?(write\.csv|write\.csv2|write\.table|write_csv|write_tsv|write_delim|write_rds|fwrite|write_parquet|write_feather|write_xlsx|write\.xlsx|write_sav|write_dta|qsave|saveRDS|save|writeLines|vroom_write|file\.copy)$
+      - pattern: '"$P"'
+      - metavariable-regex:
+          metavariable: $P
+          regex: (?i)^(.*/)?(raw|data-raw|data_raw|raw-data|raw_data|rawdata)(/.*)?$
+    metadata:
+      category: reproducibility
+      confidence: MEDIUM
+      db-entries: [repro.modify-raw-data]
+
+  - id: r-blanket-condition-suppression
+    languages: [r]
+    severity: INFO
+    message: >-
+      All warnings/errors from this code are silenced, including ones you did not expect.
+      Handle the specific condition, check the result, or log what was suppressed.
+    pattern-either:
+      - pattern: suppressWarnings(...)
+      - pattern: try(..., silent = TRUE)
+      - pattern: try(..., silent = T)
+      - pattern: 'tryCatch(..., error = function($E) NULL, ...)'
+      - pattern: 'tryCatch(..., error = function($E) {}, ...)'
+      - pattern: 'tryCatch(..., error = function($E) NA, ...)'
+      - pattern: 'tryCatch(..., error = function($E) invisible(), ...)'
+    metadata:
+      category: robustness
+      confidence: LOW
+      db-entries: [repro.blanket-suppress-warnings]
+      references:
+        - https://adv-r.hadley.nz/conditions.html#ignoring-conditions

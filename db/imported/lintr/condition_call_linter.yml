@@ -35,4 +35,3 @@ good:
 - code: stop('this is a', 'test', call. = FALSE)
 - code: stop('test', call. = TRUE)
   note: 'lintr configuration: condition_call_linter(display_call = TRUE)'
-rules: []

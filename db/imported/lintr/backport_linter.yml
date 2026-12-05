@@ -32,4 +32,3 @@ good:
   note: 'lintr configuration: backport_linter("3.2.0", except = "str2lang")'
 - code: deparse1(expr)
   note: 'lintr configuration: backport_linter("release")'
-rules: []

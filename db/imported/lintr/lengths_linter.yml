@@ -28,4 +28,3 @@ bad:
 - code: purrr::map_int(x, length)
 good:
 - code: lengths(x)
-rules: []

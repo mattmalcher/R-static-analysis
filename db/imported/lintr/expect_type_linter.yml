@@ -23,4 +23,3 @@ bad:
 - code: expect_identical(typeof(x), "double")
 good:
 - code: expect_type(x, "double")
-rules: []

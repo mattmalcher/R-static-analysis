@@ -22,4 +22,3 @@ bad:
 - code: library(xyzxyz)
 good:
 - code: library(stats)
-rules: []

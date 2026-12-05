@@ -43,4 +43,3 @@ good:
 - code: paste(x, collapse = "")
 - code: expression(paste("a", "b"))
 - code: deparse1(x)
-rules: []

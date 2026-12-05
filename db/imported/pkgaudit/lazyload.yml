@@ -35,4 +35,3 @@ good:
 - code: makeLazyLoadDB <- 1
 - code: x <- makeLazyLoadDB
 - code: db <- tools:::fetchRdDB(base)
-rules: []

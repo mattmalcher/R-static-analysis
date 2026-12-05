@@ -42,4 +42,3 @@ good:
 - code: filter(mtcars, mpg > 20 & vs == 0)
   note: 'lintr configuration: conjunct_test_linter(allow_filter = "not_dplyr")'
 - code: stats::filter(mtcars$cyl, mtcars$mpg > 20 & mtcars$vs == 0)
-rules: []

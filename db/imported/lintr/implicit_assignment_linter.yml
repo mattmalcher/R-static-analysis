@@ -30,4 +30,3 @@ good:
   note: 'lintr configuration: implicit_assignment_linter(allow_lazy = TRUE)'
 - code: (x <- 1)
   note: 'lintr configuration: implicit_assignment_linter(allow_paren_print = TRUE)'
-rules: []

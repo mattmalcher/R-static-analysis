@@ -23,4 +23,3 @@ bad:
 - code: expect_true(!x)
 good:
 - code: expect_false(x)
-rules: []

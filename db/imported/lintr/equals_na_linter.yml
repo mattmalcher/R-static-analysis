@@ -28,4 +28,3 @@ bad:
 good:
 - code: is.na(x)
 - code: '!is.na(x)'
-rules: []

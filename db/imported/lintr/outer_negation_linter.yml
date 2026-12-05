@@ -26,4 +26,3 @@ bad:
 good:
 - code: '!any(x)'
 - code: '!all(x)'
-rules: []

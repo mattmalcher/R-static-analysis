@@ -29,4 +29,3 @@ good:
   note: 'lintr configuration: semicolon_linter(allow_trailing = TRUE)'
 - code: a <- 1; b <- 1
   note: 'lintr configuration: semicolon_linter(allow_compound = TRUE)'
-rules: []

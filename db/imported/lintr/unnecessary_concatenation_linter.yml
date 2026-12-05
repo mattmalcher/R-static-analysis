@@ -30,4 +30,3 @@ good:
 - code: x <- TRUE
 - code: x <- c(1.5 + 2.5)
   note: 'lintr configuration: unnecessary_concatenation_linter(allow_single_expression = TRUE)'
-rules: []

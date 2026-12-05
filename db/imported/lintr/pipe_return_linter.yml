@@ -24,4 +24,3 @@ sources:
 bad:
 - code: function(x) x %>% return()
 good: []
-rules: []

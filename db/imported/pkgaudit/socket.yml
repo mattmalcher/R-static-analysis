@@ -31,4 +31,3 @@ good:
 - code: foo@socketConnection("x")
 - code: foo$make.socket("x")
 - code: foo@serverSocket(4444)
-rules: []

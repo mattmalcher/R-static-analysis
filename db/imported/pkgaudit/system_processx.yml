@@ -31,4 +31,3 @@ good:
 - code: foo$run("x")
 - code: foo@run("x")
 - code: foo$new("x")
-rules: []

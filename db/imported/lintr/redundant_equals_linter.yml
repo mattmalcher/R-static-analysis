@@ -31,4 +31,3 @@ good:
 - code: if (any(x)) 1
 - code: if (!all(x)) 0
 - code: dt[(!is_tall), y]
-rules: []

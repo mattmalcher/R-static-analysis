@@ -24,4 +24,3 @@ bad:
 - code: which(grepl('^a', x))
 good:
 - code: which(grepl('^a', x) | grepl('^b', x))
-rules: []

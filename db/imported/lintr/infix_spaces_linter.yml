@@ -30,4 +30,3 @@ good:
   note: 'lintr configuration: infix_spaces_linter(exclude_operators = "||")'
 - code: sum(1:10, na.rm=TRUE)
   note: 'lintr configuration: infix_spaces_linter(exclude_operators = "EQ_SUB")'
-rules: []

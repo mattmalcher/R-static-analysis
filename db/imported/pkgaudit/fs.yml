@@ -31,4 +31,3 @@ good:
 - code: foo@file_chmod("x")
 - code: foo$file_chown("x")
 - code: file_copy(src, dest)
-rules: []

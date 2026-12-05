@@ -27,4 +27,3 @@ good:
 - code: '!any(x == y)'
 - code: '!any(grepl(pattern, x))'
 - code: all(x == y)
-rules: []

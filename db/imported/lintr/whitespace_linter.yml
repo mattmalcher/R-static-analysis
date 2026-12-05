@@ -24,4 +24,3 @@ bad:
 - code: "\tx"
 good:
 - code: '  x'
-rules: []

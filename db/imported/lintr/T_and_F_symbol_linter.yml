@@ -30,4 +30,3 @@ bad:
 good:
 - code: x <- c(TRUE, FALSE)
 - code: t = 1.2; f = 2.4
-rules: []

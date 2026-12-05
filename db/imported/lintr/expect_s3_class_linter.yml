@@ -24,4 +24,3 @@ bad:
 good:
 - code: expect_s3_class(x, "data.frame")
 - code: expect_type(x, "double")
-rules: []

@@ -29,4 +29,3 @@ good:
 - code: x <- TRUE
 - code: 'x <- TRUE # TODO(#1234): Fix this hack.'
   note: 'lintr configuration: todo_comment_linter(except_regex = "TODO\\(#[0-9]+\\):")'
-rules: []

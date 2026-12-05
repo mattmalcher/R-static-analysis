@@ -31,4 +31,3 @@ good:
 - code: colSums(x)
 - code: colSums(x, na.rm = TRUE)
 - code: rowSums(colSums(x), dims = 3)
-rules: []

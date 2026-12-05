@@ -22,4 +22,3 @@ bad:
 - code: '''abcdefg/hijklmnop/qrst/uv/wxyz'''
 good:
 - code: file.path('abcdefg', 'hijklmnop', 'qrst', 'uv', 'wxyz')
-rules: []

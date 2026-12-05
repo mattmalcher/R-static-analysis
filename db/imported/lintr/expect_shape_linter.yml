@@ -25,4 +25,3 @@ bad:
 good:
 - code: expect_shape(x, nrow = 4L)
 - code: expect_shape(x, dim = c(2L, 3L))
-rules: []

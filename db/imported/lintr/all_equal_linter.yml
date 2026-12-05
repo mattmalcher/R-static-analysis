@@ -37,4 +37,3 @@ good:
 - code: if (isTRUE(all.equal(a, b))) message("equal")
 - code: '!identical(a, b)'
 - code: '!isTRUE(all.equal(a, b))'
-rules: []

@@ -28,4 +28,3 @@ good:
 - code: data.frame(x = "a", stringsAsFactors = TRUE)
 - code: data.frame(x = "a", stringsAsFactors = FALSE)
 - code: data.frame(x = 1.2)
-rules: []

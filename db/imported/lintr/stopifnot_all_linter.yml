@@ -24,4 +24,3 @@ bad:
 good:
 - code: stopifnot(is.null(x) || all(x > 0))
 - code: assert_that(all(x > 0))
-rules: []

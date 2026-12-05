@@ -17,7 +17,7 @@ lintr.assignment,Assignment linter,style,package analysis shiny,low,none,importe
 lintr.backport,Backport linter,robustness,package analysis shiny,medium,none,imported,3,3,lintr,db/imported/lintr/backport_linter.yml
 lintr.boolean_arithmetic,Require usage of boolean operators over equivalent arithmetic,performance,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/boolean_arithmetic_linter.yml
 lintr.brace,Brace linter,readability,package analysis shiny,low,none,imported,2,3,lintr,db/imported/lintr/brace_linter.yml
-lintr.class_equals,Block comparison of class with `==`,robustness,package analysis shiny,medium,unassessed,imported,6,6,lintr,db/imported/lintr/class_equals_linter.yml
+lintr.class_equals,Check for a common mistake where a size check like 'length' is applied in the wrong place,robustness,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/class_equals_linter.yml
 lintr.coalesce,Encourage usage of the null coalescing operator `%||%`,readability,package analysis shiny,low,unassessed,imported,3,3,lintr,db/imported/lintr/coalesce_linter.yml
 lintr.commas,Commas linter,readability,package analysis shiny,low,none,imported,4,5,lintr,db/imported/lintr/commas_linter.yml
 lintr.commented_code,Commented code linter,readability,package analysis shiny,low,none,imported,3,2,lintr,db/imported/lintr/commented_code_linter.yml
@@ -57,6 +57,7 @@ lintr.inner_combine,Require `c()` to be applied before relatively expensive vect
 lintr.is_numeric,Redirect `is.numeric(x) || is.integer(x)` to just use `is.numeric(x)`,readability,package analysis shiny,low,unassessed,imported,4,2,lintr,db/imported/lintr/is_numeric_linter.yml
 lintr.keyword_quote,Block unnecessary quoting in calls,readability,package analysis shiny,low,none,imported,4,2,lintr,db/imported/lintr/keyword_quote_linter.yml
 lintr.length_levels,Require usage of nlevels over length(levels(.)),readability,package analysis shiny,low,unassessed,imported,1,1,lintr,db/imported/lintr/length_levels_linter.yml
+lintr.length_test,length_test_linter,robustness,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/length_test_linter.yml
 lintr.lengths,Require usage of `lengths()` where possible,performance,package analysis shiny,medium,unassessed,imported,3,1,lintr,db/imported/lintr/lengths_linter.yml
 lintr.library_call,Library call linter,readability,package analysis shiny,low,unassessed,imported,1,0,lintr,db/imported/lintr/library_call_linter.yml
 lintr.line_length,Line length linter,readability,package analysis shiny,low,none,imported,1,0,lintr,db/imported/lintr/line_length_linter.yml

@@ -25,4 +25,3 @@ bad:
 good:
 - code: list2df(x)
 - code: data.frame(list(a = 1, b = 1:10))
-rules: []

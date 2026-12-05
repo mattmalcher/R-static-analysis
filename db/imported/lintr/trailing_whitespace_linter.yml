@@ -23,4 +23,3 @@ bad:
 good:
 - code: x <- 1.2
 - code: 'x <- 1.2  # comment about this assignment'
-rules: []

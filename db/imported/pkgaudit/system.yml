@@ -40,4 +40,3 @@ good:
 - code: foo@system2("bar")
 - code: foo@shell("bar")
 - code: foo@pipe("bar")
-rules: []

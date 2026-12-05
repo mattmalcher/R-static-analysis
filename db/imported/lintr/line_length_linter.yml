@@ -23,4 +23,3 @@ bad:
 - code: '''a long single-line string'''
   note: 'lintr configuration: line_length_linter(length = 15L, ignore_string_bodies = TRUE)'
 good: []
-rules: []

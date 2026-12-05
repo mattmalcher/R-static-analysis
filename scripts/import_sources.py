@@ -94,16 +94,23 @@ def import_lintr(lintr_dir: Path) -> int:
                         str(lintr_dir), str(out)], check=True)
         records = json.loads(out.read_text())
 
+    # Some linter files also show examples for a sibling linter; file each
+    # example under the linter its `linters =` argument actually names.
+    import re
     by_linter: dict[str, list[dict]] = {}
     for r in records:
+        m = re.match(r"^(\w+_linter)\(", r["linters_arg"])
+        if m and m.group(1) != r["linter"]:
+            r = dict(r, linter=m.group(1), file=r["file"], title=None, description=None)
         by_linter.setdefault(r["linter"], []).append(r)
+    canonical = {r["linter"]: r for r in records}
 
     dest = OUT / "lintr"
     for old in dest.glob("*.yml"):
         old.unlink()
     n = 0
     for linter, recs in sorted(by_linter.items()):
-        first = recs[0]
+        first = canonical.get(linter) or recs[0]
         tags = first["tags"]
         category = next((cat for tag, cat in LINTR_CATEGORY if tag in tags), "best-practice")
         default_call = f"{linter}()"
@@ -116,7 +123,7 @@ def import_lintr(lintr_dir: Path) -> int:
 
         entry = {
             "id": f"lintr.{linter.removesuffix('_linter')}",
-            "title": first["title"],
+            "title": first["title"] or linter,
             "category": category,
             "contexts": ["package", "analysis", "shiny"] if "pkg_testthat" not in tags
             else ["package"],
@@ -124,7 +131,7 @@ def import_lintr(lintr_dir: Path) -> int:
             "severity": "low" if category in ("style", "readability") else "medium",
             "semgrep_feasibility": "none" if linter in LINTR_NOT_SEMGREP else "unassessed",
             "provenance": "imported",
-            "rationale": first["description"] or first["title"],
+            "rationale": first["description"] or first["title"] or linter,
             "sources": [{
                 "ref": "lintr",
                 "locator": f"R/{first['file']} (@examples)",
@@ -133,7 +140,6 @@ def import_lintr(lintr_dir: Path) -> int:
             }],
             "bad": [snippet(r) for r in recs if r["section"] == "bad"],
             "good": [snippet(r) for r in recs if r["section"] == "good"],
-            "rules": [],
         }
         if not entry["bad"]:
             continue  # examples not expressible as lint(text = <literal>)
@@ -177,7 +183,6 @@ def import_pkgaudit(pa_dir: Path) -> int:
             }],
             "bad": [{"code": code(c)} for c in bad],
             "good": [{"code": code(c)} for c in good],
-            "rules": [],
         }
         dump(dest / f"{name}.yml", entry)
         n += 1

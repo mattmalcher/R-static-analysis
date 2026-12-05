@@ -33,4 +33,3 @@ bad:
 - code: expect_true(is.null(x))
 good:
 - code: expect_null(x)
-rules: []

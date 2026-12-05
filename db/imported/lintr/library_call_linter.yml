@@ -25,4 +25,3 @@ sources:
 bad:
 - code: library('dplyr', character.only = TRUE)
 good: []
-rules: []

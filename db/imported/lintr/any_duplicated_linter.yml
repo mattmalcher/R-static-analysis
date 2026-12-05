@@ -28,4 +28,3 @@ good:
 - code: anyDuplicated(x)
 - code: anyDuplicated(x) == 0L
 - code: anyDuplicated(DT, by = 'col') == 0L
-rules: []

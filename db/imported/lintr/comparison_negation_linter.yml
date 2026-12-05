@@ -25,4 +25,3 @@ good:
 - code: '!(x == 2 & y > 2)'
 - code: '!(x & y)'
 - code: x != 2
-rules: []

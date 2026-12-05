@@ -29,4 +29,3 @@ good:
 - code: x[2L]
 - code: '1:10'
   note: 'lintr configuration: implicit_integer_linter(allow_colon = TRUE)'
-rules: []

@@ -31,4 +31,3 @@ good:
 - code: a[1, , 2, , 3]
 - code: x[1,]
   note: 'lintr configuration: commas_linter(allow_trailing = TRUE)'
-rules: []

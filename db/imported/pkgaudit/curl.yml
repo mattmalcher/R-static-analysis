@@ -40,4 +40,3 @@ good:
 - code: foo@curl_fetch_memory("https://example.com/x")
 - code: foo$curl("https://example.com/x")
 - code: foo@send_mail("x")
-rules: []

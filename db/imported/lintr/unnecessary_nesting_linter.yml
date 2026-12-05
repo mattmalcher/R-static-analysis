@@ -25,4 +25,3 @@ bad:
 good:
 - code: my_quote({x})
   note: 'lintr configuration: unnecessary_nesting_linter(allow_functions = "my_quote")'
-rules: []

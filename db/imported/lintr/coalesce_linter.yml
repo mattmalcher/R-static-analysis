@@ -28,4 +28,3 @@ good:
 - code: x %||% y
 - code: x %||% y
 - code: x[1] %||% x[2]
-rules: []

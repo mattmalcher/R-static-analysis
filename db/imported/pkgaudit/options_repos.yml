@@ -28,4 +28,3 @@ good:
 - code: foo$options(repos = c(CRAN = "https://example.com"))
 - code: foo@options(repos = c(CRAN = "https://example.com"))
 - code: getOption("repos")
-rules: []

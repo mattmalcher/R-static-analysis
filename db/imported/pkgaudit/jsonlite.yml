@@ -31,4 +31,3 @@ good:
 - code: parse_json("https://example.com")
 - code: read_json("https://example.com")
 - code: foo$fromJSON("https://example.com")
-rules: []

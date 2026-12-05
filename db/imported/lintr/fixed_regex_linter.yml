@@ -39,4 +39,3 @@ good:
   note: 'lintr configuration: fixed_regex_linter(allow_unescaped = TRUE)'
 - code: list.files(pattern = "RDS", fixed = TRUE)
   note: 'lintr configuration: fixed_regex_linter(check_file_listing = TRUE)'
-rules: []

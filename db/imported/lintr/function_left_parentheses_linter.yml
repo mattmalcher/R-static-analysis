@@ -27,4 +27,3 @@ good:
 - code: mean(x)
 - code: stats::sd(c(x, y, z))
 - code: foo <- function(x) (x + 1)
-rules: []

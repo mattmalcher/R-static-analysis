@@ -37,4 +37,3 @@ good:
 - code: if (TRUE && FALSE) 1
 - code: if (TRUE && (TRUE || FALSE)) 4
 - code: filter(x, A & B)
-rules: []

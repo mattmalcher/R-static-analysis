@@ -1,0 +1,1720 @@
+{
+ "rules": {
+  "r-absolute-user-path": {
+   "file": "rules/r/reproducibility.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 2
+    },
+    "entries": {
+     "repro.absolute-path": {
+      "counts": {
+       "TP": 3,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "FN": 1,
+     "TN": 1
+    },
+    "entries": {
+     "lintr.absolute_path": {
+      "counts": {
+       "FN": 1,
+       "TN": 1
+      },
+      "wrong": [
+       {
+        "snippet": "lintr.absolute_path/bad-1",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": [
+    {
+     "snippet": "repro.setwd-in-script/bad-1",
+     "kind": "bad"
+    },
+    {
+     "snippet": "repro.setwd-in-script/bad-2",
+     "kind": "bad"
+    }
+   ]
+  },
+  "r-all-equal-in-condition": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {},
+    "entries": {}
+   },
+   "related": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "lintr.all_equal": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-assign-to-globalenv": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 1
+    },
+    "entries": {
+     "pkg.modify-globalenv": {
+      "counts": {
+       "TP": 2,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-attach": {
+   "file": "rules/r/reproducibility.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 2
+    },
+    "entries": {
+     "repro.attach": {
+      "counts": {
+       "TP": 1,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-blanket-condition-suppression": {
+   "file": "rules/r/reproducibility.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 2
+    },
+    "entries": {
+     "repro.blanket-suppress-warnings": {
+      "counts": {
+       "TP": 3,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-class-equals": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "correct.class-equals": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "lintr.class_equals": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-debug-call-left-in": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 1
+    },
+    "entries": {
+     "pkg.debug-calls-left-in": {
+      "counts": {
+       "TP": 2,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-deserialize-untrusted": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 2
+    },
+    "entries": {
+     "security.deserialize-untrusted": {
+      "counts": {
+       "TP": 3,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "TP": 1,
+     "FN": 4,
+     "TN": 3
+    },
+    "entries": {
+     "pkgaudit.deserialization": {
+      "counts": {
+       "TP": 1,
+       "FN": 4,
+       "TN": 3
+      },
+      "wrong": [
+       {
+        "snippet": "pkgaudit.deserialization/bad-2",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.deserialization/bad-3",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.deserialization/bad-4",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.deserialization/bad-5",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-equals-na": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {},
+    "entries": {}
+   },
+   "related": {
+    "counts": {
+     "TP": 3,
+     "TN": 2
+    },
+    "entries": {
+     "lintr.equals_na": {
+      "counts": {
+       "TP": 3,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-eval-parse-text": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "security.eval-parse-text": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "TP": 8,
+     "FP": 2,
+     "TN": 4
+    },
+    "entries": {
+     "pkgaudit.eval_parse": {
+      "counts": {
+       "TP": 8,
+       "FP": 2,
+       "TN": 4
+      },
+      "wrong": [
+       {
+        "snippet": "pkgaudit.eval_parse/good-1",
+        "outcome": "FP",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.eval_parse/good-2",
+        "outcome": "FP",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": [
+    {
+     "snippet": "shiny.eval-user-code/bad-1",
+     "kind": "bad"
+    }
+   ]
+  },
+  "r-factor-to-numeric": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "correct.factor-to-numeric": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-float-equality": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 3
+    },
+    "entries": {
+     "correct.float-equality": {
+      "counts": {
+       "TP": 2,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-global-state-not-restored": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 4,
+     "TN": 4
+    },
+    "entries": {
+     "pkg.global-state-not-restored": {
+      "counts": {
+       "TP": 4,
+       "TN": 4
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-grow-in-loop": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "perf.grow-in-loop": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-hardcoded-credential": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "security.hardcoded-credentials": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "FN": 4,
+     "TN": 3
+    },
+    "entries": {
+     "pkgaudit.credentials_environment": {
+      "counts": {
+       "FN": 4,
+       "TN": 3
+      },
+      "wrong": [
+       {
+        "snippet": "pkgaudit.credentials_environment/bad-1",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.credentials_environment/bad-2",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.credentials_environment/bad-3",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.credentials_environment/bad-4",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-install-packages-in-code": {
+   "file": "rules/r/reproducibility.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 1
+    },
+    "entries": {
+     "repro.install-packages-in-script": {
+      "counts": {
+       "TP": 2,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-installed-packages-check": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "pkg.installed-packages-check": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-on-exit-without-add": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 1
+    },
+    "entries": {
+     "pkg.on-exit-without-add": {
+      "counts": {
+       "TP": 1,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-pkg-library-in-package": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "pkg.library-in-package-code": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-pkg-print-cat-for-messages": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "pkg.print-cat-for-messages": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": [
+    {
+     "snippet": "pkg.global-state-not-restored/bad-1",
+     "kind": "bad"
+    },
+    {
+     "snippet": "pkg.global-state-not-restored/good-1",
+     "kind": "good"
+    },
+    {
+     "snippet": "pkg.startup-message/bad-2",
+     "kind": "bad"
+    }
+   ]
+  },
+  "r-pkg-set-seed-in-function": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 1
+    },
+    "entries": {
+     "pkg.set-seed-in-function": {
+      "counts": {
+       "TP": 1,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-pkg-source-in-package": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 1
+    },
+    "entries": {
+     "pkg.source-in-package": {
+      "counts": {
+       "TP": 2,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-pkg-startup-message": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 1
+    },
+    "entries": {
+     "pkg.startup-message": {
+      "counts": {
+       "TP": 2,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "FN": 4,
+     "TN": 4
+    },
+    "entries": {
+     "lintr.package_hooks": {
+      "counts": {
+       "FN": 4,
+       "TN": 4
+      },
+      "wrong": [
+       {
+        "snippet": "lintr.package_hooks/bad-1",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "lintr.package_hooks/bad-2",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "lintr.package_hooks/bad-3",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "lintr.package_hooks/bad-4",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-pkg-write-outside-tempdir": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "pkg.write-outside-tempdir": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-plain-http-fetch": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "security.plain-http-download": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "FN": 5,
+     "TN": 4
+    },
+    "entries": {
+     "pkgaudit.download_file": {
+      "counts": {
+       "FN": 5,
+       "TN": 4
+      },
+      "wrong": [
+       {
+        "snippet": "pkgaudit.download_file/bad-1",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.download_file/bad-2",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.download_file/bad-3",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.download_file/bad-4",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.download_file/bad-5",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": [
+    {
+     "snippet": "security.deserialize-untrusted/bad-2",
+     "kind": "bad"
+    }
+   ]
+  },
+  "r-quit-in-package-or-app": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 2
+    },
+    "entries": {
+     "pkg.quit-in-package": {
+      "counts": {
+       "TP": 1,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-require-without-check": {
+   "file": "rules/r/reproducibility.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 2
+    },
+    "entries": {
+     "repro.require-in-script": {
+      "counts": {
+       "TP": 1,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-rm-list-ls": {
+   "file": "rules/r/reproducibility.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "repro.rm-list-ls": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-sapply-in-function": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "correct.sapply-in-functions": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-save-whole-workspace": {
+   "file": "rules/r/reproducibility.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 1
+    },
+    "entries": {
+     "repro.save-workspace": {
+      "counts": {
+       "TP": 2,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-self-comparison": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 1
+    },
+    "entries": {
+     "correct.data-masking-ambiguity": {
+      "counts": {
+       "TP": 1,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-seq-one-to-length": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "correct.one-to-length": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "TP": 4,
+     "FN": 2,
+     "TN": 6
+    },
+    "entries": {
+     "lintr.seq": {
+      "counts": {
+       "TP": 4,
+       "FN": 2,
+       "TN": 6
+      },
+      "wrong": [
+       {
+        "snippet": "lintr.seq/bad-2",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "lintr.seq/bad-6",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-setwd-literal-path": {
+   "file": "rules/r/reproducibility.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "repro.setwd-in-script": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shell-command-from-string": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 3
+    },
+    "entries": {
+     "security.shell-command-from-string": {
+      "counts": {
+       "TP": 3,
+       "TN": 3
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "FN": 8,
+     "TN": 12
+    },
+    "entries": {
+     "pkgaudit.system": {
+      "counts": {
+       "FN": 8,
+       "TN": 12
+      },
+      "wrong": [
+       {
+        "snippet": "pkgaudit.system/bad-1",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.system/bad-2",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.system/bad-3",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.system/bad-4",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.system/bad-5",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.system/bad-6",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.system/bad-7",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.system/bad-8",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-shiny-data-load-in-server": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "shiny.data-load-in-server": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-dt-escape-false": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 2
+    },
+    "entries": {
+     "shiny.dt-escape-false": {
+      "counts": {
+       "TP": 1,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-input-to-code-execution": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 7,
+     "TN": 6
+    },
+    "entries": {
+     "shiny.eval-user-code": {
+      "counts": {
+       "TP": 4,
+       "TN": 2
+      },
+      "wrong": []
+     },
+     "shiny.string-code-from-input": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     },
+     "shiny.glue-user-template": {
+      "counts": {
+       "TP": 1,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-input-to-html": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "shiny.html-from-input": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-module-ui-missing-ns": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 1
+    },
+    "entries": {
+     "shiny.module-ui-missing-ns": {
+      "counts": {
+       "TP": 1,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-observe-to-derive-value": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "shiny.observe-to-derive-value": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-prefer-observeevent": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 1
+    },
+    "entries": {
+     "shiny.prefer-observeEvent": {
+      "counts": {
+       "TP": 1,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": [
+    {
+     "snippet": "shiny.observe-to-derive-value/bad-1",
+     "kind": "bad"
+    },
+    {
+     "snippet": "shiny.observe-to-derive-value/bad-2",
+     "kind": "bad"
+    },
+    {
+     "snippet": "shiny.output-defined-in-observer/bad-2",
+     "kind": "bad"
+    }
+   ]
+  },
+  "r-shiny-reactive-defined-in-observer": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 2
+    },
+    "entries": {
+     "shiny.output-defined-in-observer": {
+      "counts": {
+       "TP": 3,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-superassign-in-server": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "shiny.superassign-in-server": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-unvalidated-input-lookup": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "shiny.unvalidated-input-lookup": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-upload-name-in-path": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "shiny.upload-original-filename": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-shiny-upload-without-req": {
+   "file": "rules/r/shiny.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 1
+    },
+    "entries": {
+     "shiny.upload-without-req": {
+      "counts": {
+       "TP": 1,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": [
+    {
+     "snippet": "security.deserialize-untrusted/bad-3",
+     "kind": "bad"
+    },
+    {
+     "snippet": "security.deserialize-untrusted/good-2",
+     "kind": "good"
+    },
+    {
+     "snippet": "shiny.eval-user-code/bad-4",
+     "kind": "bad"
+    }
+   ]
+  },
+  "r-source-remote-code": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 3,
+     "TN": 2
+    },
+    "entries": {
+     "security.source-remote-code": {
+      "counts": {
+       "TP": 3,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "TP": 2,
+     "FN": 2,
+     "TN": 2
+    },
+    "entries": {
+     "pkgaudit.source": {
+      "counts": {
+       "TP": 2,
+       "FN": 2,
+       "TN": 2
+      },
+      "wrong": [
+       {
+        "snippet": "pkgaudit.source/bad-3",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "pkgaudit.source/bad-4",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-sql-string-building": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 4,
+     "TN": 4
+    },
+    "entries": {
+     "security.sql-string-building": {
+      "counts": {
+       "TP": 4,
+       "TN": 4
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-t-f-symbols": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {},
+    "entries": {}
+   },
+   "related": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "lintr.T_and_F_symbol": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-test-writes-relative-path": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 1
+    },
+    "entries": {
+     "test.write-files-in-tests": {
+      "counts": {
+       "TP": 1,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-tls-verification-disabled": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 5,
+     "TN": 2
+    },
+    "entries": {
+     "security.tls-verification-disabled": {
+      "counts": {
+       "TP": 5,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-triple-colon": {
+   "file": "rules/r/package.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "TN": 1
+    },
+    "entries": {
+     "pkg.triple-colon": {
+      "counts": {
+       "TP": 1,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-vectorised-logic-in-condition": {
+   "file": "rules/r/correctness.yaml",
+   "primary": {
+    "counts": {
+     "TP": 1,
+     "FN": 1,
+     "TN": 2
+    },
+    "entries": {
+     "correct.vector-in-if": {
+      "counts": {
+       "TP": 1,
+       "FN": 1,
+       "TN": 2
+      },
+      "wrong": [
+       {
+        "snippet": "correct.vector-in-if/bad-2",
+        "outcome": "FN",
+        "known": true,
+        "reason": "`if (df$status == \"done\")` is only wrong because df$status is a vector; that is a type fact Semgrep cannot see."
+       }
+      ]
+     }
+    }
+   },
+   "related": {
+    "counts": {
+     "TP": 1,
+     "FN": 2,
+     "TN": 3
+    },
+    "entries": {
+     "lintr.vector_logic": {
+      "counts": {
+       "TP": 1,
+       "FN": 2,
+       "TN": 3
+      },
+      "wrong": [
+       {
+        "snippet": "lintr.vector_logic/bad-2",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "lintr.vector_logic/bad-3",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       }
+      ]
+     }
+    }
+   },
+   "cross_hits": []
+  },
+  "r-weak-password-hash": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "security.weak-password-hash": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-weak-randomness-for-secret": {
+   "file": "rules/r/security.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 2
+    },
+    "entries": {
+     "security.weak-randomness-for-secrets": {
+      "counts": {
+       "TP": 2,
+       "TN": 2
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  },
+  "r-write-to-raw-data": {
+   "file": "rules/r/reproducibility.yaml",
+   "primary": {
+    "counts": {
+     "TP": 2,
+     "TN": 1
+    },
+    "entries": {
+     "repro.modify-raw-data": {
+      "counts": {
+       "TP": 2,
+       "TN": 1
+      },
+      "wrong": []
+     }
+    }
+   },
+   "related": {
+    "counts": {},
+    "entries": {}
+   },
+   "cross_hits": []
+  }
+ },
+ "parse_failures": [],
+ "n_snippets": 1078
+}

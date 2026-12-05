@@ -32,4 +32,3 @@ good:
 - code: foo@Sys.chmod("x")
 - code: foo$Sys.umask("x")
 - code: file.access(p, 1)
-rules: []

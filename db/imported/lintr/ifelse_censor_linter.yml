@@ -26,4 +26,3 @@ bad:
 good:
 - code: pmin(5:1, pi)
 - code: pmax(x, 0)
-rules: []

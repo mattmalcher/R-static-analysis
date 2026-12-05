@@ -40,4 +40,3 @@ good:
 - code: loadNamespace("somepkg")
 - code: lockBinding("evil", env)
 - code: somepkg:::evil
-rules: []

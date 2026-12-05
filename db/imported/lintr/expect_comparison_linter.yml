@@ -28,4 +28,3 @@ good:
 - code: expect_lte(x, y)
 - code: expect_identical(x, y == 2)
 - code: expect_true(x < y | x > y^2)
-rules: []

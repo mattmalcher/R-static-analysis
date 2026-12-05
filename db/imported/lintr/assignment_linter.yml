@@ -34,4 +34,3 @@ good:
   note: 'lintr configuration: assignment_linter(operator = "%<>%")'
 - code: x = 1
   note: 'lintr configuration: assignment_linter(operator = "=")'
-rules: []

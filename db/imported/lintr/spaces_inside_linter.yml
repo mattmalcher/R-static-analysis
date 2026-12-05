@@ -25,4 +25,3 @@ bad:
 good:
 - code: c(TRUE, FALSE)
 - code: x[1L]
-rules: []

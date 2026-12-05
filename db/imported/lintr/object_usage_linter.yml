@@ -28,4 +28,3 @@ bad:
 good:
 - code: foo <- function(x) { x <- 1 }
 - code: foo <- function() { x <- 1; return(x) }
-rules: []

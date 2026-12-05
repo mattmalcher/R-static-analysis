@@ -28,4 +28,3 @@ good:
 - code: foo$readRDS("x")
 - code: foo@load("x")
 - code: foo$unserialize(x)
-rules: []

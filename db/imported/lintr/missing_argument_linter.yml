@@ -26,4 +26,3 @@ good:
   note: 'lintr configuration: missing_argument_linter(except = "tibble")'
 - code: tibble(x = "a", )
   note: 'lintr configuration: missing_argument_linter(allow_trailing = TRUE)'
-rules: []

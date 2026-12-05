@@ -35,4 +35,3 @@ good:
 - code: endsWith(x, "z")
 - code: grepl("z$", x)
   note: 'lintr configuration: string_boundary_linter(allow_grepl = TRUE)'
-rules: []

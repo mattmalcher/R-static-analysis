@@ -29,4 +29,3 @@ good:
 - code: foo@download.file("https://example.com/x")
 - code: foo$url("https://example.com/x")
 - code: foo@url("https://example.com/x")
-rules: []

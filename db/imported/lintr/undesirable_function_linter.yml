@@ -37,4 +37,3 @@ good:
   note: 'lintr configuration: undesirable_function_linter(fun = c(dir = NA), symbol_is_undesirable = FALSE)'
 - code: dir <- "path/to/a/directory"
   note: 'lintr configuration: undesirable_function_linter(fun = "dir", symbol_is_undesirable = FALSE)'
-rules: []

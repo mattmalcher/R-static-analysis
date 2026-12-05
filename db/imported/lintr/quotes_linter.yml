@@ -26,4 +26,3 @@ good:
 - code: c("a", "b")
 - code: c('a', 'b')
   note: 'lintr configuration: quotes_linter(delimiter = "''")'
-rules: []

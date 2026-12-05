@@ -30,4 +30,3 @@ bad:
   note: 'lintr configuration: scalar_in_linter(in_operators = "%chin%")'
 good:
 - code: x %in% 1:10
-rules: []
