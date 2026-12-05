@@ -1,0 +1,34 @@
+id: pkgaudit.socket
+title: 'Security-relevant call for review: socket'
+category: security-audit
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- security
+- supply-chain
+- attck:T1041
+- attck:T1095
+severity: info
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: These functions open a raw network socket, which may be used to exfiltrate data or receive
+  a remote payload outside the usual HTTP clients.
+sources:
+- ref: pkgaudit
+  locator: inst/rules/patterns/pattern_socket.yaml
+  url: https://github.com/tylerjssmith/pkgaudit/blob/4279f8f5d42300ba9cc860db490392af2ca64b2f/inst/rules/patterns/pattern_socket.yaml
+bad:
+- code: socketConnection(host = "evil.com", port = 4444)
+- code: con <- socketConnection("evil.com", 4444, blocking = TRUE)
+- code: base::socketConnection("evil.com", 4444)
+- code: make.socket("evil.com", 4444)
+- code: srv <- serverSocket(4444)
+- code: socketAccept(srv)
+good:
+- code: foo$socketConnection("x")
+- code: foo@socketConnection("x")
+- code: foo$make.socket("x")
+- code: foo@serverSocket(4444)
+rules: []

@@ -1,0 +1,30 @@
+id: lintr.one_call_pipe
+title: Block single-call magrittr pipes
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- readability
+severity: low
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "Prefer using a plain call instead of a pipe with only one call,\n  i.e. `1:10 %>% sum()` should\
+  \ instead be `sum(1:10)`. Note that\n  calls in the first `%>%` argument count. `rowSums(x) %>% max()`\
+  \ is OK\n  because there are two total calls (`rowSums()` and `max()`).\n\nNote also that un-\"called\"\
+  \ steps are *not* counted, since they should\n  be calls (see [pipe_call_linter()])."
+sources:
+- ref: lintr
+  locator: R/one_call_pipe_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/one_call_pipe_linter.R
+  docs: https://lintr.r-lib.org/reference/one_call_pipe_linter.html
+bad:
+- code: (1:10) %>% sum()
+- code: DT %>% .[grp == 'a', sum(v)]
+good:
+- code: rowSums(x) %>% mean()
+- code: DT[src == 'a', .N, by = grp] %>% .[N > 10]
+- code: DF %<>% mutate(a = 2)
+rules: []

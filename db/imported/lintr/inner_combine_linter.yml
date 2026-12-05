@@ -1,0 +1,33 @@
+id: lintr.inner_combine
+title: Require `c()` to be applied before relatively expensive vectorized functions
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- efficiency
+- consistency
+- readability
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "`as.Date(c(a, b))` is logically equivalent to `c(as.Date(a), as.Date(b))`.\n  The same equivalence\
+  \ holds for several other vectorized functions like\n  [as.POSIXct()] and math functions like [sin()].\
+  \ The former is to be\n  preferred so that the most expensive part of the operation ([as.Date()])\n\
+  \  is applied only once.\n\nNote that [strptime()] has one idiosyncrasy to be aware of, namely that\n\
+  \  auto-detected `format=` is set by the first matching input, which means\n  that a case like `c(as.POSIXct(\"\
+  2024-01-01\"), as.POSIXct(\"2024-01-01 01:02:03\"))`\n  gives different results to `as.POSIXct(c(\"\
+  2024-01-01\", \"2024-01-01 01:02:03\"))`.\n  This false positive is rare; a workaround where possible\
+  \ is to use\n  consistent formatting, i.e., `\"2024-01-01 00:00:00\"` in the example."
+sources:
+- ref: lintr
+  locator: R/inner_combine_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/inner_combine_linter.R
+  docs: https://lintr.r-lib.org/reference/inner_combine_linter.html
+bad:
+- code: c(log10(x), log10(y), log10(z))
+good:
+- code: log10(c(x, y, z))
+- code: c(log(x, base = 10), log10(x, base = 2))
+rules: []

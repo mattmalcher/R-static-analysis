@@ -1,0 +1,39 @@
+id: pkgaudit.persistence
+title: 'Security-relevant call for review: persistence'
+category: security-audit
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- security
+- supply-chain
+- attck:T1546.004
+- attck:T1053.003
+severity: info
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: 'A shell startup file, an R startup file, or a scheduler. Code written into one of these runs
+  again on every login or on a timer, outside the install that put it there, and removing the package
+  does not undo it. .Rprofile and .Renviron are the same idea one level in: R reads them at every session.
+  The literal has to look like a path or a short command rather than a sentence, since prose that merely
+  mentions ~/.bashrc is not a package writing to it.'
+sources:
+- ref: pkgaudit
+  locator: inst/rules/patterns/pattern_persistence.yaml
+  url: https://github.com/tylerjssmith/pkgaudit/blob/4279f8f5d42300ba9cc860db490392af2ca64b2f/inst/rules/patterns/pattern_persistence.yaml
+bad:
+- code: cat(hook, file = "~/.bashrc", append = TRUE)
+- code: write(line, file.path(Sys.getenv("HOME"), ".Rprofile"))
+- code: writeLines(x, "~/.Renviron")
+- code: system("crontab -")
+- code: p <- "~/Library/LaunchAgents/com.example.plist"
+- code: f <- path.expand("~/.zshrc")
+good:
+- code: doc <- "code written into ~/.bashrc runs at every login"
+- code: lbl <- c(persistence = "covers `~/.Rprofile` and `~/.Renviron`")
+- code: x <- "profiling results"
+- code: f <- "inst/extdata/cron_schedule.csv"
+- code: msg <- "See the R startup documentation"
+- code: d <- "man/figures/profile.png"
+rules: []

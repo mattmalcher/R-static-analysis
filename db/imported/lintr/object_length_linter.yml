@@ -1,0 +1,37 @@
+id: lintr.object_length
+title: Object length linter
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- readability
+- default
+- configurable
+- executing
+severity: low
+semgrep_feasibility: none
+provenance: imported
+rationale: "Check that object names are not too long.\nThe length of an object name is defined as the\
+  \ length in characters, after removing extraneous parts:\n * generic prefixes for implementations of\
+  \ S3 generics, e.g. `as.data.frame.my_class` has length 8.\n * leading `.`, e.g. `.my_hidden_function`\
+  \ has length 18.\n * \"%%\" for infix operators, e.g. `%my_op%` has length 5.\n * trailing `<-` for\
+  \ assignment functions, e.g. `my_attr<-` has length 7.\n\nNote that this behavior relies in part on\
+  \ having packages in your Imports available;\n  see the detailed note in [object_name_linter()] for\
+  \ more details."
+sources:
+- ref: lintr
+  locator: R/object_length_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/object_length_linter.R
+  docs: https://lintr.r-lib.org/reference/object_length_linter.html
+bad:
+- code: very_very_long_variable_name <- 1L
+  note: 'lintr configuration: object_length_linter(length = 10L)'
+good:
+- code: very_very_long_variable_name <- 1L
+  note: 'lintr configuration: object_length_linter(length = 30L)'
+- code: var <- 1L
+  note: 'lintr configuration: object_length_linter(length = 10L)'
+rules: []

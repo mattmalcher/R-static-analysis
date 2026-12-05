@@ -1,0 +1,44 @@
+id: lintr.class_equals
+title: Block comparison of class with `==`
+category: robustness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- best_practices
+- robustness
+- consistency
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "Usage like `class(x) == \"character\"` is prone to error since class in R\n  is in general\
+  \ a vector. The correct version for S3 classes is [inherits()]:\n  `inherits(x, \"character\")`. Often,\
+  \ class `k` will have an `is.` equivalent,\n  for example [is.character()] or [is.data.frame()].\n\n\
+  Similar reasoning applies for `class(x) %in% \"character\"` and\n  `is.element(\"character\", class(x))`."
+sources:
+- ref: lintr
+  locator: R/class_equals_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/class_equals_linter.R
+  docs: https://lintr.r-lib.org/reference/class_equals_linter.html
+bad:
+- code: is_lm <- class(x) == "lm"
+- code: if ("lm" %in% class(x)) is_lm <- TRUE
+- code: is.element("numeric", class(x))
+- code: length(x == 0)
+  note: 'lintr configuration: length_test_linter()'
+- code: nrow(x > 0) || ncol(x > 0)
+  note: 'lintr configuration: length_test_linter()'
+- code: NROW(x == 1) && NCOL(y == 1)
+  note: 'lintr configuration: length_test_linter()'
+good:
+- code: is_lm <- inherits(x, "lm")
+- code: if (inherits(x, "lm")) is_lm <- TRUE
+- code: is.numeric(x)
+- code: length(x) > 0
+  note: 'lintr configuration: length_test_linter()'
+- code: nrow(x) > 0 || ncol(x) > 0
+  note: 'lintr configuration: length_test_linter()'
+- code: NROW(x) == 1 && NCOL(y) == 1
+  note: 'lintr configuration: length_test_linter()'
+rules: []

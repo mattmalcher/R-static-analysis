@@ -1,0 +1,27 @@
+id: lintr.stopifnot_all
+title: Block usage of all() within stopifnot()
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- readability
+- best_practices
+severity: low
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "`stopifnot(A)` actually checks `all(A)` \"under the hood\" if `A` is a vector,\n  and produces\
+  \ a better error message than `stopifnot(all(A))` does."
+sources:
+- ref: lintr
+  locator: R/stopifnot_all_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/stopifnot_all_linter.R
+  docs: https://lintr.r-lib.org/reference/stopifnot_all_linter.html
+bad:
+- code: stopifnot(all(x > 0))
+- code: stopifnot(y > 3, all(x < 0))
+good:
+- code: stopifnot(is.null(x) || all(x > 0))
+- code: assert_that(all(x > 0))
+rules: []

@@ -1,0 +1,31 @@
+id: lintr.expect_comparison
+title: Require usage of `expect_gt(x, y)` over `expect_true(x > y)` (and similar)
+category: testing
+contexts:
+- package
+tags:
+- package_development
+- best_practices
+- pkg_testthat
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[testthat::expect_gt()], [testthat::expect_gte()], [testthat::expect_lt()],\n  [testthat::expect_lte()],\
+  \ and [testthat::expect_equal()] exist specifically\n  for testing comparisons between two objects.\
+  \ [testthat::expect_true()] can\n  also be used for such tests, but it is better to use the tailored\
+  \ function\n  instead."
+sources:
+- ref: lintr
+  locator: R/expect_comparison_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/expect_comparison_linter.R
+  docs: https://lintr.r-lib.org/reference/expect_comparison_linter.html
+bad:
+- code: expect_true(x > y)
+- code: expect_true(x <= y)
+- code: expect_true(x == (y == 2))
+good:
+- code: expect_gt(x, y)
+- code: expect_lte(x, y)
+- code: expect_identical(x, y == 2)
+- code: expect_true(x < y | x > y^2)
+rules: []

@@ -1,0 +1,38 @@
+id: pkgaudit.lazyload
+title: 'Security-relevant call for review: lazyload'
+category: security-audit
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- security
+- supply-chain
+- attck:T1554
+- attck:T1070
+severity: info
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: makeLazyLoadDB() writes an R lazy-load database -- the compiled .rdb/.rdx files that hold a
+  package's objects once it is installed -- to disk. code2LazyLoadDB(), data2LazyLoadDB(), sysdata2LazyLoadDB()
+  and makeLazyLoading() are the front ends that reach it. If called at run time, they can replace a benign
+  function with a malicious one or do the reverse after a malicious function runs so an auditor does not
+  see it.
+sources:
+- ref: pkgaudit
+  locator: inst/rules/patterns/pattern_lazyload.yaml
+  url: https://github.com/tylerjssmith/pkgaudit/blob/4279f8f5d42300ba9cc860db490392af2ca64b2f/inst/rules/patterns/pattern_lazyload.yaml
+bad:
+- code: tools:::makeLazyLoadDB(source_db, filebase = path)
+- code: makeLazyLoadDB(db, base)
+- code: tools::makeLazyLoadDB(db, base)
+- code: tools:::code2LazyLoadDB("rpwnd", ".")
+- code: sysdata2LazyLoadDB("R", ".")
+- code: tools:::makeLazyLoading("rpwnd")
+good:
+- code: foo$makeLazyLoadDB(db)
+- code: foo@makeLazyLoadDB(db)
+- code: makeLazyLoadDB <- 1
+- code: x <- makeLazyLoadDB
+- code: db <- tools:::fetchRdDB(base)
+rules: []

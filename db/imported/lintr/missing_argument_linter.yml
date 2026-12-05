@@ -1,0 +1,29 @@
+id: lintr.missing_argument
+title: Missing argument linter
+category: correctness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- correctness
+- common_mistakes
+- configurable
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: Check for missing arguments in function calls (e.g. `stats::median(1:10, )`).
+sources:
+- ref: lintr
+  locator: R/missing_argument_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/missing_argument_linter.R
+  docs: https://lintr.r-lib.org/reference/missing_argument_linter.html
+bad:
+- code: tibble(x = "a", )
+good:
+- code: tibble(x = "a")
+- code: tibble(x = "a", )
+  note: 'lintr configuration: missing_argument_linter(except = "tibble")'
+- code: tibble(x = "a", )
+  note: 'lintr configuration: missing_argument_linter(allow_trailing = TRUE)'
+rules: []

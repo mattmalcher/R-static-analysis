@@ -1,0 +1,25 @@
+id: lintr.expect_s4_class
+title: Require usage of `expect_s4_class(x, k)` over `expect_true(is(x, k))`
+category: testing
+contexts:
+- package
+tags:
+- package_development
+- best_practices
+- pkg_testthat
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[testthat::expect_s4_class()] exists specifically for testing the class\n  of S4 objects.\
+  \ [testthat::expect_true()] can also be used for such tests,\n  but it is better to use the tailored\
+  \ function instead."
+sources:
+- ref: lintr
+  locator: R/expect_s4_class_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/expect_s4_class_linter.R
+  docs: https://lintr.r-lib.org/reference/expect_s4_class_linter.html
+bad:
+- code: expect_true(is(x, "Matrix"))
+good:
+- code: expect_s4_class(x, "Matrix")
+rules: []

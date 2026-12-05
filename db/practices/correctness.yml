@@ -1,0 +1,353 @@
+# Curated correctness and performance practices. Several overlap with lintr
+# linters (imported separately); the curated version adds sources and
+# real-world evidence. All code is original.
+
+- id: correct.one-to-length
+  title: Use `seq_along()` / `seq_len()` instead of `1:length(x)` / `1:nrow(x)`
+  category: correctness
+  contexts: [analysis, package, shiny]
+  tags: [loops, edge-cases]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    When `x` is empty, `1:length(x)` is `c(1, 0)`, so the loop runs twice on
+    indices that do not exist, producing NAs or a confusing error far from
+    the cause. `seq_along(x)` and `seq_len(n)` return an empty sequence.
+  sources:
+    - ref: adv-r
+      locator: "Ch. 5 Control flow, Loops, Common pitfalls ('beware of iterating over 1:length(x)')"
+      url: https://adv-r.hadley.nz/control-flow.html#common-pitfalls
+    - ref: lintr
+      locator: "seq_linter"
+      url: https://lintr.r-lib.org/reference/seq_linter.html
+  evidence:
+    - url: https://github.com/topepo/caret/issues/1427
+      note: "Replace 1:n indexing with seq_len() / seq_along()"
+  bad:
+    - code: |
+        for (i in 1:length(files)) {
+          out[[i]] <- read.csv(files[i])
+        }
+    - code: |
+        for (r in 1:nrow(df)) process(df[r, ])
+    - code: |
+        idx <- 1:length(x)
+  good:
+    - code: |
+        for (i in seq_along(files)) {
+          out[[i]] <- read.csv(files[i])
+        }
+    - code: |
+        for (r in seq_len(nrow(df))) process(df[r, ])
+    - code: |
+        idx <- 1:10
+
+- id: correct.sapply-in-functions
+  title: Use `vapply()` or `purrr::map_*()` instead of `sapply()` in functions
+  category: correctness
+  contexts: [package, shiny, analysis]
+  tags: [type-stability, functionals]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    `sapply()` guesses the output shape: the same call returns a vector, a
+    matrix or a list depending on the input, and `list()` for empty input.
+    Code that works in testing then fails on an edge case. `vapply()` with
+    `FUN.VALUE` (or `map_dbl()`, `map_chr()`) guarantees the type or errors.
+  sources:
+    - ref: adv-r
+      locator: "Ch. 9 Functionals, Producing atomic vectors ('avoid sapply()')"
+      url: https://adv-r.hadley.nz/functionals.html#map-atomic
+    - ref: lintr
+      locator: "undesirable_function_linter (sapply listed with vapply/map_* alternative)"
+      url: https://lintr.r-lib.org/reference/undesirable_function_linter.html
+  evidence:
+    - url: https://github.com/stan-dev/bayesplot/issues/516
+      note: "Replace sapply() with vapply() for type safety"
+    - url: https://github.com/stagedtrees/stagedtrees/issues/149
+      note: "sapply simplifies to matrix/vector for 2-variable models"
+  bad:
+    - path: R/summarise.R
+      code: |
+        col_means <- function(df) {
+          sapply(df, mean, na.rm = TRUE)
+        }
+    - path: R/summarise.R
+      code: |
+        n_chars <- function(x) sapply(x, nchar)
+  good:
+    - path: R/summarise.R
+      code: |
+        col_means <- function(df) {
+          vapply(df, mean, numeric(1), na.rm = TRUE)
+        }
+    - path: R/summarise.R
+      code: |
+        n_chars <- function(x) purrr::map_int(x, nchar)
+
+- id: correct.class-equals
+  title: Use `inherits()` / `is.*()` instead of comparing `class(x)` with `==`
+  category: correctness
+  contexts: [analysis, package, shiny]
+  tags: [s3, conditions]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    Objects can have several classes (`c("tbl_df", "tbl", "data.frame")`,
+    `c("matrix", "array")`), so `class(x) == "data.frame"` is a vector; in
+    `if()` this is an error since R 4.2.0, and elsewhere it gives the wrong
+    answer for subclasses. `inherits(x, "data.frame")` is always a single
+    TRUE/FALSE.
+  sources:
+    - ref: r-news-4.2
+      locator: "R 4.2.0, 'Calling if() or while() with a condition of length greater than one gives an error'"
+    - ref: lintr
+      locator: "class_equals_linter"
+      url: https://lintr.r-lib.org/reference/class_equals_linter.html
+  evidence:
+    - url: https://github.com/ssmpsn2/flowAssist/issues/1
+      note: "Error in if (class(DF) == \"data.frame\") : the condition has length > 1"
+    - url: https://github.com/rinnan/CENFA/issues/1
+      note: "Error in if (class(test) == \"try-error\") : the condition has length > 1"
+  bad:
+    - code: |
+        if (class(df) == "data.frame") df <- tibble::as_tibble(df)
+    - code: |
+        if (class(res) != "try-error") use(res)
+    - code: |
+        is_mat <- class(x) == "matrix"
+  good:
+    - code: |
+        if (inherits(df, "data.frame")) df <- tibble::as_tibble(df)
+    - code: |
+        if (!inherits(res, "try-error")) use(res)
+    - code: |
+        is_mat <- is.matrix(x)
+
+- id: correct.vector-in-if
+  title: Make sure `if()` conditions are a single TRUE/FALSE
+  category: correctness
+  contexts: [analysis, package, shiny]
+  tags: [conditions]
+  severity: medium
+  semgrep_feasibility: low
+  feasibility_note: >
+    Only some shapes are visible syntactically: `&`/`|` in a condition, or
+    a bare comparison against a vector-valued call. Lengths in general are
+    a type question.
+  rationale: >
+    Since R 4.2.0 a condition of length > 1 is an error, and a length-0
+    condition (e.g. from an empty column) was always one. Use `&&`/`||`,
+    `any()`/`all()`, and `isTRUE()` for values that might be NA or empty.
+  sources:
+    - ref: r-news-4.2
+      locator: "R 4.2.0 NEWS"
+    - ref: lintr
+      locator: "vector_logic_linter"
+      url: https://lintr.r-lib.org/reference/vector_logic_linter.html
+  bad:
+    - code: |
+        if (x > 0 & y > 0) message("both positive")
+    - code: |
+        if (df$status == "done") archive(df)
+  good:
+    - code: |
+        if (x > 0 && y > 0) message("both positive")
+    - code: |
+        if (all(df$status == "done")) archive(df)
+
+- id: correct.float-equality
+  title: Don't compare floating-point results with `==`
+  category: correctness
+  contexts: [analysis, package, shiny]
+  tags: [numerics]
+  severity: medium
+  semgrep_feasibility: medium
+  feasibility_note: >
+    Matchable when one side is a decimal literal (`== 0.3`); comparisons of
+    two computed doubles need type information.
+  rationale: >
+    Most decimal fractions are not exactly representable, so `0.1 + 0.2 ==
+    0.3` is FALSE and filters like `df$rate == 0.07` silently miss rows. Use
+    a tolerance: `isTRUE(all.equal(a, b))`, `abs(a - b) < tol`, or
+    `dplyr::near()`.
+  sources:
+    - ref: r-faq
+      locator: "7.31 Why doesn't R think these numbers are equal?"
+      url: https://cran.r-project.org/doc/FAQ/R-FAQ.html#Why-doesn_0027t-R-think-these-numbers-are-equal_003f
+  bad:
+    - code: |
+        if (total == 0.3) message("ok")
+    - code: |
+        low <- df[df$rate == 0.07, ]
+  good:
+    - code: |
+        if (isTRUE(all.equal(total, 0.3))) message("ok")
+    - code: |
+        low <- df[dplyr::near(df$rate, 0.07), ]
+    - code: |
+        if (n == 3) message("three")
+      note: Integer comparisons are exact.
+
+- id: correct.factor-to-numeric
+  title: Convert factors to numbers via their levels, not `as.numeric(f)`
+  category: correctness
+  contexts: [analysis]
+  tags: [factors, silent-wrong-answer]
+  severity: high
+  semgrep_feasibility: low
+  feasibility_note: >
+    Needs to know the argument is a factor; only `as.numeric(factor(...))`
+    or `as.numeric(as.factor(...))` is visible syntactically.
+  rationale: >
+    `as.numeric()` on a factor returns the internal level codes (1, 2, 3...),
+    not the numbers shown when printed, with no warning. Use
+    `as.numeric(as.character(f))` or `as.numeric(levels(f))[f]`, or avoid
+    the factor in the first place.
+  sources:
+    - ref: r-faq
+      locator: "7.10 How do I convert factors to numeric?"
+      url: https://cran.r-project.org/doc/FAQ/R-FAQ.html#How-do-I-convert-factors-to-numeric_003f
+  bad:
+    - code: |
+        dose <- as.numeric(factor(c("10", "5", "20")))
+    - code: |
+        df$year <- as.numeric(as.factor(df$year))
+  good:
+    - code: |
+        dose <- as.numeric(as.character(f))
+    - code: |
+        dose <- as.numeric(levels(f))[f]
+
+- id: correct.sample-single-value
+  title: Beware `sample(x)` when `x` can have length one
+  category: correctness
+  contexts: [analysis, package, shiny]
+  tags: [edge-cases]
+  severity: medium
+  semgrep_feasibility: low
+  feasibility_note: >
+    Any `sample(v, ...)` with a non-literal first argument is a candidate,
+    which is too noisy for a default rule.
+  rationale: >
+    If `x` is a single number >= 1, `sample(x)` samples from `1:x` instead
+    of returning `x`, so code that picks a random element works until the
+    candidate set shrinks to one. Index instead:
+    `x[sample.int(length(x), size)]`.
+  sources:
+    - ref: r-docs
+      locator: "?sample, Details and the resample() example"
+  bad:
+    - code: |
+        pick <- sample(candidates, 1)
+  good:
+    - code: |
+        pick <- candidates[sample.int(length(candidates), 1)]
+    - code: |
+        idx <- sample(nrow(df))
+      note: Asking for a permutation of 1:n is the intended use.
+
+- id: correct.ifelse-drops-class
+  title: Use `dplyr::if_else()` / `data.table::fifelse()` when the result should keep its class
+  category: correctness
+  contexts: [analysis, package, shiny]
+  tags: [dates, factors, silent-wrong-answer]
+  severity: medium
+  semgrep_feasibility: low
+  feasibility_note: Needs type information about the yes/no branches.
+  rationale: >
+    `ifelse()` takes its attributes from the test, not from the values, so
+    Dates become numbers, factors become integer codes and POSIXct loses
+    its time zone. Type-stable alternatives keep the class and check that
+    both branches agree.
+  sources:
+    - ref: r-docs
+      locator: "?ifelse, Warning ('The mode of the result may depend on the value of test ... attributes are taken from test')"
+  bad:
+    - code: |
+        df$end <- ifelse(is.na(df$end), Sys.Date(), df$end)
+  good:
+    - code: |
+        df$end <- dplyr::if_else(is.na(df$end), Sys.Date(), df$end)
+
+- id: correct.data-masking-ambiguity
+  title: Disambiguate columns and variables of the same name in dplyr verbs
+  category: correctness
+  contexts: [analysis, package, shiny]
+  tags: [tidy-eval, dplyr, silent-wrong-answer]
+  severity: high
+  semgrep_feasibility: medium
+  feasibility_note: >
+    `x == x` inside `filter()` is matchable; a variable that is shadowed by
+    a column needs knowledge of the data's columns.
+  rationale: >
+    Inside `filter()`/`mutate()` a name is looked up in the data first. If
+    a function argument has the same name as a column, `filter(df, year ==
+    year)` compares the column with itself and keeps every row. Use the
+    `.data$` and `.env$` pronouns to say which you mean.
+  sources:
+    - ref: dplyr-programming
+      locator: "Data masking, 'Data- and env-variables'; the .data and .env pronouns"
+    - ref: lintr-issues
+      locator: "#1329 Dplyr, specify what is column, and what is variable"
+      url: https://github.com/r-lib/lintr/issues/1329
+  bad:
+    - code: |
+        by_year <- function(df, year) {
+          dplyr::filter(df, year == year)
+        }
+  good:
+    - code: |
+        by_year <- function(df, year) {
+          dplyr::filter(df, .data$year == .env$year)
+        }
+
+- id: perf.grow-in-loop
+  title: Don't grow vectors or data frames inside a loop
+  category: performance
+  contexts: [analysis, package, shiny]
+  tags: [loops, memory]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    `x <- c(x, new)` and `df <- rbind(df, row)` copy everything accumulated
+    so far on every iteration, so the loop is quadratic and becomes the
+    bottleneck at a few thousand iterations. Pre-allocate (`vector("list",
+    n)`), or build a list and combine once with `do.call(rbind, ...)` /
+    `dplyr::bind_rows()` / `purrr::map()`.
+  sources:
+    - ref: r-inferno
+      locator: "Circle 2, Growing Objects"
+    - ref: adv-r
+      locator: "Ch. 24 Improving performance, Avoiding copies"
+      url: https://adv-r.hadley.nz/perf-improve.html#avoid-copies
+    - ref: lintr-issues
+      locator: "#2871 Linter suggestion: detect vector/list appending in loops"
+      url: https://github.com/r-lib/lintr/issues/2871
+  bad:
+    - code: |
+        results <- c()
+        for (f in files) {
+          results <- c(results, nrow(read.csv(f)))
+        }
+    - code: |
+        out <- data.frame()
+        for (id in ids) {
+          out <- rbind(out, fetch_one(id))
+        }
+    - code: |
+        res <- list()
+        while (has_more(page)) {
+          res <- append(res, list(get_page(page)))
+          page <- page + 1
+        }
+  good:
+    - code: |
+        results <- vapply(files, function(f) nrow(read.csv(f)), integer(1))
+    - code: |
+        out <- dplyr::bind_rows(lapply(ids, fetch_one))
+    - code: |
+        res <- vector("list", length(ids))
+        for (i in seq_along(ids)) {
+          res[[i]] <- fetch_one(ids[[i]])
+        }

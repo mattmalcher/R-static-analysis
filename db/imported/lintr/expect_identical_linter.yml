@@ -1,0 +1,32 @@
+id: lintr.expect_identical
+title: Require usage of `expect_identical(x, y)` where appropriate
+category: testing
+contexts:
+- package
+tags:
+- package_development
+- pkg_testthat
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "This linter enforces the usage of [testthat::expect_identical()] as the\n  default expectation\
+  \ for comparisons in a testthat suite. `expect_true(identical(x, y))`\n  is an equivalent but unadvised\
+  \ method of the same test. Further,\n  [testthat::expect_equal()] should only be used when `expect_identical()`\n\
+  \  is inappropriate, i.e., when `x` and `y` need only be *numerically\n  equivalent* instead of fully\
+  \ identical (in which case, provide the\n  `tolerance=` argument to `expect_equal()` explicitly). This\
+  \ also applies\n  when it's inconvenient to check full equality (e.g., names can be ignored,\n  in which\
+  \ case `ignore_attr = \"names\"` should be supplied to\n  `expect_equal()` (or, for 2nd edition, `check.attributes\
+  \ = FALSE`)."
+sources:
+- ref: lintr
+  locator: R/expect_identical_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/expect_identical_linter.R
+  docs: https://lintr.r-lib.org/reference/expect_identical_linter.html
+bad:
+- code: expect_equal(x, y)
+- code: expect_true(identical(x, y))
+good:
+- code: expect_identical(x, y)
+- code: expect_equal(x, y, check.attributes = FALSE)
+- code: expect_equal(x, y, tolerance = 1e-6)
+rules: []

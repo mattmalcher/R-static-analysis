@@ -1,0 +1,29 @@
+id: lintr.sample_int
+title: Require usage of sample.int(n, m, ...) over sample(1:n, m, ...)
+category: robustness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- efficiency
+- readability
+- robustness
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[sample.int()] is preferable to `sample()` for the case of sampling numbers\n  between 1 and\
+  \ `n`. `sample` calls `sample.int()` \"under the hood\"."
+sources:
+- ref: lintr
+  locator: R/sample_int_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/sample_int_linter.R
+  docs: https://lintr.r-lib.org/reference/sample_int_linter.html
+bad:
+- code: sample(1:10, 2)
+- code: sample(seq(4), 2)
+- code: sample(seq_len(8), 2)
+good:
+- code: sample(seq(1, 5, by = 2), 2)
+- code: sample(letters, 2)
+rules: []

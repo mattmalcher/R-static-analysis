@@ -1,0 +1,33 @@
+id: lintr.unnecessary_concatenation
+title: Unneeded concatenation linter
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- readability
+- efficiency
+- configurable
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: Check that the [c()] function is not used without arguments nor with a single constant.
+sources:
+- ref: lintr
+  locator: R/unnecessary_concatenation_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/unnecessary_concatenation_linter.R
+  docs: https://lintr.r-lib.org/reference/unnecessary_concatenation_linter.html
+bad:
+- code: x <- c()
+- code: x <- c(TRUE)
+- code: x <- c(1.5 + 2.5)
+  note: 'lintr configuration: unnecessary_concatenation_linter(allow_single_expression = FALSE)'
+good:
+- code: x <- NULL
+- code: x <- integer(4L)
+- code: x <- TRUE
+- code: x <- c(1.5 + 2.5)
+  note: 'lintr configuration: unnecessary_concatenation_linter(allow_single_expression = TRUE)'
+rules: []

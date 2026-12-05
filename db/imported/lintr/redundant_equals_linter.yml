@@ -1,0 +1,34 @@
+id: lintr.redundant_equals
+title: Block usage of `==`, `!=` on logical vectors
+category: correctness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- best_practices
+- readability
+- efficiency
+- common_mistakes
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "Testing `x == TRUE` is redundant if `x` is a logical vector. Wherever this is\n  used to improve\
+  \ readability, the solution should instead be to improve the\n  naming of the object to better indicate\
+  \ that its contents are logical. This\n  can be done using prefixes (is, has, can, etc.). For example,\
+  \ `is_child`,\n  `has_parent_supervision`, `can_watch_horror_movie` clarify their logical\n  nature,\
+  \ while `child`, `parent_supervision`, `watch_horror_movie` don't."
+sources:
+- ref: lintr
+  locator: R/redundant_equals_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/redundant_equals_linter.R
+  docs: https://lintr.r-lib.org/reference/redundant_equals_linter.html
+bad:
+- code: if (any(x == TRUE)) 1
+- code: if (any(x != FALSE)) 0
+- code: dt[is_tall == FALSE, y]
+good:
+- code: if (any(x)) 1
+- code: if (!all(x)) 0
+- code: dt[(!is_tall), y]
+rules: []

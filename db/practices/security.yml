@@ -1,0 +1,375 @@
+# Curated security practices that apply beyond Shiny (scripts, packages,
+# scheduled jobs, plumber APIs). All code is original.
+
+- id: security.sql-string-building
+  title: Don't build SQL by pasting values into strings; use parameters
+  category: security
+  contexts: [shiny, analysis, package]
+  tags: [sql-injection, dbi]
+  severity: high
+  semgrep_feasibility: high
+  feasibility_note: >
+    The DBI query functions with a `paste`/`paste0`/`sprintf`/`glue` (not
+    `glue_sql`) argument are easy to match. A query string built in an
+    earlier statement needs Semgrep taint mode or a two-step pattern.
+  rationale: >
+    Interpolating values into SQL text lets a crafted value change the
+    query (`'); DROP TABLE students; --`). Even for trusted values it breaks
+    on quotes and is a common source of silent wrong results. Pass values as
+    parameters (`dbGetQuery(con, sql, params = list(...))` /
+    `dbBind()`), or quote them with `glue::glue_sql()` /
+    `DBI::sqlInterpolate()`, or use dbplyr.
+  sources:
+    - ref: posit-sql-safely
+      locator: "Parameterized queries; Using glue_sql(); sqlInterpolate()"
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Compute resources (SQL built with paste())"
+      url: https://mastering-shiny.org/scaling-security.html#compute-resources
+    - ref: owasp-top10
+      locator: "A03:2021 Injection"
+  bad:
+    - code: |
+        res <- DBI::dbGetQuery(con, paste0("SELECT * FROM patients WHERE id = '", patient_id, "'"))
+    - code: |
+        DBI::dbExecute(con, sprintf("DELETE FROM orders WHERE customer = '%s'", customer))
+    - code: |
+        sql <- paste("SELECT * FROM t WHERE region =", region)
+        out <- dbGetQuery(con, sql)
+      note: Query built in a separate statement.
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- renderTable({
+            dbGetQuery(pool, glue::glue("SELECT * FROM sales WHERE rep = '{input$rep}'"))
+          })
+        }
+  good:
+    - code: |
+        res <- DBI::dbGetQuery(con, "SELECT * FROM patients WHERE id = ?", params = list(patient_id))
+    - code: |
+        sql <- glue::glue_sql("SELECT * FROM sales WHERE rep = {rep}", .con = con)
+        res <- DBI::dbGetQuery(con, sql)
+    - code: |
+        sql <- DBI::sqlInterpolate(con, "SELECT * FROM t WHERE region = ?region", region = region)
+        out <- DBI::dbGetQuery(con, sql)
+    - code: |
+        out <- dplyr::tbl(con, "t") |> dplyr::filter(region == !!region) |> dplyr::collect()
+
+- id: security.shell-command-from-string
+  title: Don't run shell commands assembled from strings
+  category: security
+  contexts: [shiny, analysis, package]
+  tags: [command-injection]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    `system()` and `shell()` pass one string to the shell, so a value
+    containing `;`, `|`, `$()` or backticks runs extra commands, and
+    spaces or quotes in paths break the call. Pass the program and an
+    argument vector to `processx::run()` or `system2()` (and quote arguments
+    with `shQuote()` when a shell is unavoidable).
+  sources:
+    - ref: owasp-top10
+      locator: "A03:2021 Injection (OS command injection)"
+    - ref: pkgaudit
+      locator: "inst/rules/patterns/pattern_system.yaml"
+  bad:
+    - code: |
+        system(paste("gzip", file))
+    - code: |
+        system(paste0("Rscript scripts/run.R --region=", region), intern = TRUE)
+    - code: |
+        cmd <- sprintf("convert %s %s", input_png, output_pdf)
+        system(cmd)
+  good:
+    - code: |
+        processx::run("gzip", file)
+    - code: |
+        system2("Rscript", c("scripts/run.R", paste0("--region=", shQuote(region))), stdout = TRUE)
+    - code: |
+        system("git rev-parse HEAD", intern = TRUE)
+      note: A constant command string is not injectable.
+
+- id: security.eval-parse-text
+  title: Avoid `eval(parse(text = ...))` to look up or build objects
+  category: security
+  contexts: [analysis, package, shiny]
+  tags: [code-injection, metaprogramming]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    Turning strings into code is almost never needed: objects can be looked
+    up with `get()`/`mget()`/`[[` or stored in a list, and calls can be
+    built with `call()`/`do.call()` or rlang. Parsing text is hard to read,
+    breaks on unusual names, and becomes code execution if any part of the
+    string is external input.
+  sources:
+    - ref: r-faq
+      locator: "7.21 How can I turn a string into a variable?"
+      url: https://cran.r-project.org/doc/FAQ/R-FAQ.html#How-can-I-turn-a-string-into-a-variable_003f
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Compute resources ('parse() and eval() is a big warning sign')"
+      url: https://mastering-shiny.org/scaling-security.html#compute-resources
+  evidence:
+    - url: https://github.com/msberends/plot2/issues/126
+      note: "Data sets are looked up by name with get() and eval(parse()), which picks up functions"
+  bad:
+    - code: |
+        for (i in 1:3) {
+          eval(parse(text = paste0("model_", i, " <- lm(y ~ x", i, ", data = df)")))
+        }
+    - code: |
+        value <- eval(parse(text = var_name))
+    - code: |
+        f <- eval(str2lang(paste0("function(x) x ", op, " 1")))
+  good:
+    - code: |
+        models <- lapply(1:3, function(i) lm(reformulate(paste0("x", i), "y"), data = df))
+    - code: |
+        value <- get(var_name, envir = data_env)
+    - code: |
+        value <- datasets[[var_name]]
+
+- id: security.hardcoded-credentials
+  title: Don't put passwords, tokens or API keys in source code
+  category: security
+  contexts: [shiny, analysis, package]
+  tags: [secrets]
+  severity: high
+  semgrep_feasibility: medium
+  feasibility_note: >
+    Literal strings passed to credential-named arguments (`password`, `pwd`,
+    `token`, `api_key`...) and `Sys.setenv(*_KEY = "...")` are matchable;
+    secrets assigned to arbitrary variables need entropy-based scanners
+    (gitleaks, trufflehog) which should run alongside.
+  rationale: >
+    Secrets in code end up in version control, backups, logs and every copy
+    of the repository, and cannot be rotated without a code change. Read
+    them at run time from environment variables (`Sys.getenv()`), the
+    `config` package, `keyring`, or the deployment platform's secret store,
+    and keep the files that hold them out of git.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Data ('never include passwords in the source code')"
+      url: https://mastering-shiny.org/scaling-security.html#data
+    - ref: owasp-top10
+      locator: "A07:2021 Identification and Authentication Failures"
+  bad:
+    - code: |
+        con <- DBI::dbConnect(RPostgres::Postgres(), host = "db.internal", user = "analyst",
+                              password = "S3cr3t!2024")
+    - code: |
+        Sys.setenv(OPENAI_API_KEY = "sk-live-0123456789abcdef")
+    - code: |
+        resp <- httr::GET(url, httr::add_headers(Authorization = "Bearer ghp_abcdef0123456789"))
+  good:
+    - code: |
+        con <- DBI::dbConnect(RPostgres::Postgres(), host = "db.internal", user = "analyst",
+                              password = Sys.getenv("DB_PASSWORD"))
+    - code: |
+        con <- DBI::dbConnect(odbc::odbc(), dsn = "warehouse",
+                              pwd = keyring::key_get("warehouse"))
+    - code: |
+        resp <- httr::GET(url, httr::add_headers(Authorization = paste("Bearer", Sys.getenv("GITHUB_PAT"))))
+
+- id: security.deserialize-untrusted
+  title: Don't `readRDS()` / `load()` data from untrusted sources
+  category: security
+  contexts: [shiny, analysis, package]
+  tags: [deserialization, cve]
+  severity: high
+  semgrep_feasibility: medium
+  feasibility_note: >
+    Matchable when the source is visibly remote (`url()`, `gzcon(url())`,
+    an http string) or an upload (`input$x$datapath`). A local path that
+    happens to be attacker-controlled is not visible syntactically.
+  rationale: >
+    R's serialization format can carry promises and closures; before R 4.4.0
+    (CVE-2024-27322) merely reading a crafted RDS/RData file could run code,
+    and loading any serialized object still restores arbitrary functions and
+    environments. Exchange untrusted data in inert formats (CSV, JSON,
+    Parquet/Arrow) and keep R at 4.4.0 or later.
+  sources:
+    - ref: cve-2024-27322
+      locator: "CVE record"
+    - ref: pkgaudit
+      locator: "inst/rules/patterns/pattern_deserialization.yaml"
+  evidence:
+    - url: https://github.com/tidyverse/readr/issues/1541
+      note: "Patch read_rds for CVE-2024-27322"
+    - url: https://github.com/rstudio/r-builds/issues/218
+      note: "Patching older versions of R for CVE-2024-27322"
+  bad:
+    - code: |
+        model <- readRDS(url("https://example.org/shared/model.rds"))
+    - code: |
+        load(url("http://example.org/data.RData"))
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          obj <- reactive(readRDS(input$upload$datapath))
+        }
+  good:
+    - code: |
+        model <- readRDS(system.file("extdata", "model.rds", package = "mypkg"))
+      note: A file shipped with your own package is trusted.
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          obj <- reactive(jsonlite::fromJSON(input$upload$datapath))
+        }
+
+- id: security.source-remote-code
+  title: Don't `source()` code from a URL
+  category: security
+  contexts: [analysis, package, shiny]
+  tags: [supply-chain, rce]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    Sourcing a remote script runs whatever the server returns at that
+    moment, with your credentials and data in scope. The content can change
+    without notice (or be replaced by an attacker), so the analysis is
+    neither safe nor reproducible. Vendor the code into the repository or
+    depend on a versioned package.
+  sources:
+    - ref: pkgaudit
+      locator: "inst/rules/patterns/pattern_source.yaml"
+    - ref: turing-way
+      locator: "Reproducible research (pinning dependencies)"
+  bad:
+    - code: |
+        source("https://raw.githubusercontent.com/someone/utils/main/helpers.R")
+    - code: |
+        devtools::source_url("https://example.org/setup.R")
+    - code: |
+        devtools::source_gist("a1b2c3d4")
+  good:
+    - code: |
+        source("R/helpers.R")
+    - code: |
+        library(helpers)
+
+- id: security.tls-verification-disabled
+  title: Don't disable TLS certificate verification
+  category: security
+  contexts: [analysis, package, shiny]
+  tags: [tls, mitm]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    Turning off peer or host verification makes HTTPS accept any
+    certificate, so anyone on the network path can read or alter the
+    traffic (credentials included). CRAN policy explicitly forbids it. Fix
+    the trust store instead (corporate CA bundle via `CURL_CA_BUNDLE`).
+  sources:
+    - ref: cran-policy
+      locator: "'Security provisions must not be circumvented, for example by not verifying SSL/TLS certificates.'"
+    - ref: owasp-top10
+      locator: "A02:2021 Cryptographic Failures"
+  bad:
+    - code: |
+        httr::set_config(httr::config(ssl_verifypeer = 0L))
+    - code: |
+        resp <- httr::GET(url, httr::config(ssl_verifypeer = FALSE, ssl_verifyhost = FALSE))
+    - code: |
+        h <- curl::new_handle(ssl_verifypeer = FALSE)
+    - code: |
+        req <- httr2::request(url) |> httr2::req_options(ssl_verifypeer = 0)
+    - code: |
+        download.file(url, dest, method = "curl", extra = "--insecure")
+  good:
+    - code: |
+        resp <- httr::GET(url)
+    - code: |
+        h <- curl::new_handle(cainfo = Sys.getenv("CURL_CA_BUNDLE"))
+
+- id: security.plain-http-download
+  title: Fetch data over HTTPS, not HTTP
+  category: security
+  contexts: [analysis, package, shiny]
+  tags: [tls, integrity]
+  severity: low
+  semgrep_feasibility: high
+  rationale: >
+    Plain HTTP can be read and modified in transit; data or code downloaded
+    that way may not be what the publisher served. Most data providers
+    offer HTTPS; use it, and where possible verify a checksum.
+  sources:
+    - ref: owasp-top10
+      locator: "A02:2021 Cryptographic Failures; A08:2021 Software and Data Integrity Failures"
+    - ref: pkgaudit
+      locator: "inst/rules/patterns/pattern_download_file.yaml"
+  bad:
+    - code: |
+        download.file("http://example.org/data/2024.csv", "data/raw/2024.csv")
+    - code: |
+        df <- read.csv("http://example.org/data/2024.csv")
+  good:
+    - code: |
+        download.file("https://example.org/data/2024.csv", "data/raw/2024.csv")
+    - code: |
+        ns <- "http://www.w3.org/2000/svg"
+      note: An http URI used as an identifier, not fetched.
+
+- id: security.weak-randomness-for-secrets
+  title: Don't generate tokens or passwords with `sample()` / `runif()`
+  category: security
+  contexts: [shiny, package, analysis]
+  tags: [crypto, randomness]
+  severity: medium
+  semgrep_feasibility: low
+  feasibility_note: >
+    Distinguishing secret-generation from statistical sampling needs naming
+    heuristics (assignment to `token`, `password`, `secret`, `key`).
+  rationale: >
+    R's default RNG (Mersenne-Twister) is designed for simulation, is
+    predictable from its output, and is commonly seeded with `set.seed()`.
+    Session tokens, reset codes and passwords need a cryptographically
+    secure source such as `openssl::rand_bytes()` or `sodium::random()`.
+  sources:
+    - ref: owasp-top10
+      locator: "A02:2021 Cryptographic Failures (insecure randomness)"
+    - ref: r-docs
+      locator: "?Random (RNGkind): Mersenne-Twister is the default generator"
+  bad:
+    - code: |
+        token <- paste(sample(c(letters, LETTERS, 0:9), 32, replace = TRUE), collapse = "")
+    - code: |
+        reset_code <- sprintf("%06d", floor(runif(1) * 1e6))
+  good:
+    - code: |
+        token <- paste(as.character(openssl::rand_bytes(16)), collapse = "")
+    - code: |
+        idx <- sample(nrow(df), 100)
+      note: Statistical sampling is fine.
+
+- id: security.weak-password-hash
+  title: Don't store passwords as plain or fast hashes (md5/sha1/sha256)
+  category: security
+  contexts: [shiny, package]
+  tags: [crypto, authentication]
+  severity: high
+  semgrep_feasibility: medium
+  rationale: >
+    General-purpose hashes are fast, so leaked hashes can be brute-forced,
+    and unsalted hashes are vulnerable to precomputed tables. Use a password
+    hashing function (`sodium::password_store()`, `bcrypt::hashpw()`), and
+    prefer an identity provider over rolling your own login.
+  sources:
+    - ref: owasp-top10
+      locator: "A02:2021 Cryptographic Failures"
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Data ('never attempt to roll a solution yourself')"
+      url: https://mastering-shiny.org/scaling-security.html#data
+  bad:
+    - code: |
+        users$pw_hash <- digest::digest(users$password, algo = "md5")
+    - code: |
+        stored <- openssl::sha256(password)
+  good:
+    - code: |
+        users$pw_hash <- vapply(users$password, sodium::password_store, character(1))
+    - code: |
+        file_id <- digest::digest(file = path, algo = "md5")
+      note: Hashing file contents for change detection is fine.

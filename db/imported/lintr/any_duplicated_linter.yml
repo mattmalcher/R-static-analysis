@@ -1,0 +1,31 @@
+id: lintr.any_duplicated
+title: Require usage of `anyDuplicated(x) > 0` over `any(duplicated(x))`
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- efficiency
+- best_practices
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[anyDuplicated()] exists as a replacement for `any(duplicated(.))`, which is\n  more efficient\
+  \ for simple objects, and is at worst equally efficient.\n  Therefore, it should be used in all situations\
+  \ instead of the latter.\n\nAlso match usage like `length(unique(x$col)) == nrow(x)`, which can\n  be\
+  \ replaced by `anyDuplicated(x$col) == 0L`."
+sources:
+- ref: lintr
+  locator: R/any_duplicated_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/any_duplicated_linter.R
+  docs: https://lintr.r-lib.org/reference/any_duplicated_linter.html
+bad:
+- code: any(duplicated(x), na.rm = TRUE)
+- code: length(unique(x)) == length(x)
+- code: DT[, uniqueN(col) == .N]
+good:
+- code: anyDuplicated(x)
+- code: anyDuplicated(x) == 0L
+- code: anyDuplicated(DT, by = 'col') == 0L
+rules: []

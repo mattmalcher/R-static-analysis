@@ -1,0 +1,6 @@
+source: https://github.com/tylerjssmith/pkgaudit
+revision: 4279f8f5d42300ba9cc860db490392af2ca64b2f
+licence: Apache-2.0
+notice: 'Examples in this directory are copied verbatim from pkgaudit''s rule files (inst/rules/patterns/*.yaml).
+  Copyright Tyler Smith. Apache License 2.0. The `bad` examples are pkgaudit''s positive_examples: calls
+  worth a human review, not necessarily defects.'

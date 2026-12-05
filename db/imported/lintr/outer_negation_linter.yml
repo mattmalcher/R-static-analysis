@@ -1,0 +1,29 @@
+id: lintr.outer_negation
+title: Require usage of `!any(x)` over `all(!x)`, `!all(x)` over `any(!x)`
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- readability
+- efficiency
+- best_practices
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "`any(!x)` is logically equivalent to `!all(x)`; ditto for the equivalence of\n  `all(!x)`\
+  \ and `!any(x)`. Negating after aggregation only requires inverting\n  one logical value, and is typically\
+  \ more readable."
+sources:
+- ref: lintr
+  locator: R/outer_negation_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/outer_negation_linter.R
+  docs: https://lintr.r-lib.org/reference/outer_negation_linter.html
+bad:
+- code: all(!x)
+- code: any(!x)
+good:
+- code: '!any(x)'
+- code: '!all(x)'
+rules: []

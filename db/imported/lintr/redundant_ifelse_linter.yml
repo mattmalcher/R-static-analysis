@@ -1,0 +1,32 @@
+id: lintr.redundant_ifelse
+title: Prevent `ifelse()` from being used to produce `TRUE`/`FALSE` or `1`/`0`
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- best_practices
+- efficiency
+- consistency
+- configurable
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "Expressions like `ifelse(x, TRUE, FALSE)` and `ifelse(x, FALSE, TRUE)` are\n  redundant; just\
+  \ `x` or `!x` suffice in R code where logical vectors are a\n  core data structure. `ifelse(x, 1, 0)`\
+  \ is also `as.numeric(x)`, but even\n  this should be needed only rarely."
+sources:
+- ref: lintr
+  locator: R/redundant_ifelse_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/redundant_ifelse_linter.R
+  docs: https://lintr.r-lib.org/reference/redundant_ifelse_linter.html
+bad:
+- code: ifelse(x >= 2.5, TRUE, FALSE)
+- code: ifelse(x < 2.5, 1L, 0L)
+good:
+- code: x >= 2.5
+- code: as.integer(x < 2.5)
+- code: ifelse(x < 2.5, 1L, 0L)
+  note: 'lintr configuration: redundant_ifelse_linter(allow10 = TRUE)'
+rules: []

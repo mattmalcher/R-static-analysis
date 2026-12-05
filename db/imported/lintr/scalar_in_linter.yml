@@ -1,0 +1,33 @@
+id: lintr.scalar_in
+title: Block usage like x %in% "a"
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- readability
+- consistency
+- best_practices
+- efficiency
+- configurable
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "`vector %in% set` is appropriate for matching a vector to a set, but if\n  that set has size\
+  \ 1, `==` is more appropriate. However, if `vector` has\n  also size 1 and can be `NA`, the use of `==`\
+  \ should be accompanied by extra\n  protection for the missing case (for example, `isTRUE(NA == \"arg\"\
+  )` or\n  `!is.na(x) && x == \"arg\"`).\n\n`scalar %in% vector` is OK, because the alternative (`any(vector\
+  \ == scalar)`)\n  is more circuitous & potentially less clear."
+sources:
+- ref: lintr
+  locator: R/scalar_in_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/scalar_in_linter.R
+  docs: https://lintr.r-lib.org/reference/scalar_in_linter.html
+bad:
+- code: x %in% 1L
+- code: x %chin% 'a'
+  note: 'lintr configuration: scalar_in_linter(in_operators = "%chin%")'
+good:
+- code: x %in% 1:10
+rules: []

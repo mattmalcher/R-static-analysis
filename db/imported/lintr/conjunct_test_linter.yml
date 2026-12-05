@@ -1,0 +1,45 @@
+id: lintr.conjunct_test
+title: Force `&&` conditions to be written separately where appropriate
+category: testing
+contexts:
+- package
+tags:
+- package_development
+- best_practices
+- readability
+- configurable
+- pkg_testthat
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "For readability of test outputs, testing only one thing per call to\n  [testthat::expect_true()]\
+  \ is preferable, i.e.,\n  `expect_true(A); expect_true(B)` is better than `expect_true(A && B)`, and\n\
+  \  `expect_false(A); expect_false(B)` is better than `expect_false(A || B)`.\n\nSimilar reasoning applies\
+  \ to `&&` usage inside [base::stopifnot()] and `assertthat::assert_that()` calls.\n\nRelatedly, `dplyr::filter(DF,\
+  \ A & B)` is the same as `dplyr::filter(DF, A, B)`, but the latter will be more readable\n  / easier\
+  \ to format for long conditions. Note that this linter assumes usages of `filter()` are `dplyr::filter()`;\n\
+  \  if you're using another function named `filter()`, e.g. [stats::filter()], please namespace-qualify\
+  \ it to avoid\n  false positives. You can omit linting `filter()` expressions altogether via `allow_filter\
+  \ = TRUE`."
+sources:
+- ref: lintr
+  locator: R/conjunct_test_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/conjunct_test_linter.R
+  docs: https://lintr.r-lib.org/reference/conjunct_test_linter.html
+bad:
+- code: expect_true(x && y)
+- code: expect_false(x || (y && z))
+- code: stopifnot('x must be a logical scalar' = length(x) == 1 && is.logical(x) && !is.na(x))
+  note: 'lintr configuration: conjunct_test_linter(allow_named_stopifnot = FALSE)'
+- code: dplyr::filter(mtcars, mpg > 20 & vs == 0)
+- code: filter(mtcars, mpg > 20 & vs == 0)
+good:
+- code: expect_true(x || (y && z))
+- code: stopifnot("x must be a logical scalar" = length(x) == 1 && is.logical(x) && !is.na(x))
+  note: 'lintr configuration: conjunct_test_linter(allow_named_stopifnot = TRUE)'
+- code: dplyr::filter(mtcars, mpg > 20 & vs == 0)
+  note: 'lintr configuration: conjunct_test_linter(allow_filter = "always")'
+- code: filter(mtcars, mpg > 20 & vs == 0)
+  note: 'lintr configuration: conjunct_test_linter(allow_filter = "not_dplyr")'
+- code: stats::filter(mtcars$cyl, mtcars$mpg > 20 & mtcars$vs == 0)
+rules: []

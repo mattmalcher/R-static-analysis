@@ -1,0 +1,28 @@
+id: lintr.expect_named
+title: Require usage of `expect_named(x, n)` over `expect_equal(names(x), n)`
+category: testing
+contexts:
+- package
+tags:
+- package_development
+- best_practices
+- readability
+- pkg_testthat
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[testthat::expect_named()] exists specifically for testing the [names()] of\n  an object.\
+  \ [testthat::expect_equal()] can also be used for such tests,\n  but it is better to use the tailored\
+  \ function instead."
+sources:
+- ref: lintr
+  locator: R/expect_named_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/expect_named_linter.R
+  docs: https://lintr.r-lib.org/reference/expect_named_linter.html
+bad:
+- code: expect_equal(names(x), "a")
+good:
+- code: expect_named(x, "a")
+- code: expect_equal(colnames(x), "a")
+- code: expect_equal(dimnames(x), "a")
+rules: []

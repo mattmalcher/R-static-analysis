@@ -1,0 +1,28 @@
+id: lintr.library_call
+title: Library call linter
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- best_practices
+- readability
+- configurable
+severity: low
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "This linter covers several rules related to [library()] calls:\n - Enforce such calls to all\
+  \ be at the top of the script.\n - Block usage of argument `character.only`, in particular\n   for loading\
+  \ packages in a loop.\n - Block consecutive calls to `suppressMessages(library(.))`\n   in favor of\
+  \ using [suppressMessages()] only once to suppress\n   messages from all `library()` calls. Ditto [suppressPackageStartupMessages()]."
+sources:
+- ref: lintr
+  locator: R/library_call_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/library_call_linter.R
+  docs: https://lintr.r-lib.org/reference/library_call_linter.html
+bad:
+- code: library('dplyr', character.only = TRUE)
+good: []
+rules: []

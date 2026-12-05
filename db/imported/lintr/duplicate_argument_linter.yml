@@ -1,0 +1,31 @@
+id: lintr.duplicate_argument
+title: Duplicate argument linter
+category: correctness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- correctness
+- common_mistakes
+- configurable
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "Check for duplicate arguments in function calls. Some cases are run-time errors\n(e.g. `mean(x\
+  \ = 1:5, x = 2:3)`), otherwise this linter is used to discourage\n explicitly providing duplicate names\
+  \ to objects (e.g. `c(a = 1, a = 2)`).\n Duplicate-named objects are hard to work with programmatically\
+  \ and\n should typically be avoided."
+sources:
+- ref: lintr
+  locator: R/duplicate_argument_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/duplicate_argument_linter.R
+  docs: https://lintr.r-lib.org/reference/duplicate_argument_linter.html
+bad:
+- code: list(x = 1, x = 2)
+- code: fun(arg = 1, arg = 2)
+good:
+- code: list(x = 1, x = 2)
+  note: 'lintr configuration: duplicate_argument_linter(except = "list")'
+- code: df %>% dplyr::mutate(x = a + b, x = x + d)
+rules: []

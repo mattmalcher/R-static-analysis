@@ -1,0 +1,341 @@
+# Curated practices for analysis scripts, notebooks and pipelines.
+# All code is original.
+
+- id: repro.setwd-in-script
+  title: Don't `setwd()` in analysis scripts; use project-relative paths
+  category: reproducibility
+  contexts: [analysis]
+  tags: [paths, portability]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    A `setwd()` with a path from your machine fails on everyone else's and
+    on the server that runs the job. Work in a project (RStudio project,
+    Git repo root) and build paths relative to it with `here::here()` or
+    plain relative paths.
+  sources:
+    - ref: bryan-project-workflow
+      locator: "'Hard-wired absolute paths', setwd()"
+    - ref: fertile
+      locator: "has_no_absolute_paths / path checks"
+      url: https://github.com/baumer-lab/fertile
+  evidence:
+    - url: https://github.com/baumer-lab/fertile/issues/30
+      note: "Remedies for external paths"
+  bad:
+    - path: analysis/01-clean.R
+      code: |
+        setwd("C:/Users/jsmith/Documents/projects/sales")
+        sales <- read.csv("data/sales.csv")
+    - path: analysis/01-clean.R
+      code: |
+        setwd("~/Dropbox/thesis/analysis")
+  good:
+    - path: analysis/01-clean.R
+      code: |
+        sales <- read.csv(here::here("data", "sales.csv"))
+    - path: analysis/01-clean.R
+      code: |
+        sales <- read.csv("data/sales.csv")
+
+- id: repro.absolute-path
+  title: Avoid absolute, user-specific file paths
+  category: reproducibility
+  contexts: [analysis, shiny]
+  tags: [paths, portability]
+  severity: medium
+  semgrep_feasibility: high
+  feasibility_note: >
+    String literals that look like `C:/`, `/Users/`, `/home/` or `~/` are
+    easy to match with a regex; generic Unix roots such as `/srv/` or
+    `/data/` may be intentional on servers and are left to the user.
+  rationale: >
+    Paths like `C:/Users/me/...` or `/Users/me/...` tie the analysis to one
+    person's machine. Keep inputs inside the project and use relative paths
+    or `here::here()`; put genuinely external locations in configuration
+    (`config::get()`, an environment variable).
+  sources:
+    - ref: bryan-project-workflow
+      locator: "'Hard-wired absolute paths'"
+    - ref: fertile
+      locator: "R/checks.R has_no_absolute_paths()"
+    - ref: lintr
+      locator: "absolute_path_linter"
+      url: https://lintr.r-lib.org/reference/absolute_path_linter.html
+  bad:
+    - path: analysis/02-model.R
+      code: |
+        df <- readr::read_csv("C:/Users/jsmith/OneDrive/data/survey.csv")
+    - path: analysis/02-model.R
+      code: |
+        df <- readRDS("/Users/jsmith/projects/survey/data/clean.rds")
+    - path: analysis/02-model.R
+      code: |
+        ggplot2::ggsave("/home/jsmith/figures/fig1.png")
+  good:
+    - path: analysis/02-model.R
+      code: |
+        df <- readr::read_csv(here::here("data", "survey.csv"))
+    - path: analysis/02-model.R
+      code: |
+        df <- readRDS(file.path(Sys.getenv("SURVEY_DATA_DIR"), "clean.rds"))
+
+- id: repro.rm-list-ls
+  title: Don't start scripts with `rm(list = ls())`; restart R instead
+  category: reproducibility
+  contexts: [analysis]
+  tags: [workspace, hidden-state]
+  severity: low
+  semgrep_feasibility: high
+  rationale: >
+    `rm(list = ls())` only deletes user objects; loaded packages, options,
+    the working directory and environment variables survive, so the script
+    still depends on hidden state. It also deletes a collaborator's
+    workspace if they `source()` your script. Run scripts in a fresh R
+    session (restart, `Rscript`, `callr`) and don't save/restore `.RData`.
+  sources:
+    - ref: bryan-project-workflow
+      locator: "'rm(list = ls())'"
+  bad:
+    - path: analysis/00-setup.R
+      code: |
+        rm(list = ls())
+        library(dplyr)
+    - path: analysis/00-setup.R
+      code: |
+        rm(list = ls(all.names = TRUE))
+  good:
+    - path: analysis/00-setup.R
+      code: |
+        library(dplyr)
+    - path: R/cleanup.R
+      note: Removing specific temporary objects is fine.
+      code: |
+        rm(tmp, fit_raw)
+
+- id: repro.install-packages-in-script
+  title: Don't call `install.packages()` from analysis code
+  category: reproducibility
+  contexts: [analysis, shiny]
+  tags: [dependencies, renv]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    Installing from inside a script changes the user's library every time it
+    runs, installs whatever version is current that day, and fails on locked
+    down servers. Declare dependencies instead: an `renv.lock` (restore with
+    `renv::restore()`), a DESCRIPTION file, or a documented setup step.
+  sources:
+    - ref: renv
+      locator: "Introduction to renv (lockfile, restore)"
+    - ref: turing-way
+      locator: "Reproducible environments"
+  bad:
+    - path: analysis/00-setup.R
+      code: |
+        install.packages(c("dplyr", "ggplot2"))
+        library(dplyr)
+    - path: analysis/00-setup.R
+      code: |
+        if (!require("janitor")) install.packages("janitor")
+  good:
+    - path: analysis/00-setup.R
+      code: |
+        renv::restore()
+        library(dplyr)
+
+- id: repro.require-in-script
+  title: Use `library()`, not `require()`, to load packages in scripts
+  category: robustness
+  contexts: [analysis]
+  tags: [dependencies, fail-fast]
+  severity: low
+  semgrep_feasibility: high
+  rationale: >
+    `require()` returns `FALSE` with only a warning when the package is
+    missing, so the script continues and fails later with a confusing
+    "could not find function" error. `library()` fails immediately with a
+    clear message. `require()` (or better `requireNamespace()`) is only for
+    when you test the result.
+  sources:
+    - ref: yihui-require
+      locator: "whole post"
+    - ref: r-pkgs
+      locator: "Dependencies in practice, Package is listed in Suggests"
+      url: https://r-pkgs.org/dependencies-in-practice.html#sec-dependencies-in-suggests-r-code
+  bad:
+    - path: analysis/00-setup.R
+      code: |
+        require(dplyr)
+        require(tidyr)
+  good:
+    - path: analysis/00-setup.R
+      code: |
+        library(dplyr)
+        library(tidyr)
+    - path: analysis/00-setup.R
+      code: |
+        if (requireNamespace("arrow", quietly = TRUE)) {
+          df <- arrow::read_parquet("data/big.parquet")
+        } else {
+          df <- read.csv("data/big.csv")
+        }
+
+- id: repro.attach
+  title: Don't use `attach()`
+  category: robustness
+  contexts: [analysis, package, shiny]
+  tags: [search-path, masking]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    `attach()` copies a data frame onto the search path. Later changes to
+    the data frame are not seen, columns silently mask (or are masked by)
+    objects with the same name, and forgetting `detach()` leaves it attached
+    for the rest of the session. Refer to columns explicitly or use
+    `with()` / data-masking verbs.
+  sources:
+    - ref: google-r-style
+      locator: "Don't use attach()"
+      url: https://google.github.io/styleguide/Rguide.html
+  bad:
+    - code: |
+        attach(survey)
+        fit <- lm(income ~ age)
+  good:
+    - code: |
+        fit <- lm(income ~ age, data = survey)
+    - code: |
+        m <- with(survey, mean(income))
+
+- id: repro.save-workspace
+  title: Save specific objects, not the whole workspace
+  category: reproducibility
+  contexts: [analysis]
+  tags: [workspace, hidden-state]
+  severity: low
+  semgrep_feasibility: high
+  rationale: >
+    `save.image()` writes everything in the global environment, including
+    stale intermediate objects, so results are restored without the code
+    that produced them being re-run. Save the objects you need with
+    `saveRDS()` (and regenerate the rest from code).
+  sources:
+    - ref: bryan-project-workflow
+      locator: "workspace / .RData"
+    - ref: wilson-2017
+      locator: "Software: 'record all steps used to process data'"
+  bad:
+    - path: analysis/03-fit.R
+      code: |
+        save.image("analysis.RData")
+    - path: analysis/03-fit.R
+      code: |
+        save(list = ls(), file = "everything.RData")
+  good:
+    - path: analysis/03-fit.R
+      code: |
+        saveRDS(fit, "output/fit.rds")
+
+- id: repro.modify-raw-data
+  title: Never write over raw input data
+  category: reproducibility
+  contexts: [analysis]
+  tags: [data-management]
+  severity: medium
+  semgrep_feasibility: medium
+  feasibility_note: >
+    We can only see writes whose path literally names a raw-data folder
+    (`raw`, `data-raw`, `input`).
+  rationale: >
+    Raw data is the one thing you cannot regenerate. Treat it as read-only:
+    write cleaned and derived data to a separate folder, so every output can
+    be rebuilt from raw data plus code.
+  sources:
+    - ref: wilson-2017
+      locator: "Data management, 1a: 'Save the raw data'"
+  bad:
+    - path: analysis/01-clean.R
+      code: |
+        survey <- read.csv("data/raw/survey.csv")
+        survey$age[survey$age > 120] <- NA
+        write.csv(survey, "data/raw/survey.csv", row.names = FALSE)
+    - path: analysis/01-clean.R
+      code: |
+        saveRDS(clean, here::here("data-raw", "survey.rds"))
+  good:
+    - path: analysis/01-clean.R
+      code: |
+        survey <- read.csv("data/raw/survey.csv")
+        write.csv(survey, "data/clean/survey.csv", row.names = FALSE)
+
+- id: repro.random-without-seed
+  title: Set a seed before random steps in analyses that report results
+  category: reproducibility
+  contexts: [analysis]
+  tags: [randomness]
+  severity: low
+  semgrep_feasibility: low
+  feasibility_note: >
+    Semgrep works per file and cannot see a seed set in a calling script or
+    by a pipeline tool (targets sets seeds per target). A per-file "random
+    call with no set.seed() earlier" rule is possible but noisy.
+  rationale: >
+    Resampling, train/test splits, imputation and simulation give different
+    numbers on every run unless the RNG is seeded, so published figures
+    cannot be regenerated exactly. Seed once near the top of the script (or
+    per target), and record `RNGkind()` if you change it.
+  sources:
+    - ref: turing-way
+      locator: "Reproducible research (randomness and seeds)"
+    - ref: r-docs
+      locator: "?set.seed"
+  bad:
+    - path: analysis/02-split.R
+      code: |
+        idx <- sample(nrow(df), floor(0.8 * nrow(df)))
+        train <- df[idx, ]
+  good:
+    - path: analysis/02-split.R
+      code: |
+        set.seed(20240115)
+        idx <- sample(nrow(df), floor(0.8 * nrow(df)))
+        train <- df[idx, ]
+
+- id: repro.blanket-suppress-warnings
+  title: Don't silence all warnings or errors around a block of code
+  category: robustness
+  contexts: [analysis, package, shiny]
+  tags: [conditions, silent-failure]
+  severity: low
+  semgrep_feasibility: high
+  feasibility_note: >
+    The call shapes are trivial to match; whether suppressing is justified
+    is not, so rules here are review hints.
+  rationale: >
+    `suppressWarnings()`, `try(silent = TRUE)` and `tryCatch(error =
+    function(e) NULL)` hide every condition, including the ones you did not
+    anticipate (e.g. NAs introduced by coercion that drop real data). Handle
+    the specific condition you expect, check the result, or at least log it.
+  sources:
+    - ref: adv-r
+      locator: "Ch. 8 Conditions, Ignoring conditions ('heavy handed')"
+      url: https://adv-r.hadley.nz/conditions.html#ignoring-conditions
+  bad:
+    - code: |
+        df$amount <- suppressWarnings(as.numeric(df$amount))
+    - code: |
+        res <- tryCatch(fit_model(df), error = function(e) NULL)
+    - code: |
+        try(file.remove(tmp), silent = TRUE)
+  good:
+    - code: |
+        amount <- as.numeric(df$amount)
+        bad <- is.na(amount) & !is.na(df$amount)
+        if (any(bad)) warning(sum(bad), " amounts could not be parsed")
+        df$amount <- amount
+    - code: |
+        res <- tryCatch(fit_model(df), error = function(e) {
+          message("Model failed: ", conditionMessage(e))
+          NULL
+        })

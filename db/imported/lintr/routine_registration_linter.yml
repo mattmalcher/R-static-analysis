@@ -1,0 +1,27 @@
+id: lintr.routine_registration
+title: Identify unregistered native routines
+category: robustness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- best_practices
+- efficiency
+- robustness
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: It is preferable to register routines for efficiency and safety.
+sources:
+- ref: lintr
+  locator: R/routine_registration_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/routine_registration_linter.R
+  docs: https://lintr.r-lib.org/reference/routine_registration_linter.html
+bad:
+- code: .Call("cpp_routine", PACKAGE = "mypkg")
+- code: .Fortran("f_routine", PACKAGE = "mypkg")
+good:
+- code: .Call(cpp_routine)
+- code: .Fortran(f_routine)
+rules: []

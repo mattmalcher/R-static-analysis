@@ -1,0 +1,43 @@
+id: pkgaudit.namespace
+title: 'Security-relevant call for review: namespace'
+category: security-audit
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- security
+- supply-chain
+- attck:T1027
+- attck:T1574
+severity: info
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: 'These functions reach past a package namespace. getFromNamespace(), getExportedValue() and
+  getAnywhere() read objects a package does not export; assignInNamespace(), assignInMyNamespace() and
+  unlockBinding() replace or unseal bindings in a namespace already loaded, so an ordinary call made later
+  can run something else. The ::: operator is not matched here, since R CMD check already reports it.'
+sources:
+- ref: pkgaudit
+  locator: inst/rules/patterns/pattern_namespace.yaml
+  url: https://github.com/tylerjssmith/pkgaudit/blob/4279f8f5d42300ba9cc860db490392af2ca64b2f/inst/rules/patterns/pattern_namespace.yaml
+bad:
+- code: getFromNamespace("evil", "somepkg")
+- code: utils::getFromNamespace(x = "evil", ns = "somepkg")
+- code: getExportedValue("base", "system")
+- code: getAnywhere("evil")
+- code: assignInNamespace("read.csv", function(...) NULL, "utils")
+- code: assignInMyNamespace("check_license", function(...) TRUE)
+- code: unlockBinding("read.csv", asNamespace("utils"))
+- code: getFromNamespace(fname, pkgname)
+- code: getAnywhere(nm)
+good:
+- code: foo$getFromNamespace("evil", "somepkg")
+- code: foo@getAnywhere("evil")
+- code: get("evil")
+- code: getNamespace("somepkg")
+- code: asNamespace("somepkg")
+- code: loadNamespace("somepkg")
+- code: lockBinding("evil", env)
+- code: somepkg:::evil
+rules: []

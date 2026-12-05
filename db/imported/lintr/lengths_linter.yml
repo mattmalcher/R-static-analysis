@@ -1,0 +1,31 @@
+id: lintr.lengths
+title: Require usage of `lengths()` where possible
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- efficiency
+- readability
+- best_practices
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[base::lengths()] is a function that was added to base R in version 3.2.0 to\n  get the length\
+  \ of each element of a list. It is almost always equivalent\n  to `sapply(x, length)`, but faster and\
+  \ more readable.\n\nBe advised of one known case where this does not strictly apply: arrays of lists,\n\
+  \  e.g. `array(list(1, 1, 1, 1:2), dim = c(2L, 2L))`, where `lengths()`\n  will retain the shape of\
+  \ its input where `sapply()` will not."
+sources:
+- ref: lintr
+  locator: R/lengths_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/lengths_linter.R
+  docs: https://lintr.r-lib.org/reference/lengths_linter.html
+bad:
+- code: sapply(x, length)
+- code: vapply(x, length, integer(1L))
+- code: purrr::map_int(x, length)
+good:
+- code: lengths(x)
+rules: []

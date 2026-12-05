@@ -1,0 +1,39 @@
+id: lintr.unnecessary_lambda
+title: Block usage of anonymous functions in iteration functions when unnecessary
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- best_practices
+- efficiency
+- readability
+- configurable
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "Using an anonymous function in, e.g., [lapply()] is not always necessary,\n  e.g. `lapply(DF,\
+  \ sum)` is the same as `lapply(DF, function(x) sum(x))` and\n  the former is more readable.\n\nCases\
+  \ like `lapply(x, \\(xi) grep(\"ptn\", xi))` are excluded because, though\n  the anonymous function\
+  \ _can_ be avoided, doing so is not always more\n  readable."
+sources:
+- ref: lintr
+  locator: R/unnecessary_lambda_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/unnecessary_lambda_linter.R
+  docs: https://lintr.r-lib.org/reference/unnecessary_lambda_linter.html
+bad:
+- code: lapply(list(1:3, 2:4), function(xi) sum(xi))
+- code: sapply(x, function(xi) xi == 2)
+- code: sapply(x, function(xi) sum(xi) > 0)
+good:
+- code: lapply(list(1:3, 2:4), sum)
+- code: lapply(x, function(xi) grep("ptn", xi))
+- code: lapply(x, function(xi) data.frame(col = xi))
+- code: sapply(x, function(xi) xi == 2)
+  note: 'lintr configuration: unnecessary_lambda_linter(allow_comparison = TRUE)'
+- code: sapply(x, function(xi) sum(xi) > 0)
+  note: 'lintr configuration: unnecessary_lambda_linter(allow_comparison = TRUE)'
+- code: sapply(x, function(xi) sum(abs(xi)) > 10)
+- code: sapply(x, sum) > 0
+rules: []

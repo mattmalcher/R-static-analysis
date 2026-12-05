@@ -1,0 +1,40 @@
+id: lintr.vector_logic
+title: Enforce usage of scalar logical operators in conditional statements
+category: correctness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- default
+- efficiency
+- best_practices
+- common_mistakes
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "Usage of `&` in conditional statements is error-prone and inefficient.\n  `condition` in `if\
+  \ (condition) expr` must always be of length 1, in which\n  case `&&` is to be preferred. Ditto for\
+  \ `|` vs. `||`.\n\nThis linter covers inputs to `if()` and `while()` conditions and to\n  [testthat::expect_true()]\
+  \ and [testthat::expect_false()].\n\nNote that because `&` and `|` are generics, it is possible that\n\
+  \  `&&` / `||` are not perfect substitutes because `&` is doing\n  method dispatch in an incompatible\
+  \ way.\n\nMoreover, be wary of code that may have side effects, most commonly\n  assignments. Consider\
+  \ `if ((a <- foo(x)) | (b <- bar(y))) { ... }`\n  vs. `if ((a <- foo(x)) || (b <- bar(y))) { ... }`.\
+  \ Because `||` exits\n  early, if `a` is `TRUE`,  the second condition will never be evaluated\n  and\
+  \ `b` will not be assigned. Such usage is not allowed by the Tidyverse\n  style guide, and the code\
+  \ can easily be refactored by pulling the\n  assignment outside the condition, so using `||` is still\
+  \ preferable."
+sources:
+- ref: lintr
+  locator: R/vector_logic_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/vector_logic_linter.R
+  docs: https://lintr.r-lib.org/reference/vector_logic_linter.html
+bad:
+- code: if (TRUE & FALSE) 1
+- code: if (TRUE && (TRUE | FALSE)) 4
+- code: filter(x, A && B)
+good:
+- code: if (TRUE && FALSE) 1
+- code: if (TRUE && (TRUE || FALSE)) 4
+- code: filter(x, A & B)
+rules: []

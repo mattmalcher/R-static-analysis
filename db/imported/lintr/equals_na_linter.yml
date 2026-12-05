@@ -1,0 +1,31 @@
+id: lintr.equals_na
+title: Equality check with NA linter
+category: correctness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- robustness
+- correctness
+- common_mistakes
+- default
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: 'Check for `x == NA`, `x != NA` and `x %in% NA`. Such usage is almost surely incorrect --
+
+  checks for missing values should be done with [is.na()].'
+sources:
+- ref: lintr
+  locator: R/equals_na_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/equals_na_linter.R
+  docs: https://lintr.r-lib.org/reference/equals_na_linter.html
+bad:
+- code: x == NA
+- code: x != NA
+- code: x %in% NA
+good:
+- code: is.na(x)
+- code: '!is.na(x)'
+rules: []

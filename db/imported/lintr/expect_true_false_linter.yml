@@ -1,0 +1,28 @@
+id: lintr.expect_true_false
+title: Require usage of `expect_true(x)` over `expect_equal(x, TRUE)`
+category: testing
+contexts:
+- package
+tags:
+- package_development
+- best_practices
+- readability
+- pkg_testthat
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[testthat::expect_true()] and [testthat::expect_false()] exist specifically\n  for testing\
+  \ the `TRUE`/`FALSE` value of an object.\n  [testthat::expect_equal()] and [testthat::expect_identical()]\
+  \ can also be\n  used for such tests, but it is better to use the tailored function instead."
+sources:
+- ref: lintr
+  locator: R/expect_true_false_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/expect_true_false_linter.R
+  docs: https://lintr.r-lib.org/reference/expect_true_false_linter.html
+bad:
+- code: expect_equal(x, TRUE)
+- code: expect_equal(x, FALSE)
+good:
+- code: expect_true(x)
+- code: expect_false(x)
+rules: []

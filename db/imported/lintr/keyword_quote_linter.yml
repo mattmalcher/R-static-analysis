@@ -1,0 +1,34 @@
+id: lintr.keyword_quote
+title: Block unnecessary quoting in calls
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- readability
+- consistency
+- style
+severity: low
+semgrep_feasibility: none
+provenance: imported
+rationale: "Any valid symbol can be used as a keyword argument to an R function call.\n  Sometimes, it\
+  \ is necessary to quote (or backtick) an argument that is\n  not an otherwise valid symbol (e.g. creating\
+  \ a vector whose names have\n  spaces); besides this edge case, quoting should not be done.\n\nThe most\
+  \ common source of violation for this is creating named vectors,\n  lists, or data.frame-alikes, but\
+  \ it can be observed in other calls as well.\n\nSimilar reasoning applies to extractions with `$` or\
+  \ `@`."
+sources:
+- ref: lintr
+  locator: R/keyword_quote_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/keyword_quote_linter.R
+  docs: https://lintr.r-lib.org/reference/keyword_quote_linter.html
+bad:
+- code: data.frame("a" = 1)
+- code: data.frame(`a` = 1)
+- code: my_list$"key"
+- code: s4obj@"key"
+good:
+- code: data.frame(`a b` = 1)
+- code: my_list$`a b`
+rules: []
