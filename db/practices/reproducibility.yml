@@ -79,6 +79,9 @@
     - path: analysis/02-model.R
       code: |
         df <- readRDS(file.path(Sys.getenv("SURVEY_DATA_DIR"), "clean.rds"))
+    - code: |
+        escaped <- gsub("([\\\\\"])", "\\\\\\1", x)
+      note: Regex strings full of backslashes are not paths (seen in httr2, usethis, shiny).
 
 - id: repro.rm-list-ls
   title: Don't start scripts with `rm(list = ls())`; restart R instead

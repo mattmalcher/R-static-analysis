@@ -430,7 +430,7 @@
       locator: "'::: should not be used to access undocumented/internal objects in base packages'"
     - ref: r-pkgs
       locator: "Dependencies in practice, Exports"
-      url: https://r-pkgs.org/dependencies-in-practice.html#sec-dependencies-exports
+      url: https://r-pkgs.org/dependencies-in-practice.html#exports
   bad:
     - path: R/utils.R
       code: |

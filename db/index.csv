@@ -1,6 +1,6 @@
 id,title,category,contexts,severity,semgrep_feasibility,provenance,n_bad,n_good,sources,file
-correct.class-equals,Use `inherits()` / `is.*()` instead of comparing `class(x)` with `==`,correctness,analysis package shiny,medium,high,curated,3,3,lintr r-news-4.2,db/practices/correctness.yml
-correct.data-masking-ambiguity,Disambiguate columns and variables of the same name in dplyr verbs,correctness,analysis package shiny,high,medium,curated,1,1,dplyr-programming lintr-issues,db/practices/correctness.yml
+correct.class-equals,Use `inherits()` / `is.*()` instead of comparing `class(x)` with `==`,correctness,analysis package shiny,medium,high,curated,3,4,lintr r-news-4.2,db/practices/correctness.yml
+correct.data-masking-ambiguity,Disambiguate columns and variables of the same name in dplyr verbs,correctness,analysis package shiny,high,medium,curated,1,2,dplyr-programming lintr-issues,db/practices/correctness.yml
 correct.factor-to-numeric,"Convert factors to numbers via their levels, not `as.numeric(f)`",correctness,analysis,high,low,curated,2,2,r-faq,db/practices/correctness.yml
 correct.float-equality,Don't compare floating-point results with `==`,correctness,analysis package shiny,medium,medium,curated,2,3,r-faq,db/practices/correctness.yml
 correct.ifelse-drops-class,Use `dplyr::if_else()` / `data.table::fifelse()` when the result should keep its class,correctness,analysis package shiny,medium,low,curated,1,1,r-docs,db/practices/correctness.yml
@@ -117,7 +117,7 @@ lintr.vector_logic,Enforce usage of scalar logical operators in conditional stat
 lintr.which_grepl,Require usage of grep over which(grepl(.)),performance,package analysis shiny,medium,unassessed,imported,1,1,lintr,db/imported/lintr/which_grepl_linter.yml
 lintr.whitespace,Whitespace linter,style,package analysis shiny,low,none,imported,1,1,lintr,db/imported/lintr/whitespace_linter.yml
 lintr.yoda_test,"Block obvious ""yoda tests""",testing,package,medium,unassessed,imported,2,2,lintr,db/imported/lintr/yoda_test_linter.yml
-perf.grow-in-loop,Don't grow vectors or data frames inside a loop,performance,analysis package shiny,medium,high,curated,3,3,adv-r lintr-issues r-inferno,db/practices/correctness.yml
+perf.grow-in-loop,Don't grow vectors or data frames inside a loop,performance,analysis package shiny,medium,high,curated,3,4,adv-r lintr-issues r-inferno,db/practices/correctness.yml
 pkg.debug-calls-left-in,"Remove `browser()`, `debug()` and `debugonce()` before committing",package,package shiny analysis,medium,high,curated,2,1,lintr,db/practices/package.yml
 pkg.global-state-not-restored,"Restore options, par, working directory, env vars and locale you change",package,package,medium,medium,curated,4,4,adv-r r-pkgs,db/practices/package.yml
 pkg.installed-packages-check,Don't use `installed.packages()` to test whether a package is available,performance,package analysis shiny,low,high,curated,2,2,r-docs r-pkgs,db/practices/package.yml
@@ -157,7 +157,7 @@ pkgaudit.system,Security-relevant call for review: system,security-audit,package
 pkgaudit.system_callr,Security-relevant call for review: system_callr,security-audit,package analysis shiny,info,unassessed,imported,14,5,pkgaudit,db/imported/pkgaudit/system_callr.yml
 pkgaudit.system_processx,Security-relevant call for review: system_processx,security-audit,package analysis shiny,info,unassessed,imported,4,7,pkgaudit,db/imported/pkgaudit/system_processx.yml
 pkgaudit.system_sys,Security-relevant call for review: system_sys,security-audit,package analysis shiny,info,unassessed,imported,8,4,pkgaudit,db/imported/pkgaudit/system_sys.yml
-repro.absolute-path,"Avoid absolute, user-specific file paths",reproducibility,analysis shiny,medium,high,curated,3,2,bryan-project-workflow fertile lintr,db/practices/reproducibility.yml
+repro.absolute-path,"Avoid absolute, user-specific file paths",reproducibility,analysis shiny,medium,high,curated,3,3,bryan-project-workflow fertile lintr,db/practices/reproducibility.yml
 repro.attach,Don't use `attach()`,robustness,analysis package shiny,medium,high,curated,1,2,google-r-style,db/practices/reproducibility.yml
 repro.blanket-suppress-warnings,Don't silence all warnings or errors around a block of code,robustness,analysis package shiny,low,high,curated,3,2,adv-r,db/practices/reproducibility.yml
 repro.install-packages-in-script,Don't call `install.packages()` from analysis code,reproducibility,analysis shiny,medium,high,curated,2,1,renv turing-way,db/practices/reproducibility.yml
@@ -169,8 +169,8 @@ repro.save-workspace,"Save specific objects, not the whole workspace",reproducib
 repro.setwd-in-script,Don't `setwd()` in analysis scripts; use project-relative paths,reproducibility,analysis,medium,high,curated,2,2,bryan-project-workflow fertile,db/practices/reproducibility.yml
 security.deserialize-untrusted,Don't `readRDS()` / `load()` data from untrusted sources,security,shiny analysis package,high,medium,curated,3,2,cve-2024-27322 pkgaudit,db/practices/security.yml
 security.eval-parse-text,Avoid `eval(parse(text = ...))` to look up or build objects,security,analysis package shiny,medium,high,curated,3,3,mastering-shiny r-faq,db/practices/security.yml
-security.hardcoded-credentials,"Don't put passwords, tokens or API keys in source code",security,shiny analysis package,high,medium,curated,3,3,mastering-shiny owasp-top10,db/practices/security.yml
-security.plain-http-download,"Fetch data over HTTPS, not HTTP",security,analysis package shiny,low,high,curated,2,2,owasp-top10 pkgaudit,db/practices/security.yml
+security.hardcoded-credentials,"Don't put passwords, tokens or API keys in source code",security,shiny analysis package,high,medium,curated,3,4,mastering-shiny owasp-top10,db/practices/security.yml
+security.plain-http-download,"Fetch data over HTTPS, not HTTP",security,analysis package shiny,low,high,curated,2,3,owasp-top10 pkgaudit,db/practices/security.yml
 security.shell-command-from-string,Don't run shell commands assembled from strings,security,shiny analysis package,high,high,curated,3,3,owasp-top10 pkgaudit,db/practices/security.yml
 security.source-remote-code,Don't `source()` code from a URL,security,analysis package shiny,high,high,curated,3,2,pkgaudit turing-way,db/practices/security.yml
 security.sql-string-building,Don't build SQL by pasting values into strings; use parameters,security,shiny analysis package,high,high,curated,4,4,mastering-shiny owasp-top10 posit-sql-safely,db/practices/security.yml
@@ -187,7 +187,7 @@ shiny.observe-to-derive-value,"Use `reactive()` to derive values, not `observe()
 shiny.output-defined-in-observer,"Don't define outputs, reactives or observers inside an observer",shiny,shiny,medium,high,curated,3,2,mastering-shiny posit-skills-shiny shiny-devcon-reactivity,db/practices/shiny.yml
 shiny.prefer-observeEvent,Prefer `observeEvent()` / `bindEvent()` over bare `observe()`,shiny,shiny,info,high,curated,1,1,mastering-shiny,db/practices/shiny.yml
 shiny.string-code-from-input,Don't build model formulas or `aes_string()` mappings from raw inputs,security,shiny,high,medium,curated,2,2,mastering-shiny,db/practices/shiny.yml
-shiny.superassign-in-server,Don't use `<<-` inside a Shiny server to keep state,shiny,shiny,high,high,curated,2,2,mastering-shiny posit-skills-shiny shiny-scoping,db/practices/shiny.yml
+shiny.superassign-in-server,Don't use `<<-` inside a Shiny server to keep state,shiny,shiny,high,high,curated,2,3,mastering-shiny posit-skills-shiny shiny-scoping,db/practices/shiny.yml
 shiny.unvalidated-input-lookup,Check that a client-supplied input is in the allowed set before using it as a key,security,shiny,high,medium,curated,2,2,mastering-shiny owasp-top10,db/practices/shiny.yml
 shiny.upload-original-filename,Don't build server paths from an upload's client-supplied `name`,security,shiny,high,high,curated,2,2,mastering-shiny owasp-top10,db/practices/shiny.yml
 shiny.upload-without-req,Guard uploaded-file reads with `req(input$file)`,shiny,shiny,low,medium,curated,1,1,mastering-shiny,db/practices/shiny.yml

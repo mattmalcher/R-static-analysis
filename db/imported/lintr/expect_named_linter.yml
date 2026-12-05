@@ -18,7 +18,7 @@ sources:
 - ref: lintr
   locator: R/expect_named_linter.R (@examples)
   url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/expect_named_linter.R
-  docs: https://lintr.r-lib.org/reference/expect_named_linter.html
+  docs: https://lintr.r-lib.org/dev/reference/expect_named_linter.html
 bad:
 - code: expect_equal(names(x), "a")
 good:

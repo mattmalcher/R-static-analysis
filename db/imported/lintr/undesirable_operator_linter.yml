@@ -20,7 +20,7 @@ sources:
 - ref: lintr
   locator: R/undesirable_operator_linter.R (@examples)
   url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/undesirable_operator_linter.R
-  docs: https://lintr.r-lib.org/reference/undesirable_operator_linter.html
+  docs: https://lintr.r-lib.org/dev/reference/undesirable_operator_linter.html
 bad:
 - code: a <<- log(10)
 - code: mtcars$wt

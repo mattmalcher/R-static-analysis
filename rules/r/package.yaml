@@ -56,8 +56,16 @@ rules:
       - pattern-not-inside: |
           function(...) { ...; on.exit(...); ... }
       - pattern-not-inside: $OLD <- $SETTER(...)
+      - pattern-not-inside: on.exit(...)
+      - pattern-not-inside: tryCatch(..., finally = $F)
+      # plotting parameters inside a Shiny plot render are scoped to that render
+      - pattern-not-inside: renderPlot(...)
+      - pattern-not-inside: shiny::renderPlot(...)
+      # restoring a saved value, or reading one
       - pattern-not: options($NAME)
       - pattern-not: options("...")
+      - pattern-not: par($OP)
+      - pattern-not: graphics::par($OP)
       - pattern-not: par("...")
     metadata:
       category: package
@@ -110,22 +118,30 @@ rules:
       tools::R_user_dir().
     paths:
       include: ["**/R/**"]
-    patterns:
-      - pattern-either:
-          - pattern: $WRITE($OBJ, "$PATH", ...)
-          - pattern: $WRITE(..., file = "$PATH", ...)
-          - patterns:
-              - pattern: $WRITE($OBJ, $DEST, ...)
-              - metavariable-pattern:
-                  metavariable: $DEST
-                  pattern-either:
-                    - pattern: file.path("~", ...)
-                    - pattern: path.expand(...)
-                    - pattern: fs::path_home(...)
-                    - pattern: Sys.getenv("HOME")
-      - metavariable-regex:
-          metavariable: $WRITE
-          regex: ^((utils|readr|data\.table|base|arrow|writexl)::)?(write\.csv|write\.csv2|write\.table|write_csv|write_tsv|write_rds|fwrite|saveRDS|save|writeLines|cat|write_parquet|write_xlsx|sink|png|pdf|ggsave)$
+    pattern-either:
+      # writers whose second argument is the destination
+      - patterns:
+          - pattern-either:
+              - pattern: $WRITE($OBJ, "$PATH", ...)
+              - pattern: $WRITE(..., file = "$PATH", ...)
+              - patterns:
+                  - pattern: $WRITE($OBJ, $DEST, ...)
+                  - metavariable-pattern:
+                      metavariable: $DEST
+                      pattern-either:
+                        - pattern: file.path("~", ...)
+                        - pattern: path.expand(...)
+                        - pattern: fs::path_home(...)
+                        - pattern: Sys.getenv("HOME")
+          - metavariable-regex:
+              metavariable: $WRITE
+              regex: ^((utils|readr|data\.table|base|arrow|writexl)::)?(write\.csv|write\.csv2|write\.table|write_csv|write_tsv|write_rds|fwrite|saveRDS|writeLines|write_parquet|write_xlsx)$
+      # devices and ggsave take the destination first
+      - patterns:
+          - pattern: $DEV("$PATH", ...)
+          - metavariable-regex:
+              metavariable: $DEV
+              regex: ^((grDevices|ggplot2|base)::)?(png|pdf|jpeg|svg|sink|ggsave)$
     metadata:
       category: package
       confidence: MEDIUM
@@ -139,13 +155,17 @@ rules:
       the value instead, or keep state in a package-level environment.
     paths:
       include: ["**/R/**"]
-    pattern-either:
-      - pattern: assign(..., envir = .GlobalEnv, ...)
-      - pattern: assign(..., envir = globalenv(), ...)
-      - pattern: assign(..., pos = 1, ...)
-      - pattern: .GlobalEnv$$X <- $V
-      - pattern: globalenv()$$X <- $V
-      - pattern: .GlobalEnv[[$K]] <- $V
+    patterns:
+      - pattern-either:
+          - pattern: assign(..., envir = .GlobalEnv, ...)
+          - pattern: assign(..., envir = globalenv(), ...)
+          - pattern: assign(..., pos = 1, ...)
+          - pattern: .GlobalEnv$$X <- $V
+          - pattern: globalenv()$$X <- $V
+          - pattern: .GlobalEnv[[$K]] <- $V
+      # saving/restoring the RNG state is the accepted exception
+      - pattern-not: .GlobalEnv$.Random.seed <- $V
+      - pattern-not: assign(".Random.seed", ...)
     metadata:
       category: package
       confidence: HIGH
@@ -289,6 +309,32 @@ rules:
       - metavariable-regex:
           metavariable: $PATH
           regex: ^(?!/)(?!.*tempdir)
+      # the test has already moved into a temporary directory
+      - pattern-not-inside: |
+          withr::local_dir(...)
+          ...
+      - pattern-not-inside: |
+          local_dir(...)
+          ...
+      - pattern-not-inside: |
+          usethis::local_project(...)
+          ...
+      - pattern-not-inside: |
+          local_project(...)
+          ...
+      - pattern-not-inside: |
+          local_test_project(...)
+          ...
+      - pattern-not-inside: |
+          create_local_project(...)
+          ...
+      - pattern-not-inside: |
+          create_local_package(...)
+          ...
+      - pattern-not-inside: withr::with_dir(...)
+      - pattern-not-inside: with_dir(...)
+      - pattern-not-inside: withr::with_tempdir(...)
+      - pattern-not-inside: with_tempdir(...)
     metadata:
       category: testing
       confidence: LOW

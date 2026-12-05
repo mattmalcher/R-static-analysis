@@ -23,7 +23,7 @@ rules:
       - pattern: '"$PATH"'
       - metavariable-regex:
           metavariable: $PATH
-          regex: ^([A-Za-z]:[\\/]|\\\\\\\\|/Users/|/home/|~/|/mnt/[a-z]/|/Volumes/)
+          regex: ^([A-Za-z]:(/|\\\\)[A-Za-z0-9_ .-]|/Users/|/home/|~/|/mnt/[a-z]/|/Volumes/)
     metadata:
       category: reproducibility
       confidence: MEDIUM
@@ -124,6 +124,10 @@ rules:
   - id: r-write-to-raw-data
     languages: [r]
     severity: WARNING
+    paths:
+      # In packages, data-raw/ holds the scripts that (re)build data; writing
+      # there from those scripts is the convention (usethis::use_data_raw()).
+      exclude: ["**/data-raw/**"]
     message: >-
       This writes into what looks like a raw-data folder. Treat raw data as read-only and
       write derived data elsewhere so every output can be rebuilt.

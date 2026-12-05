@@ -52,11 +52,6 @@ def run_semgrep(rules_dir: Path, corpus: Path) -> dict:
     return json.loads(out.stdout)
 
 
-def short_id(check_id: str) -> str:
-    # Semgrep prefixes rule ids with the config path's dotted directories.
-    return check_id.rsplit(".", 1)[-1] if check_id.count(".") and "r." not in check_id else check_id
-
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", type=Path, default=ROOT / ".corpus")

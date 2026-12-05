@@ -63,6 +63,19 @@
             i
           }
         }
+    - path: app.R
+      note: >-
+        Found while scanning rstudio/shiny-examples (111-insert-ui): `<<-` to a variable
+        created inside server() is per-session state and is the documented insertUI idiom.
+      code: |
+        server <- function(input, output, session) {
+          inserted <- c()
+          observeEvent(input$add, {
+            id <- paste0("txt", input$add)
+            insertUI("#placeholder", ui = tags$div(id = id))
+            inserted <<- c(id, inserted)
+          })
+        }
 
 - id: shiny.observe-to-derive-value
   title: Use `reactive()` to derive values, not `observe()` + `reactiveValues()`

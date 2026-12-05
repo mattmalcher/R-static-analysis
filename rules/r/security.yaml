@@ -83,6 +83,9 @@ rules:
   - id: r-hardcoded-credential
     languages: [r]
     severity: ERROR
+    paths:
+      # Test suites legitimately use dummy secrets.
+      exclude: ["**/tests/**", "**/test/**"]
     message: >-
       A literal secret is passed to a credential argument. Secrets in code end up in
       version control and cannot be rotated without a code change. Read them at run
@@ -95,14 +98,17 @@ rules:
               regex: (?i)^(password|passwd|pwd|pass|secret|client_secret|token|access_token|auth_token|api_key|apikey|key_secret|access_key|secret_key)$
           - metavariable-regex:
               metavariable: $SECRET
-              regex: ^.{4,}$
+              # at least 6 chars, and not an obvious placeholder
+              regex: (?i)^(?!(x+|\*+|changeme|change_me|password|secret|token|your[_ -].*|<.*>|\{.*\}|\$\{.*\}|dummy.*|fake.*|test.*|example.*|character|numeric|integer|logical|list|function|environment|ANY|NULL)$).{6,}$
       - patterns:
           - pattern: Sys.setenv(..., $VAR = "$SECRET", ...)
           - metavariable-regex:
               metavariable: $VAR
               regex: (?i).*(KEY|TOKEN|SECRET|PASSWORD|PASSWD|PWD|_PAT)$
       - patterns:
-          - pattern: '"$HDR"'
+          - pattern-either:
+              - pattern: '$F(..., Authorization = "$HDR", ...)'
+              - pattern: '$F(..., "Authorization" = "$HDR", ...)'
           - metavariable-regex:
               metavariable: $HDR
               regex: ^(Bearer|Basic|token)\s+[A-Za-z0-9_\-\.=]{8,}$
@@ -210,6 +216,9 @@ rules:
   - id: r-plain-http-fetch
     languages: [r]
     severity: INFO
+    paths:
+      # Test suites build requests to dummy hosts without fetching them.
+      exclude: ["**/tests/**"]
     message: >-
       Data is fetched over plain HTTP, which can be read and modified in transit. Use the
       https:// URL if the provider offers one.
@@ -217,7 +226,8 @@ rules:
       - pattern: $FETCH(..., "$URL", ...)
       - metavariable-regex:
           metavariable: $URL
-          regex: ^http://(?!(localhost|127\.0\.0\.1)([:/]|$))
+          # skip loopback and RFC 2606 / 6761 reserved example domains
+          regex: ^http://(?!(localhost|127\.0\.0\.1|\[::1\]|([a-z0-9-]+\.)*example\.(com|org|net)|[^/]*\.(test|example|invalid|localhost))([:/]|$))
       - metavariable-regex:
           metavariable: $FETCH
           regex: ^((utils|readr|data\.table|vroom|httr|httr2|curl|jsonlite|xml2|rvest|base)::)?(download\.file|read\.csv|read\.csv2|read\.table|read\.delim|read_csv|read_tsv|read_delim|fread|vroom|GET|POST|request|curl_download|curl_fetch_memory|fromJSON|read_json|read_xml|read_html|url|readLines|readRDS|source)$

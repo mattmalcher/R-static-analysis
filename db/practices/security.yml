@@ -171,6 +171,10 @@
                               pwd = keyring::key_get("warehouse"))
     - code: |
         resp <- httr::GET(url, httr::add_headers(Authorization = paste("Bearer", Sys.getenv("GITHUB_PAT"))))
+    - path: app.R
+      code: |
+        ui <- fluidPage(titlePanel("Basic DataTable"))
+      note: Text that merely starts with "Basic"/"Bearer" is not an auth header (seen in shiny-examples).
 
 - id: security.deserialize-untrusted
   title: Don't `readRDS()` / `load()` data from untrusted sources
@@ -302,12 +306,15 @@
       locator: "inst/rules/patterns/pattern_download_file.yaml"
   bad:
     - code: |
-        download.file("http://example.org/data/2024.csv", "data/raw/2024.csv")
+        download.file("http://opendata.mycity.gov/data/2024.csv", "data/raw/2024.csv")
     - code: |
-        df <- read.csv("http://example.org/data/2024.csv")
+        df <- read.csv("http://opendata.mycity.gov/data/2024.csv")
   good:
     - code: |
-        download.file("https://example.org/data/2024.csv", "data/raw/2024.csv")
+        download.file("https://opendata.mycity.gov/data/2024.csv", "data/raw/2024.csv")
+    - code: |
+        req <- httr2::request("http://example.com")
+      note: Reserved example domains (RFC 2606) in tests and docs are not real fetches.
     - code: |
         ns <- "http://www.w3.org/2000/svg"
       note: An http URI used as an identifier, not fetched.

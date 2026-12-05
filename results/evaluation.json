@@ -5,13 +5,13 @@
    "primary": {
     "counts": {
      "TP": 3,
-     "TN": 2
+     "TN": 3
     },
     "entries": {
      "repro.absolute-path": {
       "counts": {
        "TP": 3,
-       "TN": 2
+       "TN": 3
       },
       "wrong": []
      }
@@ -147,13 +147,13 @@
    "primary": {
     "counts": {
      "TP": 3,
-     "TN": 3
+     "TN": 4
     },
     "entries": {
      "correct.class-equals": {
       "counts": {
        "TP": 3,
-       "TN": 3
+       "TN": 4
       },
       "wrong": []
      }
@@ -411,13 +411,13 @@
    "primary": {
     "counts": {
      "TP": 3,
-     "TN": 3
+     "TN": 4
     },
     "entries": {
      "perf.grow-in-loop": {
       "counts": {
        "TP": 3,
-       "TN": 3
+       "TN": 4
       },
       "wrong": []
      }
@@ -434,13 +434,13 @@
    "primary": {
     "counts": {
      "TP": 3,
-     "TN": 3
+     "TN": 4
     },
     "entries": {
      "security.hardcoded-credentials": {
       "counts": {
        "TP": 3,
-       "TN": 3
+       "TN": 4
       },
       "wrong": []
      }
@@ -749,13 +749,13 @@
    "primary": {
     "counts": {
      "TP": 2,
-     "TN": 2
+     "TN": 3
     },
     "entries": {
      "security.plain-http-download": {
       "counts": {
        "TP": 2,
-       "TN": 2
+       "TN": 3
       },
       "wrong": []
      }
@@ -807,12 +807,7 @@
      }
     }
    },
-   "cross_hits": [
-    {
-     "snippet": "security.deserialize-untrusted/bad-2",
-     "kind": "bad"
-    }
-   ]
+   "cross_hits": []
   },
   "r-quit-in-package-or-app": {
    "file": "rules/r/package.yaml",
@@ -934,13 +929,13 @@
    "primary": {
     "counts": {
      "TP": 1,
-     "TN": 1
+     "TN": 2
     },
     "entries": {
      "correct.data-masking-ambiguity": {
       "counts": {
        "TP": 1,
-       "TN": 1
+       "TN": 2
       },
       "wrong": []
      }
@@ -971,20 +966,26 @@
    },
    "related": {
     "counts": {
-     "TP": 4,
-     "FN": 2,
+     "TP": 3,
+     "FN": 3,
      "TN": 6
     },
     "entries": {
      "lintr.seq": {
       "counts": {
-       "TP": 4,
-       "FN": 2,
+       "TP": 3,
+       "FN": 3,
        "TN": 6
       },
       "wrong": [
        {
         "snippet": "lintr.seq/bad-2",
+        "outcome": "FN",
+        "known": false,
+        "reason": null
+       },
+       {
+        "snippet": "lintr.seq/bad-5",
         "outcome": "FN",
         "known": false,
         "reason": null
@@ -1323,13 +1324,13 @@
    "primary": {
     "counts": {
      "TP": 2,
-     "TN": 2
+     "TN": 3
     },
     "entries": {
      "shiny.superassign-in-server": {
       "counts": {
        "TP": 2,
-       "TN": 2
+       "TN": 3
       },
       "wrong": []
      }
@@ -1716,5 +1717,5 @@
   }
  },
  "parse_failures": [],
- "n_snippets": 1078
+ "n_snippets": 1085
 }

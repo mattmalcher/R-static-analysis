@@ -3,16 +3,13 @@ rules:
     languages: [r]
     severity: WARNING
     message: >-
-      `1:$LEN(...)` is c(1, 0) when the object is empty, so the loop runs over indices that
-      don't exist. Use seq_along(x) or seq_len(n).
+      `1:$LEN(...)` (and `seq($LEN(...))`) gives c(1, 0) when the object is empty, so the
+      loop runs over indices that don't exist. Use seq_along(x) or seq_len(n).
     patterns:
+      # seq_len(length(x)) is correct, just verbose, so it is left to lintr.
       - pattern-either:
           - pattern: 1:$LEN(...)
           - pattern: seq($LEN(...))
-          - pattern: seq_len($LEN(...))
-      - pattern-not: seq_len(nrow(...))
-      - pattern-not: seq_len(ncol(...))
-      - pattern-not: seq_len(n())
       - metavariable-regex:
           metavariable: $LEN
           regex: ^(length|nrow|ncol|NROW|NCOL|n|lengths|nchar)$
@@ -58,7 +55,6 @@ rules:
       - pattern: $C %in% class($X)
       - pattern: is.element($C, class($X))
       - pattern: class($X)[1] == $C
-      - pattern: identical(class($X), $C)
     metadata:
       category: correctness
       confidence: HIGH
@@ -134,6 +130,9 @@ rules:
   - id: r-self-comparison
     languages: [r]
     severity: ERROR
+    options:
+      # Without this, `state <- "a"; state != "a"` counts as a self-comparison.
+      constant_propagation: false
     message: >-
       `$X` is compared with itself. Inside dplyr verbs this usually means a function
       argument is shadowed by a column of the same name, so the filter keeps every row.
@@ -145,6 +144,9 @@ rules:
       - metavariable-regex:
           metavariable: $X
           regex: ^[A-Za-z.][A-Za-z0-9._]*$
+      # join_by(a == a) joins on a column with the same name in both tables
+      - pattern-not-inside: join_by(...)
+      - pattern-not-inside: dplyr::join_by(...)
     metadata:
       category: correctness
       confidence: HIGH
@@ -152,7 +154,7 @@ rules:
 
   - id: r-grow-in-loop
     languages: [r]
-    severity: WARNING
+    severity: INFO
     message: >-
       `$X` is grown inside a loop, which copies it on every iteration (quadratic time).
       Pre-allocate, or build a list and combine once (lapply + do.call(rbind) /
@@ -167,7 +169,6 @@ rules:
           - pattern: $X <- bind_rows($X, ...)
           - pattern: $X <- rbindlist(list($X, ...))
           - pattern: $X <- data.table::rbindlist(list($X, ...))
-          - pattern: $X <- paste0($X, ...)
       - pattern-either:
           - pattern-inside: for ($I in $SEQ) $BODY
           - pattern-inside: while ($COND) $BODY

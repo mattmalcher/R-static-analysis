@@ -19,7 +19,7 @@ sources:
 - ref: lintr
   locator: R/ifelse_censor_linter.R (@examples)
   url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/ifelse_censor_linter.R
-  docs: https://lintr.r-lib.org/reference/ifelse_censor_linter.html
+  docs: https://lintr.r-lib.org/dev/reference/ifelse_censor_linter.html
 bad:
 - code: ifelse(5:1 < pi, 5:1, pi)
 - code: ifelse(x > 0, x, 0)

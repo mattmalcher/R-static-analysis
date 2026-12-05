@@ -123,6 +123,11 @@
         if (!inherits(res, "try-error")) use(res)
     - code: |
         is_mat <- is.matrix(x)
+    - code: |
+        if (identical(class(x), "data.frame")) x <- tibble::as_tibble(x)
+      note: >-
+        identical() on the whole class vector is a deliberate exact-class test (seen in
+        dplyr R/generics.R) and always length one.
 
 - id: correct.vector-in-if
   title: Make sure `if()` conditions are a single TRUE/FALSE
@@ -301,6 +306,12 @@
         by_year <- function(df, year) {
           dplyr::filter(df, .data$year == .env$year)
         }
+    - code: |
+        state <- "before"
+        if (state != "before") message("changed")
+      note: >-
+        Found while scanning rstudio/shiny-examples (126-async-ticks): with constant
+        propagation on, Semgrep treated this as `x != x`.
 
 - id: perf.grow-in-loop
   title: Don't grow vectors or data frames inside a loop
@@ -351,3 +362,8 @@
         for (i in seq_along(ids)) {
           res[[i]] <- fetch_one(ids[[i]])
         }
+    - code: |
+        for (i in seq_along(groups)) {
+          x[dup] <- paste0(x[dup], suffix)
+        }
+      note: Element-wise string modification is not growing a vector (seen in dplyr R/join-cols.R).

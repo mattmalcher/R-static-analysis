@@ -136,7 +136,7 @@ def import_lintr(lintr_dir: Path) -> int:
                 "ref": "lintr",
                 "locator": f"R/{first['file']} (@examples)",
                 "url": f"https://github.com/r-lib/lintr/blob/{rev}/R/{first['file']}",
-                "docs": f"https://lintr.r-lib.org/reference/{linter}.html",
+                "docs": f"https://lintr.r-lib.org/dev/reference/{linter}.html",
             }],
             "bad": [snippet(r) for r in recs if r["section"] == "bad"],
             "good": [snippet(r) for r in recs if r["section"] == "good"],

@@ -2,6 +2,9 @@ rules:
   - id: r-shiny-superassign-in-server
     languages: [r]
     severity: ERROR
+    paths:
+      # testServer() callbacks use `<<-` to hand values back to the test.
+      exclude: ["**/tests/**"]
     message: >-
       `<<-` inside a Shiny server writes to a scope shared by every session in this R
       process, so one user's actions change what others see. Keep per-session state in
@@ -13,6 +16,12 @@ rules:
               function(input, output, ...) { ... }
           - pattern-inside: moduleServer($ID, ...)
           - pattern-inside: shinyServer(...)
+      # `<<-` to a variable created inside server() is per-session state, the
+      # idiom Shiny's own insertUI() examples use. Only flag other targets.
+      - pattern-not-inside: |
+          function(input, output, ...) { ...; $X <- $INIT; ... }
+      - pattern-not-inside: |
+          function(id, ...) { ...; $X <- $INIT; ... }
     metadata:
       category: shiny
       confidence: HIGH
