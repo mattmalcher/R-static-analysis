@@ -9,6 +9,7 @@
   tags: [dependencies, search-path]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter, lintr::library_call_linter]
   feasibility_note: Needs path scoping to R/ so scripts are not flagged.
   rationale: >
     Attaching packages from inside a package changes the user's search path
@@ -62,6 +63,7 @@
   tags: [structure]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter]
   rationale: >
     Everything under `R/` is already loaded into the namespace; `source()`
     evaluates into whatever environment is current (usually the global
@@ -97,6 +99,7 @@
   tags: [side-effects, withr]
   severity: medium
   semgrep_feasibility: medium
+  covered_by: [lintr::undesirable_function_linter]
   feasibility_note: >
     Matchable as "call to options()/par()/setwd()/Sys.setenv()/
     Sys.setlocale() inside a function with no on.exit() in that function".
@@ -417,6 +420,7 @@
   tags: [cran, api]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::undesirable_operator_linter]
   feasibility_note: >
     `pkg:::f` within your own package's name is legitimate in tests; rules
     should exclude tests or the package's own name.
@@ -451,6 +455,7 @@
   tags: [debugging]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter]
   rationale: >
     A stray `browser()` halts a non-interactive job, hangs a Shiny worker,
     and drops users into the debugger in the middle of your function.
@@ -511,6 +516,7 @@
   tags: [hooks, messages]
   severity: low
   semgrep_feasibility: high
+  covered_by: [lintr::package_hooks_linter]
   rationale: >
     Users silence load-time chatter with `suppressPackageStartupMessages()`,
     which only catches `packageStartupMessage()`. Messages from `.onLoad()`

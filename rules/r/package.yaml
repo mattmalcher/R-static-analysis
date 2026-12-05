@@ -1,79 +1,6 @@
 # Rules for package code. Most are scoped to files under an R/ directory,
 # where package source lives; adjust `paths` if your layout differs.
 rules:
-  - id: r-pkg-library-in-package
-    languages: [r]
-    severity: WARNING
-    message: >-
-      Package code should not attach packages: it changes the user's search path and hides
-      the dependency from DESCRIPTION. Add it to Imports and call pkg::fun(); for optional
-      packages use requireNamespace(quietly = TRUE) or rlang::check_installed().
-    paths:
-      include: ["**/R/**"]
-    pattern-either:
-      - pattern: library(...)
-      - pattern: require(...)
-      - pattern: base::library(...)
-      - pattern: base::require(...)
-      - pattern: pacman::p_load(...)
-    metadata:
-      category: package
-      confidence: HIGH
-      db-entries: [pkg.library-in-package-code]
-      references:
-        - https://r-pkgs.org/code.html#sec-code-r-landscape
-
-  - id: r-pkg-source-in-package
-    languages: [r]
-    severity: WARNING
-    message: >-
-      source() in package code evaluates into the calling environment, depends on the working
-      directory and the file will not exist in the installed package. Put the code in R/.
-    paths:
-      include: ["**/R/**"]
-    pattern-either:
-      - pattern: source(...)
-      - pattern: sys.source(...)
-    metadata:
-      category: package
-      confidence: HIGH
-      db-entries: [pkg.source-in-package]
-
-  - id: r-global-state-not-restored
-    languages: [r]
-    severity: WARNING
-    message: >-
-      This function changes global state ($SETTER) and never restores it, so code the user
-      runs afterwards behaves differently. Save the old value and restore it with
-      on.exit(..., add = TRUE), or use withr::local_*().
-    patterns:
-      - pattern-either:
-          - pattern: $SETTER(...)
-      - metavariable-regex:
-          metavariable: $SETTER
-          regex: ^(base::|graphics::)?(options|par|setwd|Sys\.setenv|Sys\.setlocale|Sys\.umask|sink|RNGkind)$
-      - pattern-inside: function(...) $BODY
-      - pattern-not-inside: |
-          function(...) { ...; on.exit(...); ... }
-      - pattern-not-inside: $OLD <- $SETTER(...)
-      - pattern-not-inside: on.exit(...)
-      - pattern-not-inside: tryCatch(..., finally = $F)
-      # plotting parameters inside a Shiny plot render are scoped to that render
-      - pattern-not-inside: renderPlot(...)
-      - pattern-not-inside: shiny::renderPlot(...)
-      # restoring a saved value, or reading one
-      - pattern-not: options($NAME)
-      - pattern-not: options("...")
-      - pattern-not: par($OP)
-      - pattern-not: graphics::par($OP)
-      - pattern-not: par("...")
-    metadata:
-      category: package
-      confidence: MEDIUM
-      db-entries: [pkg.global-state-not-restored]
-      references:
-        - https://r-pkgs.org/code.html#sec-code-r-landscape
-
   - id: r-pkg-set-seed-in-function
     languages: [r]
     severity: WARNING
@@ -218,38 +145,6 @@ rules:
       confidence: HIGH
       db-entries: [pkg.quit-in-package]
 
-  - id: r-triple-colon
-    languages: [r]
-    severity: WARNING
-    message: >-
-      `$PKG:::$FN` uses an unexported internal of another package, which can change or
-      vanish in any release. Use an exported function or ask the maintainer to export it.
-    paths:
-      exclude: ["**/tests/**"]
-    pattern-either:
-      - pattern: $PKG:::$FN(...)
-      - pattern: $PKG:::$FN
-    metadata:
-      category: package
-      confidence: MEDIUM
-      db-entries: [pkg.triple-colon]
-
-  - id: r-debug-call-left-in
-    languages: [r]
-    severity: WARNING
-    message: >-
-      A debugging call ($DBG) is left in the code; it halts non-interactive runs and hangs
-      Shiny workers.
-    patterns:
-      - pattern: $DBG(...)
-      - metavariable-regex:
-          metavariable: $DBG
-          regex: ^(base::)?(browser|debug|debugonce|debugcall|trace|undebug)$
-    metadata:
-      category: package
-      confidence: HIGH
-      db-entries: [pkg.debug-calls-left-in]
-
   - id: r-installed-packages-check
     languages: [r]
     severity: INFO
@@ -264,30 +159,6 @@ rules:
       category: performance
       confidence: HIGH
       db-entries: [pkg.installed-packages-check]
-
-  - id: r-pkg-startup-message
-    languages: [r]
-    severity: INFO
-    message: >-
-      Use packageStartupMessage() in .onAttach() so users can silence it with
-      suppressPackageStartupMessages(); avoid messages in .onLoad() entirely.
-    patterns:
-      - pattern-either:
-          - pattern-inside: |
-              .onAttach <- function(...) { ... }
-          - pattern-inside: |
-              .onLoad <- function(...) { ... }
-      - pattern-either:
-          - pattern: message(...)
-          - pattern: cat(...)
-          - pattern: print(...)
-          - pattern: cli::cli_inform(...)
-          - pattern: cli::cli_alert_info(...)
-    metadata:
-      category: package
-      confidence: HIGH
-      db-entries: [pkg.startup-message]
-      db-related: [lintr.package_hooks]
 
   - id: r-test-writes-relative-path
     languages: [r]

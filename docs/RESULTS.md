@@ -73,7 +73,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-absolute-user-path`
 
-`rules/r/reproducibility.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `repro.absolute-path`: TP 3, FN 0, FP 0, TN 3
 - related `lintr.absolute_path`: TP 0, FN 1, FP 0, TN 1
@@ -82,7 +82,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-all-equal-in-condition`
 
-`rules/r/correctness.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - related `lintr.all_equal`: TP 3, FN 0, FP 0, TN 3
 
@@ -94,7 +94,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-attach`
 
-`rules/r/reproducibility.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `repro.attach`: TP 1, FN 0, FP 0, TN 2
 
@@ -106,14 +106,14 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-class-equals`
 
-`rules/r/correctness.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `correct.class-equals`: TP 3, FN 0, FP 0, TN 4
 - related `lintr.class_equals`: TP 3, FN 0, FP 0, TN 3
 
 ### `r-debug-call-left-in`
 
-`rules/r/package.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `pkg.debug-calls-left-in`: TP 2, FN 0, FP 0, TN 1
 
@@ -130,7 +130,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-equals-na`
 
-`rules/r/correctness.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - related `lintr.equals_na`: TP 3, FN 0, FP 0, TN 2
 
@@ -158,7 +158,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-global-state-not-restored`
 
-`rules/r/package.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `pkg.global-state-not-restored`: TP 4, FN 0, FP 0, TN 4
 
@@ -199,7 +199,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-pkg-library-in-package`
 
-`rules/r/package.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `pkg.library-in-package-code`: TP 2, FN 0, FP 0, TN 2
 
@@ -218,13 +218,13 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-pkg-source-in-package`
 
-`rules/r/package.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `pkg.source-in-package`: TP 2, FN 0, FP 0, TN 1
 
 ### `r-pkg-startup-message`
 
-`rules/r/package.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `pkg.startup-message`: TP 2, FN 0, FP 0, TN 1
 - related `lintr.package_hooks`: TP 0, FN 4, FP 0, TN 4
@@ -259,7 +259,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-require-without-check`
 
-`rules/r/reproducibility.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `repro.require-in-script`: TP 1, FN 0, FP 0, TN 2
 
@@ -271,7 +271,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-sapply-in-function`
 
-`rules/r/correctness.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `correct.sapply-in-functions`: TP 2, FN 0, FP 0, TN 2
 
@@ -289,7 +289,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-seq-one-to-length`
 
-`rules/r/correctness.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `correct.one-to-length`: TP 3, FN 0, FP 0, TN 3
 - related `lintr.seq`: TP 3, FN 3, FP 0, TN 6
@@ -299,7 +299,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-setwd-literal-path`
 
-`rules/r/reproducibility.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `repro.setwd-in-script`: TP 2, FN 0, FP 0, TN 2
 
@@ -411,7 +411,7 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-t-f-symbols`
 
-`rules/r/correctness.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - related `lintr.T_and_F_symbol`: TP 2, FN 0, FP 0, TN 2
 
@@ -429,13 +429,13 @@ Semgrep could not fully parse 0 of 1085 snippets in the corpus.
 
 ### `r-triple-colon`
 
-`rules/r/package.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `pkg.triple-colon`: TP 1, FN 0, FP 0, TN 1
 
 ### `r-vectorised-logic-in-condition`
 
-`rules/r/correctness.yaml`
+`rules/lintr-overlap/lintr-overlap.yaml`
 
 - primary `correct.vector-in-if`: TP 1, FN 1, FP 0, TN 2
   - FN `correct.vector-in-if/bad-2` (known: `if (df$status == "done")` is only wrong because df$status is a vector; that is a type fact Semgrep cannot see.)

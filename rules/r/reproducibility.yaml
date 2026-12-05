@@ -1,35 +1,4 @@
 rules:
-  - id: r-setwd-literal-path
-    languages: [r]
-    severity: WARNING
-    message: >-
-      setwd() with a hard-coded directory ties the script to one machine. Work in a
-      project and use relative paths or here::here().
-    pattern: setwd("...")
-    metadata:
-      category: reproducibility
-      confidence: HIGH
-      db-entries: [repro.setwd-in-script]
-      references:
-        - https://www.tidyverse.org/blog/2017/12/workflow-vs-script/
-
-  - id: r-absolute-user-path
-    languages: [r]
-    severity: WARNING
-    message: >-
-      This path is specific to one user's machine. Keep data inside the project and use
-      relative paths or here::here(); put external locations in config or env vars.
-    patterns:
-      - pattern: '"$PATH"'
-      - metavariable-regex:
-          metavariable: $PATH
-          regex: ^([A-Za-z]:(/|\\\\)[A-Za-z0-9_ .-]|/Users/|/home/|~/|/mnt/[a-z]/|/Volumes/)
-    metadata:
-      category: reproducibility
-      confidence: MEDIUM
-      db-entries: [repro.absolute-path]
-      db-related: [lintr.absolute_path]
-
   - id: r-rm-list-ls
     languages: [r]
     severity: INFO
@@ -64,48 +33,6 @@ rules:
       category: reproducibility
       confidence: HIGH
       db-entries: [repro.install-packages-in-script]
-
-  - id: r-require-without-check
-    languages: [r]
-    severity: INFO
-    message: >-
-      require() only warns when the package is missing, so the script carries on and fails
-      later. Use library() to load, or requireNamespace() when you test the result.
-    patterns:
-      - pattern-either:
-          - pattern: require(...)
-          - pattern: base::require(...)
-      - pattern-not-inside: if (require(...)) $A
-      - pattern-not-inside: if (!require(...)) $A
-      - pattern-not-inside: if (require(...)) $A else $B
-      - pattern-not-inside: if (!require(...)) $A else $B
-      - pattern-not-inside: if ($W(require(...))) $A
-      - pattern-not-inside: if (!$W(require(...))) $A
-      - pattern-not-inside: if ($W(require(...))) $A else $B
-      - pattern-not-inside: if (!$W(require(...))) $A else $B
-      - pattern-not-inside: $X <- require(...)
-      - pattern-not-inside: stopifnot(...)
-      - pattern-not-inside: $F(require(...))
-    metadata:
-      category: robustness
-      confidence: MEDIUM
-      db-entries: [repro.require-in-script]
-
-  - id: r-attach
-    languages: [r]
-    severity: WARNING
-    message: >-
-      attach() puts a copy of the data on the search path where columns silently mask (or
-      are masked by) other objects. Use data = arguments, with(), or explicit df$col.
-    pattern-either:
-      - pattern: attach(...)
-      - pattern: base::attach(...)
-    metadata:
-      category: robustness
-      confidence: HIGH
-      db-entries: [repro.attach]
-      references:
-        - https://google.github.io/styleguide/Rguide.html
 
   - id: r-save-whole-workspace
     languages: [r]

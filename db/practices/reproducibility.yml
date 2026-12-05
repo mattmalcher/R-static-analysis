@@ -8,6 +8,7 @@
   tags: [paths, portability]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter]
   rationale: >
     A `setwd()` with a path from your machine fails on everyone else's and
     on the server that runs the job. Work in a project (RStudio project,
@@ -45,6 +46,7 @@
   tags: [paths, portability]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::absolute_path_linter]
   feasibility_note: >
     String literals that look like `C:/`, `/Users/`, `/home/` or `~/` are
     easy to match with a regex; generic Unix roots such as `/srv/` or
@@ -154,6 +156,7 @@
   tags: [dependencies, fail-fast]
   severity: low
   semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter]
   rationale: >
     `require()` returns `FALSE` with only a warning when the package is
     missing, so the script continues and fails later with a confusing
@@ -191,6 +194,7 @@
   tags: [search-path, masking]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter]
   rationale: >
     `attach()` copies a data frame onto the search path. Later changes to
     the data frame are not seen, columns silently mask (or are masked by)

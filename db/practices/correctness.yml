@@ -9,6 +9,7 @@
   tags: [loops, edge-cases]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::seq_linter, jarl::seq]
   rationale: >
     When `x` is empty, `1:length(x)` is `c(1, 0)`, so the loop runs twice on
     indices that do not exist, producing NAs or a confusing error far from
@@ -49,6 +50,7 @@
   tags: [type-stability, functionals]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter, jarl::undesirable_function]
   rationale: >
     `sapply()` guesses the output shape: the same call returns a vector, a
     matrix or a list depending on the input, and `list()` for empty input.
@@ -92,6 +94,7 @@
   tags: [s3, conditions]
   severity: medium
   semgrep_feasibility: high
+  covered_by: [lintr::class_equals_linter, jarl::class_equals]
   rationale: >
     Objects can have several classes (`c("tbl_df", "tbl", "data.frame")`,
     `c("matrix", "array")`), so `class(x) == "data.frame"` is a vector; in
@@ -136,6 +139,7 @@
   tags: [conditions]
   severity: medium
   semgrep_feasibility: low
+  covered_by: [lintr::vector_logic_linter, jarl::vector_logic]
   feasibility_note: >
     Only some shapes are visible syntactically: `&`/`|` in a condition, or
     a bare comparison against a vector-valued call. Lengths in general are

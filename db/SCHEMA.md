@@ -27,6 +27,7 @@ rules below.
 | `tags` | no | Free-form keywords. |
 | `severity` | yes | `high` (security hole, silent wrong answer), `medium` (likely bug or real maintenance cost), `low` (smell), `info` (worth a look). |
 | `semgrep_feasibility` | yes | Our estimate of how well a syntactic Semgrep rule can catch it: `high`, `medium`, `low`, `none`, or `unassessed`. |
+| `covered_by` | no | Existing tools that already enforce this practice, e.g. `lintr::seq_linter`. Rules for covered practices live in `rules/lintr-overlap/`, outside the default set. |
 | `feasibility_note` | no | Why, when the answer is not obvious. |
 | `provenance` | yes | `curated` (written for this repo) or `imported` (copied from a tool's own examples). |
 | `rationale` | yes | Why the bad form is bad, in our words (curated) or the tool's (imported). |
