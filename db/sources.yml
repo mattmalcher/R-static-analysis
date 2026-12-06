@@ -1,0 +1,345 @@
+# Citation registry. Every practice entry cites one or more of these by `ref`,
+# plus a precise locator (chapter / section / anchor / issue URL).
+#
+# `reuse` records how material from the source may appear in this repo:
+#   verbatim   - code examples copied as-is (licence permits; attribution kept)
+#   paraphrase - ideas only; all code and prose here is written fresh, and the
+#                source is cited. Used for NC/ND licences and anything unclear.
+# `retrieved` is when we read it; `revision` pins the commit we read where the
+# source is a git repository.
+
+sources:
+  - ref: lintr
+    title: "lintr: A 'Linter' for R Code (linter documentation and @examples)"
+    authors: "Jim Hester, Florent Angly, Russ Hyde, Michael Chirico, Kun Ren, Alexander Rosenstock, Indrajeet Patil, et al."
+    url: https://github.com/r-lib/lintr
+    licence: MIT
+    reuse: verbatim
+    revision: 11ceedf0ae5ad21bd04b21fd70fb12722f34fdee
+    retrieved: 2026-12-05
+
+  - ref: lintr-issues
+    title: "lintr issue tracker, issues labelled `new-linter`"
+    url: https://github.com/r-lib/lintr/issues?q=label%3Anew-linter
+    licence: "GitHub ToS (user content)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: pkgaudit
+    title: "pkgaudit: Static Analysis Security Testing (SAST) for R Packages (rule YAML, positive/negative examples)"
+    authors: "Tyler Smith"
+    url: https://github.com/tylerjssmith/pkgaudit
+    licence: Apache-2.0
+    reuse: verbatim
+    revision: see db/imported/pkgaudit/_provenance.yml
+    retrieved: 2026-12-05
+
+  - ref: mastering-shiny
+    title: "Mastering Shiny"
+    authors: "Hadley Wickham"
+    url: https://mastering-shiny.org/
+    licence: CC BY-NC-ND 4.0
+    reuse: paraphrase
+    revision: 14d42fa (github.com/hadley/mastering-shiny)
+    retrieved: 2026-12-05
+
+  - ref: r-pkgs
+    title: "R Packages (2e)"
+    authors: "Hadley Wickham, Jennifer Bryan"
+    url: https://r-pkgs.org/
+    licence: CC BY-NC-ND 4.0
+    reuse: paraphrase
+    revision: caafeea (github.com/hadley/r-pkgs)
+    retrieved: 2026-12-05
+
+  - ref: adv-r
+    title: "Advanced R (2e)"
+    authors: "Hadley Wickham"
+    url: https://adv-r.hadley.nz/
+    licence: CC BY-NC-SA 4.0
+    reuse: paraphrase
+    revision: 63ea8d9 (github.com/hadley/adv-r)
+    retrieved: 2026-12-05
+
+  - ref: tidyverse-style
+    title: "The tidyverse style guide"
+    authors: "Hadley Wickham"
+    url: https://style.tidyverse.org/
+    licence: CC BY-SA 3.0
+    reuse: paraphrase
+    revision: 2aed77e (github.com/tidyverse/style)
+    retrieved: 2026-12-05
+
+  - ref: ropensci-devguide
+    title: "rOpenSci Packages: Development, Maintenance, and Peer Review"
+    authors: "rOpenSci software review editors"
+    url: https://devguide.ropensci.org/
+    licence: CC BY-SA 4.0
+    reuse: paraphrase
+    revision: cd95f52 (github.com/ropensci/dev_guide)
+    retrieved: 2026-12-05
+
+  - ref: cran-policy
+    title: "CRAN Repository Policy"
+    authors: "CRAN team"
+    url: https://cran.r-project.org/web/packages/policies.html
+    licence: "unspecified"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: shiny-devcon-reactivity
+    title: "Effective Reactive Programming (Shiny Developer Conference 2016, slides)"
+    authors: "Joe Cheng"
+    url: https://github.com/rstudio/ShinyDeveloperConference/blob/45737f1f3386fb3a9194c40f9a999b58f60971de/Reactivity/slides.Rmd
+    licence: "unspecified"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: posit-sql-safely
+    title: "Run Queries Safely (Posit Solutions: Databases using R)"
+    authors: "Posit"
+    url: https://solutions.posit.co/connections/db/best-practices/run-queries-safely/
+    licence: "unspecified"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: shiny-scoping
+    title: "Shiny: Scoping rules for Shiny apps"
+    authors: "Posit"
+    url: https://shiny.posit.co/r/articles/improve/scoping/
+    licence: "unspecified"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: cve-2024-27322
+    title: "CVE-2024-27322: deserialization of untrusted data in R (RDS/promise objects), fixed in R 4.4.0"
+    url: https://www.cve.org/CVERecord?id=CVE-2024-27322
+    licence: "CVE terms of use"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: bryan-project-workflow
+    title: "Project-oriented workflow (tidyverse blog)"
+    authors: "Jenny Bryan"
+    url: https://www.tidyverse.org/blog/2017/12/workflow-vs-script/
+    licence: "unspecified"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: fertile
+    title: "fertile: creating optimal conditions for reproducibility (R package; path and script checks)"
+    authors: "Audrey Bertin, Ben Baumer"
+    url: https://github.com/baumer-lab/fertile
+    licence: GPL-3
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: r-inferno
+    title: "The R Inferno"
+    authors: "Patrick Burns"
+    url: https://www.burns-stat.com/documents/books/the-r-inferno/
+    licence: "CC BY-NC-SA (per the author's site)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: r-news-4.2
+    title: "R 4.2.0 NEWS: `if()`/`while()` with a condition of length > 1 is now an error"
+    url: https://cran.r-project.org/doc/manuals/r-release/NEWS.html
+    licence: GPL-2|GPL-3 (R)
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: dt-docs
+    title: "DT: An R interface to DataTables, `datatable(escape = )` documentation"
+    url: https://rstudio.github.io/DT/
+    licence: GPL-3 (package)
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: owasp-top10
+    title: "OWASP Top 10 (2021): A03 Injection, A02 Cryptographic Failures, A07 Identification and Authentication Failures"
+    url: https://owasp.org/Top10/
+    licence: CC BY-SA 4.0
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: github-issue
+    title: "Real-world GitHub issues (cited individually by URL)"
+    url: https://github.com
+    licence: "GitHub ToS (user content)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: google-r-style
+    title: "Google's R Style Guide"
+    authors: "Google"
+    url: https://google.github.io/styleguide/Rguide.html
+    licence: CC BY 3.0
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: r-faq
+    title: "R FAQ (Frequently Asked Questions on R)"
+    authors: "Kurt Hornik"
+    url: https://cran.r-project.org/doc/FAQ/R-FAQ.html
+    licence: "GPL (R documentation)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: r-docs
+    title: "R base documentation (help pages, cited by topic)"
+    authors: "R Core Team"
+    url: https://stat.ethz.ch/R-manual/R-devel/library/base/html/00Index.html
+    licence: "GPL-2|GPL-3"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: yihui-require
+    title: "library() vs require() in R"
+    authors: "Yihui Xie"
+    url: https://yihui.org/en/2014/07/library-vs-require/
+    licence: "unspecified"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: wilson-2017
+    title: "Good enough practices in scientific computing. PLoS Comput Biol 13(6): e1005510"
+    authors: "Greg Wilson, Jennifer Bryan, Karen Cranston, Justin Kitzes, Lex Nederbragt, Tracy K. Teal"
+    url: https://doi.org/10.1371/journal.pcbi.1005510
+    licence: CC BY 4.0
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: renv
+    title: "renv: Introduction to renv"
+    authors: "Kevin Ushey, Hadley Wickham"
+    url: https://rstudio.github.io/renv/articles/renv.html
+    licence: "MIT (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: dplyr-programming
+    title: "dplyr: Programming with dplyr (vignette), data masking and the .data/.env pronouns"
+    url: https://dplyr.tidyverse.org/articles/programming.html
+    licence: "MIT (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: turing-way
+    title: "The Turing Way: Guide for Reproducible Research"
+    authors: "The Turing Way Community"
+    url: https://book.the-turing-way.org/reproducible-research/reproducible-research
+    licence: CC BY 4.0
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: posit-skills-shiny
+    title: "posit-dev/skills issue #41: Shiny anti-patterns"
+    url: https://github.com/posit-dev/skills/issues/41
+    licence: "GitHub ToS (user content)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: plumber-security
+    title: "plumber: Security (article)"
+    authors: "Posit / plumber authors"
+    url: https://www.rplumber.io/articles/security.html
+    licence: "MIT (package and docs)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: plumber-parsers
+    title: "plumber reference: Plumber parsers (parser_rds and others)"
+    url: https://www.rplumber.io/reference/parsers.html
+    licence: "MIT (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: plumber-routing
+    title: "plumber: Routing & Input (the req object: args, argsQuery, argsBody, body, postBody)"
+    url: https://www.rplumber.io/articles/routing-and-input.html
+    licence: "MIT (package and docs)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: shiny-sanitize-errors
+    title: "Shiny: Sanitizing error messages"
+    authors: "Posit"
+    url: https://shiny.posit.co/r/articles/improve/sanitize-errors/
+    licence: "unspecified (Posit documentation)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: reticulate-py-run
+    title: "reticulate reference: py_run_string() / py_run_file()"
+    url: https://rstudio.github.io/reticulate/reference/py_run.html
+    licence: "Apache-2.0 (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: datatable-fread
+    title: "data.table reference: fread (input and cmd arguments)"
+    url: https://rdatatable.gitlab.io/data.table/reference/fread.html
+    licence: "MPL-2.0 (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: yaml-news
+    title: "yaml package NEWS (eval.expr default changed to FALSE in 2.3.0)"
+    url: https://cran.r-project.org/web/packages/yaml/news/news.html
+    licence: "BSD_3_clause (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: cwe
+    title: "MITRE Common Weakness Enumeration (cited by CWE id)"
+    authors: "MITRE"
+    url: https://cwe.mitre.org/
+    licence: "CWE Terms of Use (free to use with attribution)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: shiny-sql-injections
+    title: "Shiny: SQL injection prevention (article)"
+    authors: "Posit"
+    url: https://shiny.posit.co/r/articles/build/sql-injections/
+    licence: "unspecified (Posit documentation)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: sqlrender
+    title: "SqlRender: Using SqlRender (vignette)"
+    authors: "OHDSI"
+    url: https://ohdsi.github.io/SqlRender/articles/UsingSqlRender.html
+    licence: "Apache-2.0 (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: dbi-sqlinterpolate
+    title: "DBI reference: sqlInterpolate()"
+    url: https://dbi.r-dbi.org/reference/sqlInterpolate.html
+    licence: "LGPL (>= 2.1) (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: dbi-quote
+    title: "DBI reference: dbQuoteString()"
+    url: https://dbi.r-dbi.org/reference/dbQuoteString.html
+    licence: "LGPL (>= 2.1) (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: glue-sql
+    title: "glue reference: glue_sql()"
+    url: https://glue.tidyverse.org/reference/glue_sql.html
+    licence: "MIT (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+
+  - ref: dbplyr-sql
+    title: "dbplyr reference: sql()"
+    url: https://dbplyr.tidyverse.org/reference/sql.html
+    licence: "MIT (package)"
+    reuse: paraphrase
+    retrieved: 2026-12-05
+

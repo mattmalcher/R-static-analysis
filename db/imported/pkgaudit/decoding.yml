@@ -1,0 +1,31 @@
+id: pkgaudit.decoding
+title: 'Security-relevant call for review: decoding'
+category: security-audit
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- security
+- supply-chain
+- attck:T1140
+severity: info
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: These functions decode or decompress data. Payloads may be encoded (e.g., as base64) to evade
+  static detection and decoded at runtime.
+sources:
+- ref: pkgaudit
+  locator: inst/rules/patterns/pattern_decoding.yaml
+  url: https://github.com/tylerjssmith/pkgaudit/blob/4279f8f5d42300ba9cc860db490392af2ca64b2f/inst/rules/patterns/pattern_decoding.yaml
+bad:
+- code: base64enc::base64decode("ZXZpbA==")
+- code: jsonlite::base64_dec("ZXZpbA==")
+- code: openssl::base64_decode("ZXZpbA==")
+- code: rawToChar(as.raw(c(101, 118, 105, 108)))
+- code: memDecompress(blob, type = "gzip")
+good:
+- code: foo$base64decode("x")
+- code: foo@base64_dec("x")
+- code: rawToChar(x)
+- code: as.raw(1:4)

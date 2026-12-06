@@ -1,0 +1,45 @@
+id: lintr.paste
+title: Raise lints for several common poor usages of `paste()`
+category: best-practice
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- best_practices
+- consistency
+- configurable
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: Raise lints for several common poor usages of `paste()`
+sources:
+- ref: lintr
+  locator: R/paste_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/paste_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/paste_linter.html
+bad:
+- code: paste("a", "b", sep = "")
+- code: paste(c("a", "b"), collapse = ", ")
+- code: paste0(c("a", "b"), sep = " ")
+- code: paste0(rep("*", 10L), collapse = "")
+- code: paste0("http://site.com/", path)
+  note: 'lintr configuration: paste_linter(allow_file_path = "never")'
+- code: paste0(x, collapse = "")
+- code: expression(paste("a", "b", sep = ""))
+- code: paste(deparse(x), collapse = " ")
+good:
+- code: paste0("a", "b")
+- code: paste("a", "b", sep = "")
+  note: 'lintr configuration: paste_linter(allow_empty_sep = TRUE)'
+- code: toString(c("a", "b"))
+- code: paste(c("a", "b"), collapse = ", ")
+  note: 'lintr configuration: paste_linter(allow_to_string = TRUE)'
+- code: paste(c("a", "b"))
+- code: strrep("*", 10L)
+- code: paste0(year, "/", month, "/", day)
+  note: 'lintr configuration: paste_linter(allow_file_path = "always")'
+- code: paste0("http://site.com/", path)
+- code: paste(x, collapse = "")
+- code: expression(paste("a", "b"))
+- code: deparse1(x)

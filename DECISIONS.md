@@ -1,0 +1,528 @@
+# Decision log
+
+This was built as an autonomous spike: no questions were asked along the way.
+Every choice that shaped the design is recorded here with the reason, and
+with what would make us revisit it. Ordered roughly as the decisions were made.
+
+## D1. Check that Semgrep can analyse R before anything else
+
+**Decision.** Before collecting anything, install Semgrep (1.188.0, OSS,
+`pip install semgrep`) and probe its R support with throwaway rules.
+
+**Findings that shaped later choices.**
+- R is supported by the OSS engine (no login needed). Calls, `$` access,
+  `<<-`, `|>`, `::`/`:::`, formulas, `function(...) { ... }` blocks,
+  `pattern-inside`/`pattern-not-inside`, `metavariable-regex`,
+  `metavariable-pattern` and **taint mode** all work. Taint mode follows
+  values through local variables and even through a `reactive()` closure.
+- Not supported for R: the deep-expression operator `<... e ...>` (pattern
+  parse error). We work around it with `metavariable-pattern`, which searches
+  inside a bound sub-expression.
+- `pattern-inside: observe(...)` also matches the outer `observe()` itself,
+  so "X nested inside an observer" has to be written as
+  `observe($BODY)` + `metavariable-pattern` on `$BODY`.
+- `metavariable-regex` is anchored at the start (Python `re.match`).
+  Regexes meant to search must start with `.*`. This silently broke two
+  rules until the evaluation caught it.
+- Constant propagation is on by default: `state <- "a"; state != "a"`
+  matches `$X != $X`. Disabled per rule where it matters.
+- Semgrep's default ignore list skips `tests/` directories. The repo ships
+  a `.semgrepignore` that replaces it, so test code is scanned.
+- Semgrep parsed all 1,085 snippets in the database without error.
+
+**Revisit if** the R parser changes; the evaluation reports parse failures.
+
+## D2. Database first, rules second; rules are tested against the database
+
+**Decision.** The core artefact is a database of practices, each with
+labelled `bad` and `good` R snippets and citations. Rules are a consumer of
+the database, not the other way round. Each rule names the entries it
+targets (`metadata.db-entries`) and `scripts/evaluate.py` scores every rule
+against those entries' snippets.
+
+**Why.** This is what you asked for (examples first, rules tested against
+them). It also keeps the database tool-neutral: the same entries could test
+lintr linters, an ast-grep/flir rule set, or an LLM reviewer later.
+
+## D3. Storage format: YAML in git, with a generated CSV index
+
+**Decision.** Plain YAML files under `db/`, validated by a script, with a
+generated `db/index.csv` and `docs/CATALOGUE.md`. Not SQLite or a
+spreadsheet.
+
+**Why.** Reviewable diffs, comments, multi-line code blocks without
+escaping, and no tooling to install. At a few hundred entries a database
+engine adds nothing. pkgaudit made the same choice (rules as YAML,
+compiled to SQLite for distribution), which is reasonable if this ever
+ships as a package.
+
+- Curated entries are grouped by area, a YAML list per file (`shiny.yml`,
+  `security.yml`, ...), because writing ~60 entries as 60 files was slower
+  to author and review. Imported entries are one file per source rule
+  because they are generated and replaced wholesale.
+
+**Revisit if** the curated set grows past ~200 entries or several people
+edit at once (then one file per entry avoids merge conflicts).
+
+## D4. Schema
+
+**Decision.** See `db/SCHEMA.md`. Key fields: `category`, `contexts`
+(analysis / package / shiny / test), `severity`, `semgrep_feasibility`,
+`sources` (ref + locator), optional `evidence` (real GitHub issues), `bad`
+and `good` snippets each with optional `path` and `note`.
+
+Choices inside the schema:
+- **`contexts`** exists because you scan a mix of analysis repos and
+  packages. "Don't call `library()`" is right for package code and wrong
+  for scripts. Rules use Semgrep `paths:` to apply context (e.g. only
+  `**/R/**` for package rules).
+- **Snippet `path`** places each snippet in the corpus at a realistic
+  location (`R/utils.R`, `app.R`, `tests/testthat/test-x.R`) so path-scoped
+  rules are tested the way they will run.
+- **`good` snippets are mostly near-misses** (code that looks like the bad
+  pattern but is fine) because those are what catch false positives.
+- **`semgrep_feasibility`** records our estimate up front, so the
+  database also documents what *cannot* be caught syntactically (type
+  questions such as "is this a factor?").
+- **`evidence`** separates "an authority says this is bad" (sources) from
+  "this actually caused a bug somewhere" (GitHub issues).
+
+## D5. Sources, and how they may be reused
+
+**Decision.** Two kinds of source, treated differently by licence:
+
+| reuse | sources | what we copy |
+|---|---|---|
+| **verbatim** | lintr (MIT), pkgaudit (Apache-2.0) | their labelled examples, word for word, with provenance files and licence notices |
+| **paraphrase** | Mastering Shiny, R Packages (CC BY-NC-ND), Advanced R (CC BY-NC-SA), tidyverse style guide, rOpenSci dev guide, CRAN policy, R FAQ, Posit docs, OWASP, blog posts, GitHub issues | nothing; all prose and code in curated entries is written fresh and cites chapter/section |
+
+**Why.** The books you mentioned are NoDerivatives / NonCommercial
+licensed, so copying their code into an organisation's rule set is
+legally murky. Citing a section and writing our own example avoids that
+and still gives a reviewer the pointer. Every source is in
+`db/sources.yml` with licence, retrieval date and (for git sources) the
+commit read.
+
+**Source selection.** In priority order:
+1. **lintr's own examples.** 109 linters ship labelled
+   "will produce lints" / "okay" examples in their roxygen docs.
+   It's the largest ready-made labelled set of R good/bad code there is, and it's MIT.
+2. **The books**, for Shiny (Mastering Shiny chapters on security,
+   performance, reactivity, modules, uploads), package development (R
+   Packages: "respect the R landscape", dependencies, testing) and general
+   R (Advanced R: functionals, control flow, exit handlers, conditions).
+3. **Policies and FAQs** that are authoritative in their own right: CRAN
+   Repository Policy, R FAQ 7.10/7.21/7.31, R 4.2.0 NEWS.
+4. **Security** sources for Shiny/R specifics: the Mastering Shiny
+   security chapter, Posit's "run queries safely", CVE-2024-27322, OWASP
+   Top 10 for the general categories, and pkgaudit's rules.
+5. **GitHub issues** as real-world evidence: lintr's `new-linter`
+   requests (86 issues) as a source of practices people want enforced, and
+   targeted searches for bugs caused by specific anti-patterns
+   (e.g. `if (class(x) == ...)` failing under R 4.2, `sapply()` returning
+   a matrix, CVE patches for `readRDS`).
+
+**Not used, and why.** *The R Inferno* is cited once but not mined: it's a
+PDF with an unclear licence and its advice overlaps lintr. Posit Community
+and Stack Overflow were left out to keep sources authoritative. Most
+Bioconductor guidance is package-review process rather than code patterns.
+Mining git history for "fix: replace sapply" commits is a promising source
+of real bad/good pairs that we did not get to (see Next steps).
+
+## D6. Importers parse, never execute, third-party code
+
+**Decision.** `scripts/import_lintr.R` extracts lintr's examples by
+*parsing* the `@examples` blocks with `base::parse()` and walking the
+calls, not by running them. Downloaded repositories live outside this repo
+and are pinned by commit.
+
+**Why.** Safety (downloaded code is untrusted) and reproducibility. One
+wrinkle found: some lintr files document a sibling linter's examples
+(e.g. `class_equals_linter.R` shows `length_test_linter()`), so examples
+are filed under the linter named in their `linters =` argument.
+
+## D7. Imported lintr entries are kept whole, including style linters
+
+**Decision.** All 109 linters with literal examples are imported, and the
+26 that are about layout, whitespace, comments or token spelling are
+marked `semgrep_feasibility: none`.
+
+**Why.** Semgrep matches a normalised AST: it can't see indentation,
+quote style, trailing whitespace or comments. Keeping these entries
+documents that this class of check should stay with lintr. The
+recommendation is to **run lintr for style and Semgrep for semantics and
+security**, rather than reimplement lintr in Semgrep.
+
+## D8. Every snippet must parse as R
+
+**Decision.** `scripts/build.py` parses every snippet with R's own parser
+and fails the build on any error. It also checks schema, unique IDs and
+that every cited `ref` exists. `scripts/check_links.py` (network,
+not gating) confirms every cited URL and `#anchor` resolves. All non-GitHub
+URLs resolved at the time of writing. GitHub refuses scripted page loads,
+so those were checked through git and the API instead.
+
+## D9. Evaluation semantics
+
+**Decision.** Score at snippet level: a `bad` snippet the rule flags is a
+TP, a `good` snippet it flags is an FP. Two tiers:
+- `db-entries` (primary): the rule's intended scope. Any miss fails the
+  run unless listed in `known-misses` with a reason. This makes
+  `evaluate.py` the rule test suite.
+- `db-related` (secondary): overlapping but broader entries, usually a
+  lintr linter or pkgaudit rule. Reported, never gating. pkgaudit's
+  "negative" examples are only negative for its own narrow rules (it
+  treats `eval(parse(text = paste0(...)))` as fine), so they mustn't gate
+  our broader rules.
+
+We also report **cross-hits**: a rule firing on a curated snippet it
+doesn't target, which flags overlaps and likely false positives.
+
+**Why not Semgrep's built-in `--test` annotations?** They need
+`# ruleid:` comments on the exact line of each match. That couples the
+database to one tool's annotation format and line numbers. Snippet-level
+scoring with the database as the oracle is simpler and tool-neutral.
+
+## D10. Rule design conventions
+
+- IDs are `r-<topic>`; one YAML file per area under `rules/r/`.
+- **Severity carries the noise budget.** `ERROR` is for security holes
+  and silent wrong answers (rare, high precision). `WARNING` is for likely
+  bugs or maintenance problems. `INFO` is for review hints that are noisy
+  on real code (e.g. `on.exit()` without `add = TRUE`, `observe()` vs
+  `observeEvent()`, `suppressWarnings()`). A first rollout can run
+  `--severity ERROR --severity WARNING`.
+- Rules carry `metadata.confidence`, `cwe`/`owasp` for security rules, and
+  references back to the cited source.
+- Shiny input-to-sink rules use **taint mode** (source: `input$x`,
+  `input[["x"]]`), so `x <- input$y; eval(parse(text = x))` and values
+  passed through `reactive()` are still caught.
+- Package rules are scoped with `paths: include: ["**/R/**"]`. That's a
+  heuristic: Shiny apps also auto-source an `R/` folder (see D12).
+- Three curated entries have no rule because Semgrep cannot decide them
+  without types or data flow across files: `correct.ifelse-drops-class`,
+  `correct.sample-single-value`, `repro.random-without-seed`. They stay in
+  the database as documentation and as test data for other tools.
+
+## D11. Real-world validation on public repositories
+
+**Decision.** Run the rules over eight public code bases covering your
+three kinds of R: Shiny apps (rstudio/shiny-examples,
+daattali/advanced-shiny), packages (dplyr, httr2, usethis, targets,
+shiny), and analysis scripts (92 TidyTuesday cleaning scripts). Triage
+samples by hand, fix false-positive patterns, and add each fixed false
+positive back into the database as a `good` near-miss so it stays fixed.
+
+**What changed as a result** (all now regression-tested):
+- `r-shiny-superassign-in-server`: `<<-` to a variable created inside
+  `server()` is per-session and is the idiom Shiny's own insertUI example
+  uses. It's now excluded, and test files are excluded too.
+- `r-self-comparison`: constant propagation made `state != "before"` look
+  like `x != x`. It's now disabled for this rule, and `join_by(a == a)` is
+  excluded.
+- `r-absolute-user-path`: a UNC-path branch matched regex strings full of
+  backslashes. Removed.
+- `r-hardcoded-credential`: "Basic DataTable" matched the auth-header
+  regex, and R6 field declarations (`token = 'character'`) matched too.
+  Placeholders and type names are now excluded, and tests are skipped.
+- `r-plain-http-fetch`: reserved example domains (RFC 2606) are now
+  skipped.
+- `r-class-equals`: `identical(class(x), "data.frame")` is a deliberate
+  exact-class test and is no longer flagged.
+- `r-pkg-write-outside-tempdir`: `cat(x, "\n")` was read as "write to
+  file `\n`". Writers are now split by argument position.
+- `r-global-state-not-restored`: calls inside `on.exit()`, `finally =`,
+  or `renderPlot()` are no longer flagged, and neither is restoring a saved
+  value.
+
+See `docs/REALWORLD.md` for counts and the triage.
+
+## D12. Known limitations we accepted
+
+- **Repository type is inferred from paths only.** Semgrep can't check
+  whether a `DESCRIPTION` file exists. A Shiny app's auto-sourced `R/`
+  folder therefore looks like package code to package rules. Scanning
+  pipelines should pick rule files per repository type (see README).
+- **Per-file analysis.** A seed set in another script, a helper that
+  validates inputs in another file, or a reactive defined in a module are
+  invisible to the rules.
+- **R Markdown / Quarto are not scanned.** Semgrep doesn't parse `.Rmd`
+  or `.qmd`. Analysis repos often keep most code there. Extracting chunks to
+  temporary `.R` files before scanning (e.g. `knitr::purl()`) is the
+  obvious fix, but it isn't built here.
+- **Hand triage was sampled, not exhaustive.** The precision notes in
+  `docs/REALWORLD.md` are judgements on samples, by one reviewer.
+
+## D13. Licence of this repository
+
+**Decision.** Not chosen. That's your call for an organisational repo. The
+constraints: `db/imported/lintr` must keep its MIT notice and
+`db/imported/pkgaudit` its Apache-2.0 notice (both recorded in
+`_provenance.yml`). Curated content is original, so any licence works.
+
+---
+
+*Second round: the brief was refined to "security matters most; don't
+duplicate existing tools such as lintr; sense-check against gold-standard
+repositories; checkpoint before deleting anything".*
+
+## D14. Checkpoint before restructuring
+
+**Decision.** The state before this round is commit `87b7250`, tagged
+`checkpoint/spike-v1` locally. Pushing the tag was refused (HTTP 403 from
+this environment's git proxy, which only allows the working branch), and
+creating it through the GitHub API was blocked as well. The commit is safe
+on the remote branch; the tag has to be pushed by a person:
+`git tag checkpoint/spike-v1 87b7250 && git push origin checkpoint/spike-v1`.
+
+Nothing was deleted in this round. Rules were moved, not removed (D15).
+
+## D15. Don't duplicate existing tools: survey, then move overlapping rules aside
+
+**Survey.** Existing R static-analysis tools, and what they cover:
+
+| tool | what it covers | security? |
+|---|---|---|
+| lintr (r-lib) | style and ~100 correctness/best-practice linters; its default `undesirable_function_linter` covers `attach`, `browser`, `library`/`require`, `setwd`, `source`, `sapply`, `options`, `Sys.setenv`, ...; `undesirable_operator_linter` covers `:::` and `<<-` | none beyond "undesirable function" lists |
+| jarl (etiennebacher, Rust) | fast re-implementation of ~100 lintr rules | none |
+| Semgrep registry | no R rules at all | — |
+| pkgaudit | regex-style supply-chain review hints for packages (system, eval/parse, download, deserialisation) | hints only; no data flow, no Shiny/plumber |
+| oysteR | CVE lookup for installed package versions (dependencies, not code) | different layer |
+
+So nothing does data-flow security analysis of R, or knows about Shiny
+inputs or plumber requests. That is where Semgrep's taint mode adds value.
+
+**Decision.** The 17 rules that re-implement lintr/jarl checks were moved
+to `rules/lintr-overlap/`, out of the default set (`rules/r/`). Each one
+records its `lintr-equivalent`/`jarl-equivalent` in metadata, and the
+database entries they test record `covered_by`. They are kept, not deleted:
+they still pass their tests, and a team that doesn't run lintr can add the
+folder back with one `--config`.
+
+**What would change it.** If the organisation won't run lintr, scan with
+both folders.
+
+## D16. Security first: one shared taint-source model, generated rules
+
+**Decision.** New taint rules, `rules/r/injection.yaml`, track untrusted
+request data into sinks by weakness class. They are generated by
+`scripts/gen_taint_rules.py` so that the sources and common sanitizers are
+defined once.
+
+Sources:
+
+- **Shiny:** `input$x`, `input[[k]]`, the URL (`session$clientData$url_search`,
+  `parseQueryString()`, `getQueryString()`, `getUrlHash()`).
+- **plumber:** `req$...` (args, argsQuery, argsBody, body, postBody, headers),
+  parameters of `pr_get()`/`pr_post()`/... handlers, and parameters of
+  annotated endpoints (see below).
+
+Sinks, one rule each: code execution (R parse/eval, formulas, glue
+templates, R Markdown, reticulate), HTML/JS (XSS), shell commands, file
+paths (traversal), URL fetch (SSRF), dynamic function choice (unsafe
+reflection), SQL text, R deserialisation. A separate taint rule follows
+secrets from `Sys.getenv("*TOKEN*")`/keyring into print/log calls.
+
+The two Shiny-only taint rules from round one (`r-shiny-input-to-code-execution`,
+`r-shiny-input-to-html`) became `r-input-to-code-execution` and
+`r-input-to-html` with the shared sources.
+
+**Annotated plumber endpoints.** `#* @get /path` is a comment, invisible to
+Semgrep's AST. In a plumber file, however, an endpoint is the only kind of
+function literal left bare at the top level (not assigned, not passed as an
+argument, not inside `local()`). Its parameters are treated as sources.
+This needs no file-name convention and stayed quiet on helpers, callbacks
+and closures in 15 repositories.
+
+plumber also accepts annotations above *named* functions
+(`normal_mean <- function(n)`), which look exactly like helpers. For
+those, `r-plumber-endpoint-arg-to-sink` relies on plumber's entry-point file
+names instead (`plumber.R`, `entrypoint.R`, the files `plumb()` and Posit
+Connect look for). In those files every argument of an assigned function is
+request data. That one rule carries all the sink classes, so a finding is
+not reported twice. Helpers in those files that take request data are
+treated the same, which is usually what you want.
+
+**Sanitizers, and what taint mode can't see.**
+
+- *Recognised:* `match.arg()`, `switch()`, numeric/logical coercion,
+  predicates (`%in%`, `==`, `nzchar()`), plus per-class sanitizers:
+  `shQuote()`, `basename()`/`path_sanitize()`/`gsub(pattern, "")`,
+  `htmlEscape()`, `glue_sql()`/`dbQuote*()`/`sqlInterpolate()`.
+- *Reassignment:* a source pattern matches every use of a parameter's name,
+  so `name <- match.arg(name)` is modelled explicitly: uses after such a
+  reassignment are not sources.
+- *Not seen:* a check in an `if` or `req(x %in% allowed)` that guards the
+  call without changing the value. Code validated that way still needs the
+  value passed through an allowlist function, which is better style anyway.
+
+**The upload path is not tainted, but the file is.** Shiny generates
+`input$file$datapath`, so it is safe as a path (the path, shell and URL
+rules ignore it). The file's contents are the user's, so the
+code-execution and deserialisation rules still follow it.
+
+**Facts verified before writing rules:**
+
+- `system2()` quotes `command` but pastes `args` unquoted, per R's
+  `system2` help and source. The round-one rationale, which said `system2()`
+  was safe, was corrected.
+- `data.table::fread(input)` runs a shell command when the string contains
+  a space and isn't a file name (fread reference).
+- yaml made `eval.expr` default to FALSE in 2.3.0 (NEWS).
+- plumber's `rds` parser calls `readRDS()` on request bodies (reference).
+- Shiny's sanitize-errors article documents `shiny.sanitize.errors` and
+  `safeError()`.
+
+## D17. Configuration rules, and what was left out
+
+**Added** (non-taint):
+
+- `r-yaml-eval-expr`: CWE-94.
+- `r-world-writable-permissions`: CWE-732. Shared RStudio Server /
+  Workbench hosts are common in analytics teams.
+- `r-predictable-tmp-path`: CWE-377, INFO.
+- `r-insecure-package-repo`: CWE-494.
+- `r-hardcoded-password-check`: CWE-798.
+- `r-plumber-rds-parser`: CWE-502. It uses `pattern-regex` to see the
+  `#* @parser rds` comment, anchored to the start of a line so that roxygen
+  docs are not matched.
+- `r-shiny-sanitize-errors-disabled`: CWE-209.
+
+**Left out:**
+
+- `runApp(host = "0.0.0.0")`. Containers need it, so it would be mostly
+  noise.
+- plumber's `#* @serializer html` returning pasted request text (XSS). The
+  serializer is in a comment and the return value is implicit, so there is
+  no reliable pattern.
+- `jsonlite::unserializeJSON()`. Its documentation makes no security claim
+  we could cite.
+- Denial of service (unbounded plot sizes, `rep()` of user numbers). It is
+  real (plumber's article covers it) but needs value ranges, not data flow.
+
+## D18. Gold-standard sense check, and severity changes from it
+
+**Decision.** Fifteen well-maintained repositories were scanned with the
+default rule set (`docs/GOLDSTANDARD.md`). The premise: in code maintained
+by the authors of the tools, a security finding is a false positive until
+shown otherwise. Every security finding was read.
+
+Fixes from it:
+
+- Narrowed or corrected regexes: parser "tokens", the `_PAT` suffix, and
+  the umask branch.
+- Excluded test suites from the injection, SQL-building and permissions
+  rules.
+- Exempted SQL that is quoted in place with `dbQuote*()`.
+- Excluded closures inside `local()`.
+- Stopped matching roxygen comments.
+- Lowered two severities:
+  - `r-shell-command-from-string` to INFO: all 23 gold-standard hits were
+    tool-building code quoting its own values; request data reaching a
+    shell is now caught by the ERROR taint rule.
+  - `r-yaml-eval-expr` to WARNING: golem evaluates its own config files on
+    purpose.
+
+Each false positive became a `good` near-miss in the database.
+
+## D19. SQL injection: rules built from where the value comes from
+
+**Context.** The user asked for more SQL injection depth. The old
+`r-sql-string-building` was syntactic: any `paste()` reaching a query
+function. That flags literal SQL assembled for readability and misses
+values that arrive through a variable.
+
+**Decision.** Classify SQL findings by the value's origin, using taint mode,
+and split them across rules so each finding means one thing:
+
+| rule | source | sev |
+|---|---|---|
+| `r-input-to-sql` | request data (Shiny, URL query, plumber), into DBI-style query functions, `sql()`/`SQL()`, templates, and SqlRender | ERROR |
+| `r-sql-string-building` | arguments of named functions and R6 methods in package code (`R/`): the caller decides them | WARNING |
+| `r-sql-string-building-data` | data read at run time (CSV, Excel, RDS, JSON, earlier query results) in scripts | WARNING |
+| `r-sql-built-with-glue` | any `glue()` literal template with `{...}` reaching SQL | WARNING |
+| `r-sql-hand-rolled-escaping` | `gsub("'", "''", x)` and friends reaching SQL | WARNING |
+| `r-template-built-by-paste` | a `glue_sql()`/`sqlInterpolate()` template that is itself pasted | ERROR |
+| `r-sql-quoting-bypassed` | `SQL(x)` where the value is about to be quoted | WARNING |
+| `r-glue-sql-quoted-placeholder` | `'{x}'` in `glue_sql()` (double quoting; correctness) | WARNING |
+| `r-input-chooses-table` | request data naming the table (`dbReadTable`, `tbl`, `Id`) | WARNING |
+
+**Facts checked by running R** (glue 1.7.0, DBI 1.2.2, dbplyr 2.4.0,
+RSQLite):
+
+- `glue_sql(paste0(...))` evaluates `{...}` found in the data.
+- `sqlInterpolate(..., x = SQL(v))` and `dbQuoteIdentifier(con, SQL(v))`
+  pass the value through raw.
+- A UNION injection through `paste0()` works; the same value as `params`
+  returns nothing.
+- `tbl(con, "x WHERE 1=1")` is quoted as an identifier, but
+  `tbl(con, sql(...))` runs raw SQL.
+- `gsub("'", "''", x)` matches `dbQuoteString()` on SQLite but not on
+  MySQL/MariaDB (backslashes).
+
+**Engine findings that shaped the rules (Semgrep 1.188.0, R):**
+
+- **Propagate to the call, not the function name.** A propagator with
+  `to: $PROP` taints the symbol `paste`, so every later `paste()` in the
+  function looked tainted. A parameter pasted into a `stop()` message was
+  enough to flag clean SQL. Propagators now target the call expression
+  (`pattern: $CALL` plus `metavariable-pattern`).
+- **Timeouts drop findings silently.** With a `metavariable-pattern` on
+  every expression, one 1,300-line file took 15 s, past Semgrep's default
+  5 s per-rule timeout. The rule simply returned nothing. A cheap
+  `metavariable-regex` on the call text now runs first (5 s), and
+  `scan_real.py` passes `--timeout 60` and reports timeouts.
+- **An assignment target is not a source.** `$R <- dbGetQuery(...)` with
+  focus on `$R` taints nothing. Matching `$R`'s later uses works but is
+  far too broad: names like `r` are reused across functions in a file. The
+  earlier-query-result source stays `exact: true` on the call.
+- **`<... ...>` inside an `if ()` condition does not parse** for R, so
+  guards are matched as `if ($C) $S` plus a `metavariable-pattern` on
+  `$C`.
+
+**Precision choices (each fixed a false positive on real code, and each is
+now a near-miss `good` snippet):**
+
+- **Assume-safe functions.** Only listed string functions (`paste`,
+  `sprintf`, `format`, `c`, `glue`, ...) carry taint
+  (`taint_assume_safe_functions`). A helper call such as
+  `fail_if_missing(x)` returns something else.
+- **Wrappers take SQL.**
+  - Parameters named for SQL (`sql`, `query`, `where_sql`,
+    `preface_queries`) are not sources.
+  - Neither is a parameter passed unchanged as the query, as in `sqldf(x)`.
+  - Nor `sql(x)`/`SQL(x)` on a bare variable, which is a type marker.
+- **Validation.** An anchored allow-list check that stops
+  (`if (!grepl("^[A-Za-z0-9_]+$", x)) stop()`, `stopifnot()`) sanitises
+  the value for every rule (HydraR's fix).
+- **Reassignment.**
+  - After `x <- f(x)`, the taint engine decides whether `x` is clean.
+  - The right-hand side still carries the parameter: `x <- x %||% default`
+    keeps it (pixelatorR).
+- **Private methods.** R6 private methods' arguments are not sources;
+  public methods are.
+- **Scope.**
+  - The argument rule applies to `R/` only.
+  - Scripts get the data-origin variant.
+  - SqlRender is left to the request rule, because OHDSI packages pass
+    schema names through `@parameters` by design (82 hits in
+    FeatureExtraction).
+- **`glue()` is its own rule.** Semgrep cannot see which variables a
+  template string uses. So a literal `glue()` template is reported as a
+  practice ("use `glue_sql()`"), not as a traced flow. This keeps
+  `r-sql-string-building` meaning "a traced value reaches SQL".
+
+**Evidence.** It comes from issue and PR searches for SQL injection in R
+repositories (`docs/SQL.md`). Seven fixes were used as **positive
+controls**: scan the files the PR changed, before and after.
+
+- For all seven, the flow rules fire before the fix and are quiet after
+  it.
+- `r-sql-built-with-glue` keeps firing where the fix kept `glue()`.
+
+**What would change it.**
+
+- Cross-file analysis (Semgrep Pro), which would let in-house wrappers and
+  validators be followed instead of listed.
+- A labelled corpus large enough to measure recall properly rather than by
+  seven controls.

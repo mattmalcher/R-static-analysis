@@ -1,0 +1,37 @@
+id: lintr.string_boundary
+title: Require usage of `startsWith()` and `endsWith()` over `grepl()`/`substr()` versions
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- readability
+- efficiency
+- configurable
+- regex
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[base::startsWith()] is used to detect fixed initial substrings; it is more\n  readable and\
+  \ more efficient than equivalents using [grepl()] or [substr()].\n  c.f. `startsWith(x, \"abc\")`, `grepl(\"\
+  ^abc\", x)`,\n  `substr(x, 1L, 3L) == \"abc\"`.\n\nDitto for using [base::endsWith()] to detect fixed\
+  \ terminal substrings.\n\nNote that there is a difference in behavior between how `grepl()` and `startsWith()`\n\
+  \  (and `endsWith()`) handle missing values. In particular, for `grepl()`, `NA` inputs\n  are considered\
+  \ `FALSE`, while for `startsWith()`, `NA` inputs have `NA` outputs.\n  That means the strict equivalent\
+  \ of `grepl(\"^abc\", x)` is\n  `!is.na(x) & startsWith(x, \"abc\")`.\n\nWe lint `grepl()` usages by\
+  \ default because the `!is.na()` version is more explicit\n  with respect to `NA` handling -- though\
+  \ documented, the way `grepl()` handles\n  missing inputs may be surprising to some users."
+sources:
+- ref: lintr
+  locator: R/string_boundary_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/string_boundary_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/string_boundary_linter.html
+bad:
+- code: grepl("^a", x)
+- code: grepl("z$", x)
+good:
+- code: startsWith(x, "a")
+- code: endsWith(x, "z")
+- code: grepl("z$", x)
+  note: 'lintr configuration: string_boundary_linter(allow_grepl = TRUE)'

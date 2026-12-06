@@ -1,0 +1,28 @@
+id: lintr.consecutive_mutate
+title: Require consecutive calls to mutate() to be combined when possible
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- consistency
+- readability
+- configurable
+- efficiency
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "`dplyr::mutate()` accepts any number of columns, so sequences like\n  `DF %>% dplyr::mutate(..1)\
+  \ %>% dplyr::mutate(..2)` are redundant --\n  they can always be expressed with a single call to `dplyr::mutate()`.\n\
+  \nAn exception is for some SQL back-ends, where the translation logic may not be\n  as sophisticated\
+  \ as that in the default `dplyr`, for example in\n  `DF %>% mutate(a = a + 1) %>% mutate(b = a - 2)`."
+sources:
+- ref: lintr
+  locator: R/consecutive_mutate_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/consecutive_mutate_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/consecutive_mutate_linter.html
+bad:
+- code: x %>% mutate(a = 1) %>% mutate(b = 2)
+good:
+- code: x %>% mutate(a = 1, b = 2)

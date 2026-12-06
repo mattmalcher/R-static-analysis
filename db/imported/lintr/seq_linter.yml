@@ -1,0 +1,40 @@
+id: lintr.seq
+title: Sequence linter
+category: robustness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- robustness
+- efficiency
+- consistency
+- best_practices
+- default
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "This linter checks for expressions like `1:length(...)` (and many other spiritually\n  equivalent\
+  \ variations) which are a common source of bugs when the right-hand side is zero.\n  It is safer to\
+  \ use [base::seq_len()] (to create a sequence of a specified *length*) or\n  [base::seq_along()] (to\
+  \ create a sequence *along* an object).\n\nAdditionally, it checks for `1:n()` (from `{dplyr}`) and\
+  \ `1:.N` (from `{data.table}`)."
+sources:
+- ref: lintr
+  locator: R/seq_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/seq_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/seq_linter.html
+bad:
+- code: seq(length(x))
+- code: seq(1, 10)
+- code: 1:nrow(x)
+- code: dplyr::mutate(x, .id = 1:n())
+- code: seq_len(length(x))
+- code: unlist(lapply(x, seq_len))
+good:
+- code: seq_along(x)
+- code: seq_len(10)
+- code: seq_len(nrow(x))
+- code: dplyr::mutate(x, .id = seq_len(n()))
+- code: seq_along(x)
+- code: sequence(x)

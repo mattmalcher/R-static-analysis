@@ -1,0 +1,30 @@
+id: pkgaudit.dynload
+title: 'Security-relevant call for review: dynload'
+category: security-audit
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- security
+- supply-chain
+- attck:T1129
+severity: info
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: dyn.load() and library.dynam() load compiled code from a shared object, which executes outside
+  the visible R source.
+sources:
+- ref: pkgaudit
+  locator: inst/rules/patterns/pattern_dynload.yaml
+  url: https://github.com/tylerjssmith/pkgaudit/blob/4279f8f5d42300ba9cc860db490392af2ca64b2f/inst/rules/patterns/pattern_dynload.yaml
+bad:
+- code: dyn.load("evil.so")
+- code: dyn.load(file.path(tempdir(), "payload.so"))
+- code: library.dynam("evil", pkgname, libname)
+- code: base::dyn.load("evil.so")
+good:
+- code: foo$dyn.load("x")
+- code: foo@dyn.load("x")
+- code: foo$library.dynam("x")
+- code: foo@library.dynam("x")

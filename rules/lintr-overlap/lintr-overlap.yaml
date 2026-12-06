@@ -1,0 +1,384 @@
+# Rules that duplicate lintr (or jarl) linters. Kept and still tested against
+# the database, but NOT part of the default rule set (rules/r/): run lintr for
+# these. See DECISIONS.md D15.
+rules:
+
+  # ---- formerly rules/r/correctness.yaml ----
+  - id: r-seq-one-to-length
+    languages: [r]
+    severity: WARNING
+    message: >-
+      `1:$LEN(...)` (and `seq($LEN(...))`) gives c(1, 0) when the object is empty, so the
+      loop runs over indices that don't exist. Use seq_along(x) or seq_len(n).
+    patterns:
+      # seq_len(length(x)) is correct, just verbose, so it is left to lintr.
+      - pattern-either:
+          - pattern: 1:$LEN(...)
+          - pattern: seq($LEN(...))
+      - metavariable-regex:
+          metavariable: $LEN
+          regex: ^(length|nrow|ncol|NROW|NCOL|n|lengths|nchar)$
+    metadata:
+      lintr-equivalent: "seq_linter (default)"
+      jarl-equivalent: seq
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.one-to-length]
+      db-related: [lintr.seq]
+      references:
+        - https://adv-r.hadley.nz/control-flow.html#common-pitfalls
+
+  - id: r-sapply-in-function
+    languages: [r]
+    severity: INFO
+    message: >-
+      sapply() decides the output shape from the data (vector, matrix or list; list() for
+      empty input). In functions use vapply(x, f, FUN.VALUE = <template>) or purrr::map_*().
+    patterns:
+      - pattern-either:
+          - pattern: sapply(...)
+          - pattern: base::sapply(...)
+      - pattern-inside: function(...) $BODY
+      - pattern-not-inside: sapply(..., simplify = FALSE, ...)
+    metadata:
+      lintr-equivalent: "undesirable_function_linter (sapply)"
+      jarl-equivalent: undesirable_function
+      category: correctness
+      confidence: MEDIUM
+      db-entries: [correct.sapply-in-functions]
+      references:
+        - https://adv-r.hadley.nz/functionals.html#map-atomic
+
+  - id: r-class-equals
+    languages: [r]
+    severity: WARNING
+    message: >-
+      class(x) can have several elements, so comparing it with == gives a vector (an error
+      inside if() since R 4.2.0) and misses subclasses. Use inherits(x, "<class>") or is.*().
+    pattern-either:
+      - pattern: class($X) == $C
+      - pattern: class($X) != $C
+      - pattern: $C == class($X)
+      - pattern: $C != class($X)
+      - pattern: class($X) %in% $C
+      - pattern: $C %in% class($X)
+      - pattern: is.element($C, class($X))
+      - pattern: class($X)[1] == $C
+    metadata:
+      lintr-equivalent: "class_equals_linter (default)"
+      jarl-equivalent: class_equals
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.class-equals]
+      db-related: [lintr.class_equals]
+
+  - id: r-vectorised-logic-in-condition
+    languages: [r]
+    severity: WARNING
+    message: >-
+      `&`/`|` in an if()/while() condition is vectorised and does not short-circuit; use
+      `&&`/`||` (and any()/all() if you really have vectors).
+    pattern-either:
+      - pattern: if ($A & $B) $X
+      - pattern: if ($A | $B) $X
+      - pattern: if ($A & $B) $X else $Y
+      - pattern: if ($A | $B) $X else $Y
+      - pattern: while ($A & $B) $X
+      - pattern: while ($A | $B) $X
+    metadata:
+      lintr-equivalent: "vector_logic_linter (default)"
+      jarl-equivalent: vector_logic
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.vector-in-if]
+      db-related: [lintr.vector_logic]
+      known-misses:
+        correct.vector-in-if/bad-2: >-
+          `if (df$status == "done")` is only wrong because df$status is a vector; that is a
+          type fact Semgrep cannot see.
+
+  - id: r-t-f-symbols
+    languages: [r]
+    severity: INFO
+    message: >-
+      T and F are ordinary variables that can be reassigned (and often are: `T` for time,
+      `F` for an F statistic). Write TRUE and FALSE.
+    patterns:
+      - pattern-either:
+          - pattern: T
+          - pattern: F
+      - pattern-not-inside: T <- $V
+      - pattern-not-inside: F <- $V
+      - pattern-not-inside: function(..., T, ...) { ... }
+    metadata:
+      lintr-equivalent: "T_and_F_symbol_linter (default)"
+      jarl-equivalent: true_false_symbol
+      category: correctness
+      confidence: MEDIUM
+      db-related: [lintr.T_and_F_symbol]
+
+  - id: r-equals-na
+    languages: [r]
+    severity: ERROR
+    message: >-
+      Comparing with NA always gives NA. Use is.na(x).
+    patterns:
+      - pattern-either:
+          - pattern: $X == $NA
+          - pattern: $X != $NA
+          - pattern: $NA == $X
+          - pattern: $NA != $X
+          - pattern: $X %in% $NA
+      - metavariable-regex:
+          metavariable: $NA
+          regex: ^(NA|NA_integer_|NA_real_|NA_character_|NA_complex_)$
+    metadata:
+      lintr-equivalent: "equals_na_linter (default)"
+      jarl-equivalent: equals_na
+      category: correctness
+      confidence: HIGH
+      db-related: [lintr.equals_na]
+
+  - id: r-all-equal-in-condition
+    languages: [r]
+    severity: WARNING
+    message: >-
+      all.equal() returns a character description (not FALSE) when objects differ, so
+      using it directly as a condition errors. Wrap it: isTRUE(all.equal(a, b)).
+    pattern-either:
+      - pattern: if (all.equal(...)) $X
+      - pattern: if (all.equal(...)) $X else $Y
+      - pattern: if (!all.equal(...)) $X
+      - pattern: if (!all.equal(...)) $X else $Y
+      - pattern: '!all.equal(...)'
+      - pattern: isFALSE(all.equal(...))
+    metadata:
+      lintr-equivalent: "all_equal_linter"
+      jarl-equivalent: all_equal
+      category: correctness
+      confidence: HIGH
+      db-related: [lintr.all_equal]
+
+  # ---- formerly rules/r/package.yaml ----
+  - id: r-pkg-library-in-package
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Package code should not attach packages: it changes the user's search path and hides
+      the dependency from DESCRIPTION. Add it to Imports and call pkg::fun(); for optional
+      packages use requireNamespace(quietly = TRUE) or rlang::check_installed().
+    paths:
+      include: ["**/R/**"]
+    pattern-either:
+      - pattern: library(...)
+      - pattern: require(...)
+      - pattern: base::library(...)
+      - pattern: base::require(...)
+      - pattern: pacman::p_load(...)
+    metadata:
+      lintr-equivalent: "undesirable_function_linter (library, require); library_call_linter"
+      jarl-equivalent: undesirable_function
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.library-in-package-code]
+      references:
+        - https://r-pkgs.org/code.html#sec-code-r-landscape
+
+  - id: r-pkg-source-in-package
+    languages: [r]
+    severity: WARNING
+    message: >-
+      source() in package code evaluates into the calling environment, depends on the working
+      directory and the file will not exist in the installed package. Put the code in R/.
+    paths:
+      include: ["**/R/**"]
+    pattern-either:
+      - pattern: source(...)
+      - pattern: sys.source(...)
+    metadata:
+      lintr-equivalent: "undesirable_function_linter (source)"
+      jarl-equivalent: undesirable_function
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.source-in-package]
+
+  - id: r-global-state-not-restored
+    languages: [r]
+    severity: WARNING
+    message: >-
+      This function changes global state ($SETTER) and never restores it, so code the user
+      runs afterwards behaves differently. Save the old value and restore it with
+      on.exit(..., add = TRUE), or use withr::local_*().
+    patterns:
+      - pattern-either:
+          - pattern: $SETTER(...)
+      - metavariable-regex:
+          metavariable: $SETTER
+          regex: ^(base::|graphics::)?(options|par|setwd|Sys\.setenv|Sys\.setlocale|Sys\.umask|sink|RNGkind)$
+      - pattern-inside: function(...) $BODY
+      - pattern-not-inside: |
+          function(...) { ...; on.exit(...); ... }
+      - pattern-not-inside: $OLD <- $SETTER(...)
+      - pattern-not-inside: on.exit(...)
+      - pattern-not-inside: tryCatch(..., finally = $F)
+      # plotting parameters inside a Shiny plot render are scoped to that render
+      - pattern-not-inside: renderPlot(...)
+      - pattern-not-inside: shiny::renderPlot(...)
+      # restoring a saved value, or reading one
+      - pattern-not: options($NAME)
+      - pattern-not: options("...")
+      - pattern-not: par($OP)
+      - pattern-not: graphics::par($OP)
+      - pattern-not: par("...")
+    metadata:
+      lintr-equivalent: "undesirable_function_linter (options, par, setwd, sink, Sys.setenv, Sys.setlocale); ours is restore-aware, lintr flags every call"
+      jarl-equivalent: undesirable_function
+      category: package
+      confidence: MEDIUM
+      db-entries: [pkg.global-state-not-restored]
+      references:
+        - https://r-pkgs.org/code.html#sec-code-r-landscape
+
+  - id: r-triple-colon
+    languages: [r]
+    severity: WARNING
+    message: >-
+      `$PKG:::$FN` uses an unexported internal of another package, which can change or
+      vanish in any release. Use an exported function or ask the maintainer to export it.
+    paths:
+      exclude: ["**/tests/**"]
+    pattern-either:
+      - pattern: $PKG:::$FN(...)
+      - pattern: $PKG:::$FN
+    metadata:
+      lintr-equivalent: "undesirable_operator_linter (:::)"
+      jarl-equivalent: undesirable_operator
+      category: package
+      confidence: MEDIUM
+      db-entries: [pkg.triple-colon]
+
+  - id: r-debug-call-left-in
+    languages: [r]
+    severity: WARNING
+    message: >-
+      A debugging call ($DBG) is left in the code; it halts non-interactive runs and hangs
+      Shiny workers.
+    patterns:
+      - pattern: $DBG(...)
+      - metavariable-regex:
+          metavariable: $DBG
+          regex: ^(base::)?(browser|debug|debugonce|debugcall|trace|undebug)$
+    metadata:
+      lintr-equivalent: "undesirable_function_linter (browser, debug, debugonce, debugcall, trace, undebug)"
+      jarl-equivalent: undesirable_function
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.debug-calls-left-in]
+
+  - id: r-pkg-startup-message
+    languages: [r]
+    severity: INFO
+    message: >-
+      Use packageStartupMessage() in .onAttach() so users can silence it with
+      suppressPackageStartupMessages(); avoid messages in .onLoad() entirely.
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              .onAttach <- function(...) { ... }
+          - pattern-inside: |
+              .onLoad <- function(...) { ... }
+      - pattern-either:
+          - pattern: message(...)
+          - pattern: cat(...)
+          - pattern: print(...)
+          - pattern: cli::cli_inform(...)
+          - pattern: cli::cli_alert_info(...)
+    metadata:
+      lintr-equivalent: "package_hooks_linter"
+      category: package
+      confidence: HIGH
+      db-entries: [pkg.startup-message]
+      db-related: [lintr.package_hooks]
+
+
+  # ---- formerly rules/r/reproducibility.yaml ----
+  - id: r-setwd-literal-path
+    languages: [r]
+    severity: WARNING
+    message: >-
+      setwd() with a hard-coded directory ties the script to one machine. Work in a
+      project and use relative paths or here::here().
+    pattern: setwd("...")
+    metadata:
+      lintr-equivalent: "undesirable_function_linter (setwd)"
+      jarl-equivalent: undesirable_function
+      category: reproducibility
+      confidence: HIGH
+      db-entries: [repro.setwd-in-script]
+      references:
+        - https://www.tidyverse.org/blog/2017/12/workflow-vs-script/
+
+  - id: r-absolute-user-path
+    languages: [r]
+    severity: WARNING
+    message: >-
+      This path is specific to one user's machine. Keep data inside the project and use
+      relative paths or here::here(); put external locations in config or env vars.
+    patterns:
+      - pattern: '"$PATH"'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: ^([A-Za-z]:(/|\\\\)[A-Za-z0-9_ .-]|/Users/|/home/|~/|/mnt/[a-z]/|/Volumes/)
+    metadata:
+      lintr-equivalent: "absolute_path_linter"
+      category: reproducibility
+      confidence: MEDIUM
+      db-entries: [repro.absolute-path]
+      db-related: [lintr.absolute_path]
+
+  - id: r-require-without-check
+    languages: [r]
+    severity: INFO
+    message: >-
+      require() only warns when the package is missing, so the script carries on and fails
+      later. Use library() to load, or requireNamespace() when you test the result.
+    patterns:
+      - pattern-either:
+          - pattern: require(...)
+          - pattern: base::require(...)
+      - pattern-not-inside: if (require(...)) $A
+      - pattern-not-inside: if (!require(...)) $A
+      - pattern-not-inside: if (require(...)) $A else $B
+      - pattern-not-inside: if (!require(...)) $A else $B
+      - pattern-not-inside: if ($W(require(...))) $A
+      - pattern-not-inside: if (!$W(require(...))) $A
+      - pattern-not-inside: if ($W(require(...))) $A else $B
+      - pattern-not-inside: if (!$W(require(...))) $A else $B
+      - pattern-not-inside: $X <- require(...)
+      - pattern-not-inside: stopifnot(...)
+      - pattern-not-inside: $F(require(...))
+    metadata:
+      lintr-equivalent: "undesirable_function_linter (require)"
+      jarl-equivalent: undesirable_function
+      category: robustness
+      confidence: MEDIUM
+      db-entries: [repro.require-in-script]
+
+  - id: r-attach
+    languages: [r]
+    severity: WARNING
+    message: >-
+      attach() puts a copy of the data on the search path where columns silently mask (or
+      are masked by) other objects. Use data = arguments, with(), or explicit df$col.
+    pattern-either:
+      - pattern: attach(...)
+      - pattern: base::attach(...)
+    metadata:
+      lintr-equivalent: "undesirable_function_linter (attach)"
+      jarl-equivalent: undesirable_function
+      category: robustness
+      confidence: HIGH
+      db-entries: [repro.attach]
+      references:
+        - https://google.github.io/styleguide/Rguide.html
+

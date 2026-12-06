@@ -1,0 +1,26 @@
+id: lintr.function_return
+title: Lint common mistakes/style issues cropping up from return statements
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- readability
+- best_practices
+severity: low
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "`return(x <- ...)` is either distracting (because `x` is ignored), or\n  confusing (because\
+  \ assigning to `x` has some side effect that is muddled\n  by the dual-purpose expression)."
+sources:
+- ref: lintr
+  locator: R/function_return_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/function_return_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/function_return_linter.html
+bad:
+- code: foo <- function(x) return(y <- x + 1)
+- code: foo <- function(x) return(x <<- x + 1)
+- code: "e <- new.env() \nfoo <- function(x) return(e$val <- x + 1)\n"
+good:
+- code: foo <- function(x) return(x + 1)

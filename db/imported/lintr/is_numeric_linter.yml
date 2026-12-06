@@ -1,0 +1,33 @@
+id: lintr.is_numeric
+title: Redirect `is.numeric(x) || is.integer(x)` to just use `is.numeric(x)`
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- readability
+- best_practices
+- consistency
+severity: low
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[is.numeric()] returns `TRUE` when `typeof(x)` is `double` or `integer` --\n  testing `is.numeric(x)\
+  \ || is.integer(x)`, `is.numeric(x) || is.double(x)`,\n  `is.double(x) || is.integer(x)`, `class(x)\
+  \ %in% c(\"numeric\", \"integer\")`,\n  `typeof(x) %in% c(\"double\", \"integer\")`, or `inherits(x,\
+  \ c(\"numeric\", \"integer\"))`\n  is thus redundant.\n\nNB: This linter plays well with [class_equals_linter()],\
+  \ which can help\n  avoid further `is.numeric()` equivalents like\n  `any(class(x) == c(\"numeric\"\
+  , \"integer\"))`."
+sources:
+- ref: lintr
+  locator: R/is_numeric_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/is_numeric_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/is_numeric_linter.html
+bad:
+- code: is.numeric(y) || is.integer(y)
+- code: class(z) %in% c("numeric", "integer")
+- code: typeof(z) %in% c("double", "integer")
+- code: inherits(z, c("numeric", "integer"))
+good:
+- code: is.numeric(y) || is.factor(y)
+- code: class(z) %in% c("numeric", "integer", "factor")

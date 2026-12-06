@@ -1,0 +1,24 @@
+id: lintr.nonportable_path
+title: Non-portable path linter
+category: robustness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- robustness
+- best_practices
+- configurable
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: Check that [file.path()] is used to construct safe and portable paths.
+sources:
+- ref: lintr
+  locator: R/nonportable_path_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/nonportable_path_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/nonportable_path_linter.html
+bad:
+- code: '''abcdefg/hijklmnop/qrst/uv/wxyz'''
+good:
+- code: file.path('abcdefg', 'hijklmnop', 'qrst', 'uv', 'wxyz')

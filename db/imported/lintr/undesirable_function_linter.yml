@@ -1,0 +1,39 @@
+id: lintr.undesirable_function
+title: Undesirable function linter
+category: robustness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- configurable
+- robustness
+- best_practices
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: Report the use of undesirable functions and suggest an alternative.
+sources:
+- ref: lintr
+  locator: R/undesirable_function_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/undesirable_function_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/undesirable_function_linter.html
+bad:
+- code: sapply(x, mean)
+- code: log10(x)
+  note: 'lintr configuration: undesirable_function_linter(fun = c(log10 = NA))'
+- code: log10(x)
+  note: 'lintr configuration: undesirable_function_linter(fun = c(log10 = "use log()"))'
+- code: dir <- "path/to/a/directory"
+  note: 'lintr configuration: undesirable_function_linter(fun = c(dir = NA))'
+- code: dir <- "path/to/a/directory"
+  note: 'lintr configuration: undesirable_function_linter(fun = "dir")'
+good:
+- code: vapply(x, mean, FUN.VALUE = numeric(1))
+- code: log(x, base = 10)
+  note: 'lintr configuration: undesirable_function_linter(fun = c(log10 = "use log()"))'
+- code: dir <- "path/to/a/directory"
+  note: 'lintr configuration: undesirable_function_linter(fun = c(dir = NA), symbol_is_undesirable = FALSE)'
+- code: dir <- "path/to/a/directory"
+  note: 'lintr configuration: undesirable_function_linter(fun = "dir", symbol_is_undesirable = FALSE)'

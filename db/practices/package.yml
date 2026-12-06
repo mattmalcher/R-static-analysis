@@ -1,0 +1,580 @@
+# Curated practices for package code (files under R/) and package tests.
+# All code is original. `path:` places snippets where package-scoped rules
+# look for them.
+
+- id: pkg.library-in-package-code
+  title: Don't call `library()` / `require()` in package code
+  category: package
+  contexts: [package]
+  tags: [dependencies, search-path]
+  severity: medium
+  semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter, lintr::library_call_linter]
+  feasibility_note: Needs path scoping to R/ so scripts are not flagged.
+  rationale: >
+    Attaching packages from inside a package changes the user's search path
+    and hides the real dependency from DESCRIPTION, so the package works on
+    the author's machine and fails elsewhere. List the dependency in
+    `Imports` and call `pkg::fun()`; for optional dependencies (`Suggests`)
+    test with `requireNamespace(quietly = TRUE)` or
+    `rlang::check_installed()`.
+  sources:
+    - ref: r-pkgs
+      locator: "R code, Respect the R landscape ('Don't use library() or require()')"
+      url: https://r-pkgs.org/code.html#sec-code-r-landscape
+    - ref: r-pkgs
+      locator: "Dependencies in practice, Package is listed in Suggests"
+      url: https://r-pkgs.org/dependencies-in-practice.html#sec-dependencies-in-suggests-r-code
+  evidence:
+    - url: https://github.com/attia3/nayd/issues/14
+      note: "Package functions fail unless stringr and rgee are attached by the caller"
+  bad:
+    - path: R/clean.R
+      code: |
+        clean_names <- function(df) {
+          library(stringr)
+          names(df) <- str_to_lower(names(df))
+          df
+        }
+    - path: R/plot.R
+      code: |
+        plot_map <- function(x) {
+          if (!require(sf)) stop("sf needed")
+          sf::st_geometry(x)
+        }
+  good:
+    - path: R/clean.R
+      code: |
+        clean_names <- function(df) {
+          names(df) <- stringr::str_to_lower(names(df))
+          df
+        }
+    - path: R/plot.R
+      code: |
+        plot_map <- function(x) {
+          rlang::check_installed("sf", reason = "to plot maps")
+          sf::st_geometry(x)
+        }
+
+- id: pkg.source-in-package
+  title: Don't `source()` files from package code
+  category: package
+  contexts: [package]
+  tags: [structure]
+  severity: medium
+  semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter]
+  rationale: >
+    Everything under `R/` is already loaded into the namespace; `source()`
+    evaluates into whatever environment is current (usually the global
+    one), depends on the working directory, and does not exist in the
+    installed package. Put shared code in `R/`, data in `data/` or
+    `inst/extdata`.
+  sources:
+    - ref: r-pkgs
+      locator: "R code, Respect the R landscape ('Never use source()')"
+      url: https://r-pkgs.org/code.html#sec-code-r-landscape
+  bad:
+    - path: R/zzz.R
+      code: |
+        source("R/helpers.R")
+    - path: R/model.R
+      code: |
+        fit_all <- function(df) {
+          source("inst/scripts/prep.R", local = TRUE)
+          lm(y ~ x, data = df)
+        }
+  good:
+    - path: R/model.R
+      code: |
+        fit_all <- function(df) {
+          df <- prep(df)
+          lm(y ~ x, data = df)
+        }
+
+- id: pkg.global-state-not-restored
+  title: Restore options, par, working directory, env vars and locale you change
+  category: package
+  contexts: [package]
+  tags: [side-effects, withr]
+  severity: medium
+  semgrep_feasibility: medium
+  covered_by: [lintr::undesirable_function_linter]
+  feasibility_note: >
+    Matchable as "call to options()/par()/setwd()/Sys.setenv()/
+    Sys.setlocale() inside a function with no on.exit() in that function".
+    Semgrep cannot check that on.exit restores the right value.
+  rationale: >
+    Functions that change global settings and leave them changed alter the
+    behaviour of unrelated code the user runs afterwards, which is very hard
+    to debug. Save the old value and restore it with `on.exit(..., add =
+    TRUE)`, or use `withr::local_*()` / `withr::with_*()`.
+  sources:
+    - ref: r-pkgs
+      locator: "R code, Respect the R landscape; Manage state with withr; Restore state with base::on.exit()"
+      url: https://r-pkgs.org/code.html#sec-code-r-landscape
+    - ref: adv-r
+      locator: "Ch. 6 Functions, Exit handlers"
+      url: https://adv-r.hadley.nz/functions.html#on-exit
+  evidence:
+    - url: https://github.com/Kyle-Hurley/rsparrow/issues/17
+      note: "options() modified without restoration in 5 locations"
+  bad:
+    - path: R/print.R
+      code: |
+        print_summary <- function(x) {
+          options(digits = 3)
+          print(summary(x))
+        }
+    - path: R/plot.R
+      code: |
+        plot_pair <- function(a, b) {
+          par(mfrow = c(1, 2))
+          plot(a)
+          plot(b)
+        }
+    - path: R/io.R
+      code: |
+        read_all <- function(dir) {
+          setwd(dir)
+          lapply(list.files(pattern = "csv$"), read.csv)
+        }
+    - path: R/api.R
+      code: |
+        call_api <- function() {
+          Sys.setenv(LANG = "en")
+          httr::GET("https://example.org")
+        }
+  good:
+    - path: R/print.R
+      code: |
+        print_summary <- function(x) {
+          old <- options(digits = 3)
+          on.exit(options(old), add = TRUE)
+          print(summary(x))
+        }
+    - path: R/plot.R
+      code: |
+        plot_pair <- function(a, b) {
+          withr::local_par(mfrow = c(1, 2))
+          plot(a)
+          plot(b)
+        }
+    - path: R/io.R
+      code: |
+        read_all <- function(dir) {
+          files <- list.files(dir, pattern = "csv$", full.names = TRUE)
+          lapply(files, read.csv)
+        }
+    - path: R/print.R
+      note: Reading an option is fine.
+      code: |
+        get_width <- function() {
+          getOption("width")
+        }
+
+- id: pkg.set-seed-in-function
+  title: Don't call `set.seed()` inside package functions
+  category: package
+  contexts: [package]
+  tags: [side-effects, randomness]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    `set.seed()` replaces the user's RNG state: their subsequent random
+    numbers become fixed by your package, and their own seed earlier in the
+    script no longer controls the results. Let the user set the seed, or
+    accept a `seed` argument and use `withr::with_seed()` /
+    `withr::local_seed()` which restore the previous state.
+  sources:
+    - ref: r-pkgs
+      locator: "R code, Respect the R landscape (set.seed() in the list of functions to use with caution)"
+      url: https://r-pkgs.org/code.html#sec-code-r-landscape
+  bad:
+    - path: R/split.R
+      code: |
+        train_test_split <- function(df, prop = 0.8) {
+          set.seed(42)
+          idx <- sample(nrow(df), floor(prop * nrow(df)))
+          list(train = df[idx, ], test = df[-idx, ])
+        }
+  good:
+    - path: R/split.R
+      code: |
+        train_test_split <- function(df, prop = 0.8, seed = NULL) {
+          if (!is.null(seed)) withr::local_seed(seed)
+          idx <- sample(nrow(df), floor(prop * nrow(df)))
+          list(train = df[idx, ], test = df[-idx, ])
+        }
+
+- id: pkg.on-exit-without-add
+  title: Always pass `add = TRUE` to `on.exit()`
+  category: robustness
+  contexts: [package, analysis, shiny]
+  tags: [cleanup]
+  severity: low
+  semgrep_feasibility: high
+  rationale: >
+    Without `add = TRUE`, each `on.exit()` call replaces the previous exit
+    handler, so adding a second clean-up step later silently drops the
+    first (a connection is never closed, an option is never restored).
+  sources:
+    - ref: adv-r
+      locator: "Ch. 6 Functions, Exit handlers ('Always set add = TRUE')"
+      url: https://adv-r.hadley.nz/functions.html#on-exit
+  bad:
+    - path: R/db.R
+      code: |
+        with_db <- function(f) {
+          con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+          on.exit(DBI::dbDisconnect(con))
+          f(con)
+        }
+  good:
+    - path: R/db.R
+      code: |
+        with_db <- function(f) {
+          con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+          on.exit(DBI::dbDisconnect(con), add = TRUE)
+          f(con)
+        }
+
+- id: pkg.write-outside-tempdir
+  title: Don't write to the user's home directory or working directory
+  category: package
+  contexts: [package]
+  tags: [cran, filesystem]
+  severity: medium
+  semgrep_feasibility: medium
+  feasibility_note: >
+    Writes to literal `~` paths and to bare relative file names are
+    matchable; a path computed elsewhere is not.
+  rationale: >
+    CRAN forbids packages writing anywhere but the session temp directory
+    (or, with care, `tools::R_user_dir()`), and users do not expect a
+    function to drop files into their home or working directory. Take an
+    output path as an argument, default to `tempfile()`, and store caches
+    under `tools::R_user_dir("pkg", "cache")`.
+  sources:
+    - ref: cran-policy
+      locator: "'Packages should not write in the user's home filespace ... apart from the R session's temporary directory'"
+    - ref: r-pkgs
+      locator: "Data, Persistent user data"
+      url: https://r-pkgs.org/data.html#sec-data-persistent
+  bad:
+    - path: R/cache.R
+      code: |
+        cache_result <- function(x) {
+          saveRDS(x, file.path("~", ".mypkg_cache.rds"))
+        }
+    - path: R/export.R
+      code: |
+        export_table <- function(df) {
+          write.csv(df, "output.csv")
+        }
+  good:
+    - path: R/cache.R
+      code: |
+        cache_result <- function(x) {
+          dir <- tools::R_user_dir("mypkg", which = "cache")
+          dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+          saveRDS(x, file.path(dir, "result.rds"))
+        }
+    - path: R/export.R
+      code: |
+        export_table <- function(df, path = tempfile(fileext = ".csv")) {
+          write.csv(df, path)
+          invisible(path)
+        }
+
+- id: pkg.modify-globalenv
+  title: Don't assign into the global environment from package code
+  category: package
+  contexts: [package]
+  tags: [cran, side-effects]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    Writing into `.GlobalEnv` overwrites the user's objects without warning
+    and makes functions depend on hidden state. CRAN policy forbids it.
+    Return values instead; keep package state in an environment created in
+    the namespace (`the <- new.env(parent = emptyenv())`).
+  sources:
+    - ref: cran-policy
+      locator: "'Packages should not modify the global environment (user's workspace).'"
+    - ref: ropensci-devguide
+      locator: "Packaging guide, 'Assignments to the global environment are to be avoided'"
+      url: https://devguide.ropensci.org/pkg_building.html
+    - ref: r-pkgs
+      locator: "Data, Internal state"
+      url: https://r-pkgs.org/data.html#sec-data-state
+  bad:
+    - path: R/load.R
+      code: |
+        load_data <- function() {
+          assign("survey", read.csv(system.file("extdata", "survey.csv", package = "mypkg")),
+                 envir = .GlobalEnv)
+        }
+    - path: R/state.R
+      code: |
+        set_token <- function(token) {
+          assign(".token", token, envir = globalenv())
+        }
+  good:
+    - path: R/state.R
+      code: |
+        the <- new.env(parent = emptyenv())
+        set_token <- function(token) {
+          the$token <- token
+          invisible(token)
+        }
+
+- id: pkg.print-cat-for-messages
+  title: Use `message()` / cli for status output, not `print()` / `cat()`
+  category: package
+  contexts: [package]
+  tags: [ux, messages]
+  severity: low
+  semgrep_feasibility: medium
+  feasibility_note: >
+    Must exclude print/format/str/summary methods, where `cat()` is
+    correct.
+  rationale: >
+    Output from `cat()` and `print()` goes to stdout and cannot be silenced
+    with `suppressMessages()`, so users cannot quiet a chatty function and
+    it pollutes knitr output and captured results. Use `message()` or
+    `cli::cli_inform()`, optionally gated by an option.
+  sources:
+    - ref: ropensci-devguide
+      locator: "Packaging guide, Console messages"
+      url: https://devguide.ropensci.org/pkg_building.html#console-messages
+    - ref: lintr-issues
+      locator: "#1894 print_linter() for usages of print() where message()/cat() are intended"
+      url: https://github.com/r-lib/lintr/issues/1894
+  bad:
+    - path: R/download.R
+      code: |
+        fetch_data <- function(url) {
+          cat("Downloading", url, "\n")
+          read.csv(url)
+        }
+    - path: R/download.R
+      code: |
+        fetch_data <- function(url) {
+          print(paste("Downloading", url))
+          read.csv(url)
+        }
+  good:
+    - path: R/download.R
+      code: |
+        fetch_data <- function(url) {
+          message("Downloading ", url)
+          read.csv(url)
+        }
+    - path: R/print.R
+      note: cat() is the right tool inside a print method.
+      code: |
+        print.survey <- function(x, ...) {
+          cat("<survey> with", nrow(x$data), "responses\n")
+          invisible(x)
+        }
+
+- id: pkg.quit-in-package
+  title: Never call `q()` / `quit()` from package code
+  category: package
+  contexts: [package, shiny]
+  tags: [cran]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    Quitting kills the user's R session (or the Shiny worker serving other
+    users) and loses their work. Signal an error with `stop()` /
+    `rlang::abort()` and let the caller decide.
+  sources:
+    - ref: cran-policy
+      locator: "'Nor may R code call q().'"
+  bad:
+    - path: R/check.R
+      code: |
+        check_input <- function(x) {
+          if (!is.numeric(x)) {
+            message("x must be numeric")
+            quit(save = "no", status = 1)
+          }
+        }
+  good:
+    - path: R/check.R
+      code: |
+        check_input <- function(x) {
+          if (!is.numeric(x)) stop("`x` must be numeric", call. = FALSE)
+        }
+    - path: inst/scripts/run.R
+      note: A command-line script may set its exit status.
+      code: |
+        if (!ok) quit(status = 1)
+
+- id: pkg.triple-colon
+  title: Don't reach into other packages' internals with `:::`
+  category: package
+  contexts: [package]
+  tags: [cran, api]
+  severity: medium
+  semgrep_feasibility: high
+  covered_by: [lintr::undesirable_operator_linter]
+  feasibility_note: >
+    `pkg:::f` within your own package's name is legitimate in tests; rules
+    should exclude tests or the package's own name.
+  rationale: >
+    Unexported functions are not part of a package's API and can change or
+    disappear in any release, breaking your code without warning. CRAN
+    rejects `:::` into base packages. Ask the maintainer to export it, copy
+    the (small) function with attribution, or use the exported alternative.
+  sources:
+    - ref: cran-policy
+      locator: "'::: should not be used to access undocumented/internal objects in base packages'"
+    - ref: r-pkgs
+      locator: "Dependencies in practice, Exports"
+      url: https://r-pkgs.org/dependencies-in-practice.html#exports
+  bad:
+    - path: R/utils.R
+      code: |
+        fmt <- function(x) {
+          ggplot2:::format_label(x)
+        }
+  good:
+    - path: R/utils.R
+      code: |
+        fmt <- function(x) {
+          format(x, big.mark = ",")
+        }
+
+- id: pkg.debug-calls-left-in
+  title: Remove `browser()`, `debug()` and `debugonce()` before committing
+  category: package
+  contexts: [package, shiny, analysis]
+  tags: [debugging]
+  severity: medium
+  semgrep_feasibility: high
+  covered_by: [lintr::undesirable_function_linter]
+  rationale: >
+    A stray `browser()` halts a non-interactive job, hangs a Shiny worker,
+    and drops users into the debugger in the middle of your function.
+  sources:
+    - ref: lintr
+      locator: "undesirable_function_linter defaults (browser, debug, debugcall, debugonce)"
+      url: https://lintr.r-lib.org/reference/undesirable_function_linter.html
+  bad:
+    - path: R/model.R
+      code: |
+        fit <- function(df) {
+          browser()
+          lm(y ~ x, data = df)
+        }
+    - path: R/model.R
+      code: |
+        debugonce(fit)
+  good:
+    - path: R/model.R
+      code: |
+        fit <- function(df) {
+          lm(y ~ x, data = df)
+        }
+
+- id: pkg.installed-packages-check
+  title: Don't use `installed.packages()` to test whether a package is available
+  category: performance
+  contexts: [package, analysis, shiny]
+  tags: [dependencies]
+  severity: low
+  semgrep_feasibility: high
+  rationale: >
+    `installed.packages()` scans every library on disk and can take seconds
+    on networked file systems; its own documentation warns against using it
+    this way. Use `requireNamespace("pkg", quietly = TRUE)`,
+    `rlang::is_installed()` or `nzchar(system.file(package = "pkg"))`.
+  sources:
+    - ref: r-docs
+      locator: "?installed.packages, Note ('This can be slow ... use requireNamespace or system.file')"
+    - ref: r-pkgs
+      locator: "Dependencies in practice, Package is listed in Suggests"
+      url: https://r-pkgs.org/dependencies-in-practice.html#sec-dependencies-in-suggests-r-code
+  bad:
+    - code: |
+        if (!"ggplot2" %in% rownames(installed.packages())) stop("install ggplot2")
+    - code: |
+        has_arrow <- "arrow" %in% installed.packages()[, "Package"]
+  good:
+    - code: |
+        if (!requireNamespace("ggplot2", quietly = TRUE)) stop("install ggplot2")
+    - code: |
+        has_arrow <- rlang::is_installed("arrow")
+
+- id: pkg.startup-message
+  title: Use `packageStartupMessage()` in `.onAttach()`, not `message()` / `cat()`
+  category: package
+  contexts: [package]
+  tags: [hooks, messages]
+  severity: low
+  semgrep_feasibility: high
+  covered_by: [lintr::package_hooks_linter]
+  rationale: >
+    Users silence load-time chatter with `suppressPackageStartupMessages()`,
+    which only catches `packageStartupMessage()`. Messages from `.onLoad()`
+    are worse still: they appear whenever another package imports yours.
+  sources:
+    - ref: r-pkgs
+      locator: "R code, When you do need side-effects (.onLoad / .onAttach)"
+      url: https://r-pkgs.org/code.html#sec-code-onLoad-onAttach
+    - ref: lintr
+      locator: "package_hooks_linter"
+      url: https://lintr.r-lib.org/reference/package_hooks_linter.html
+  bad:
+    - path: R/zzz.R
+      code: |
+        .onAttach <- function(libname, pkgname) {
+          message("Welcome to mypkg!")
+        }
+    - path: R/zzz.R
+      code: |
+        .onLoad <- function(libname, pkgname) {
+          cat("mypkg loaded\n")
+        }
+  good:
+    - path: R/zzz.R
+      code: |
+        .onAttach <- function(libname, pkgname) {
+          packageStartupMessage("Welcome to mypkg!")
+        }
+
+- id: test.write-files-in-tests
+  title: Write test files only to a temporary directory
+  category: testing
+  contexts: [test]
+  tags: [testthat, filesystem]
+  severity: low
+  semgrep_feasibility: medium
+  feasibility_note: Writes to literal relative paths under tests/ are matchable.
+  rationale: >
+    Tests that write into the package's `tests/` folder or the working
+    directory leave debris, collide when run in parallel and are rejected
+    on CRAN. Use `withr::local_tempfile()` / `withr::local_tempdir()` so the
+    file is cleaned up automatically.
+  sources:
+    - ref: r-pkgs
+      locator: "Designing your test suite, Where to write files during testing"
+      url: https://r-pkgs.org/testing-design.html#sec-tests-files-where-write
+  bad:
+    - path: tests/testthat/test-export.R
+      code: |
+        test_that("export writes a csv", {
+          export_table(mtcars, "out.csv")
+          expect_true(file.exists("out.csv"))
+        })
+  good:
+    - path: tests/testthat/test-export.R
+      code: |
+        test_that("export writes a csv", {
+          path <- withr::local_tempfile(fileext = ".csv")
+          export_table(mtcars, path)
+          expect_true(file.exists(path))
+        })

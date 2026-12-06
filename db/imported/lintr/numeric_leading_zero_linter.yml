@@ -1,0 +1,28 @@
+id: lintr.numeric_leading_zero
+title: Require usage of a leading zero in all fractional numerics
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- consistency
+- readability
+severity: low
+semgrep_feasibility: none
+provenance: imported
+rationale: 'While .1 and 0.1 mean the same thing, the latter is easier to read due
+
+  to the small size of the ''.'' glyph.'
+sources:
+- ref: lintr
+  locator: R/numeric_leading_zero_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/numeric_leading_zero_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/numeric_leading_zero_linter.html
+bad:
+- code: x <- .1
+- code: x <- -.1
+good:
+- code: x <- 0.1
+- code: x <- -0.1

@@ -1,0 +1,37 @@
+id: lintr.nested_ifelse
+title: Block usage of nested `ifelse()` calls
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- efficiency
+- readability
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "Calling [ifelse()] in nested calls is problematic for two main reasons:\n  1. It can be hard\
+  \ to read -- mapping the code to the expected output\n     for such code can be a messy task/require\
+  \ a lot of mental bandwidth,\n     especially for code that nests more than once\n  2. It is inefficient\
+  \ -- `ifelse()` can evaluate _all_ of its arguments at\n     both yes and no (see <https://stackoverflow.com/q/16275149>);\
+  \ this issue\n     is exacerbated for nested calls\n\nUsers can instead rely on a more readable alternative\
+  \ modeled after SQL\n  CASE WHEN statements.\n\nLet's say this is our original code:\n\n```r\nifelse(\n\
+  \  x == \"a\",\n  2L,\n  ifelse(x == \"b\", 3L, 1L)\n)\n```\n\nHere are a few ways to avoid nesting\
+  \ and make the code more readable:\n\n  - Use `data.table::fcase()`\n\n    ```r\n    data.table::fcase(\n\
+  \      x == \"a\", 2L,\n      x == \"b\", 3L,\n      default = 1L\n    )\n    ```\n\n  - Use `dplyr::case_match()`\n\
+  \n    ```r\n    dplyr::case_match(\n      x,\n      \"a\" ~ 2L,\n      \"b\" ~ 3L,\n      .default =\
+  \ 1L\n    )\n    ```\n\n  - Use a look-up-and-merge approach (build a mapping table between values\n\
+  \    and outputs and merge this to the input)\n\n    ```r\n    default <- 1L\n    values <- data.frame(\n\
+  \      a = 2L,\n      b = 3L\n    )\n    found_value <- values[[x]]\n    ifelse(is.null(found_value),\
+  \ default, found_value)\n    ```"
+sources:
+- ref: lintr
+  locator: R/nested_ifelse_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/nested_ifelse_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/nested_ifelse_linter.html
+bad:
+- code: ifelse(x == "a", 1L, ifelse(x == "b", 2L, 3L))
+good:
+- code: dplyr::case_when(x == "a" ~ 1L, x == "b" ~ 2L, TRUE ~ 3L)
+- code: data.table::fcase(x == "a", 1L, x == "b", 2L, default = 3L)

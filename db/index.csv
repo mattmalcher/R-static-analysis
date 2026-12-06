@@ -1,0 +1,217 @@
+id,title,category,contexts,severity,semgrep_feasibility,provenance,n_bad,n_good,sources,file
+correct.class-equals,Use `inherits()` / `is.*()` instead of comparing `class(x)` with `==`,correctness,analysis package shiny,medium,high,curated,3,4,lintr r-news-4.2,db/practices/correctness.yml
+correct.data-masking-ambiguity,Disambiguate columns and variables of the same name in dplyr verbs,correctness,analysis package shiny,high,medium,curated,1,2,dplyr-programming lintr-issues,db/practices/correctness.yml
+correct.factor-to-numeric,"Convert factors to numbers via their levels, not `as.numeric(f)`",correctness,analysis,high,low,curated,2,3,r-faq,db/practices/correctness.yml
+correct.float-equality,Don't compare floating-point results with `==`,correctness,analysis package shiny,medium,medium,curated,2,3,r-faq,db/practices/correctness.yml
+correct.glue-sql-quoted-placeholder,Don't put quotes around glue_sql() placeholders,correctness,analysis package shiny,medium,high,curated,2,2,glue-sql,db/practices/correctness.yml
+correct.ifelse-drops-class,Use `dplyr::if_else()` / `data.table::fifelse()` when the result should keep its class,correctness,analysis package shiny,medium,low,curated,1,1,r-docs,db/practices/correctness.yml
+correct.one-to-length,Use `seq_along()` / `seq_len()` instead of `1:length(x)` / `1:nrow(x)`,correctness,analysis package shiny,medium,high,curated,3,3,adv-r lintr,db/practices/correctness.yml
+correct.sample-single-value,Beware `sample(x)` when `x` can have length one,correctness,analysis package shiny,medium,low,curated,1,2,r-docs,db/practices/correctness.yml
+correct.sapply-in-functions,Use `vapply()` or `purrr::map_*()` instead of `sapply()` in functions,correctness,package shiny analysis,medium,high,curated,2,2,adv-r lintr,db/practices/correctness.yml
+correct.vector-in-if,Make sure `if()` conditions are a single TRUE/FALSE,correctness,analysis package shiny,medium,low,curated,2,2,lintr r-news-4.2,db/practices/correctness.yml
+lintr.T_and_F_symbol,`T` and `F` symbol linter,robustness,package analysis shiny,medium,unassessed,imported,2,2,lintr,db/imported/lintr/T_and_F_symbol_linter.yml
+lintr.absolute_path,Absolute path linter,robustness,package analysis shiny,medium,unassessed,imported,1,1,lintr,db/imported/lintr/absolute_path_linter.yml
+lintr.all_equal,Warn about invalid usage of `all.equal()`,correctness,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/all_equal_linter.yml
+lintr.any_duplicated,Require usage of `anyDuplicated(x) > 0` over `any(duplicated(x))`,performance,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/any_duplicated_linter.yml
+lintr.any_is_na,Require usage of `anyNA(x)` over `any(is.na(x))`,performance,package analysis shiny,medium,unassessed,imported,2,3,lintr,db/imported/lintr/any_is_na_linter.yml
+lintr.assignment,Assignment linter,style,package analysis shiny,low,none,imported,3,5,lintr,db/imported/lintr/assignment_linter.yml
+lintr.backport,Backport linter,robustness,package analysis shiny,medium,none,imported,3,3,lintr,db/imported/lintr/backport_linter.yml
+lintr.boolean_arithmetic,Require usage of boolean operators over equivalent arithmetic,performance,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/boolean_arithmetic_linter.yml
+lintr.brace,Brace linter,readability,package analysis shiny,low,none,imported,2,3,lintr,db/imported/lintr/brace_linter.yml
+lintr.class_equals,Check for a common mistake where a size check like 'length' is applied in the wrong place,robustness,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/class_equals_linter.yml
+lintr.coalesce,Encourage usage of the null coalescing operator `%||%`,readability,package analysis shiny,low,unassessed,imported,3,3,lintr,db/imported/lintr/coalesce_linter.yml
+lintr.commas,Commas linter,readability,package analysis shiny,low,none,imported,4,5,lintr,db/imported/lintr/commas_linter.yml
+lintr.commented_code,Commented code linter,readability,package analysis shiny,low,none,imported,3,2,lintr,db/imported/lintr/commented_code_linter.yml
+lintr.comparison_negation,Block usages like !(x == y) where a direct relational operator is appropriate,readability,package analysis shiny,low,unassessed,imported,2,3,lintr,db/imported/lintr/comparison_negation_linter.yml
+lintr.condition_call,Recommend usage of `call. = FALSE` in conditions,best-practice,package analysis shiny,medium,unassessed,imported,4,3,lintr,db/imported/lintr/condition_call_linter.yml
+lintr.condition_message,Block usage of `paste()` and `paste0()` with messaging functions using `...`,best-practice,package analysis shiny,medium,unassessed,imported,2,3,lintr,db/imported/lintr/condition_message_linter.yml
+lintr.conjunct_test,Force `&&` conditions to be written separately where appropriate,testing,package,medium,unassessed,imported,5,5,lintr,db/imported/lintr/conjunct_test_linter.yml
+lintr.consecutive_assertion,Force consecutive calls to assertions into just one when possible,readability,package analysis shiny,low,unassessed,imported,2,2,lintr,db/imported/lintr/consecutive_assertion_linter.yml
+lintr.consecutive_mutate,Require consecutive calls to mutate() to be combined when possible,performance,package analysis shiny,medium,unassessed,imported,1,1,lintr,db/imported/lintr/consecutive_mutate_linter.yml
+lintr.download_file,Recommend usage of a portable `mode` value for downloading files,correctness,package analysis shiny,medium,unassessed,imported,3,2,lintr,db/imported/lintr/download_file_linter.yml
+lintr.duplicate_argument,Duplicate argument linter,correctness,package analysis shiny,medium,unassessed,imported,2,2,lintr,db/imported/lintr/duplicate_argument_linter.yml
+lintr.empty_assignment,Block assignment of `{}`,readability,package analysis shiny,low,unassessed,imported,2,2,lintr,db/imported/lintr/empty_assignment_linter.yml
+lintr.equals_na,Equality check with NA linter,correctness,package analysis shiny,medium,unassessed,imported,3,2,lintr,db/imported/lintr/equals_na_linter.yml
+lintr.expect_comparison,"Require usage of `expect_gt(x, y)` over `expect_true(x > y)` (and similar)",testing,package,medium,unassessed,imported,3,4,lintr,db/imported/lintr/expect_comparison_linter.yml
+lintr.expect_identical,"Require usage of `expect_identical(x, y)` where appropriate",testing,package,medium,unassessed,imported,2,3,lintr,db/imported/lintr/expect_identical_linter.yml
+lintr.expect_length,"Require usage of `expect_length(x, n)` over `expect_equal(length(x), n)`",testing,package,medium,unassessed,imported,1,1,lintr,db/imported/lintr/expect_length_linter.yml
+lintr.expect_named,"Require usage of `expect_named(x, n)` over `expect_equal(names(x), n)`",testing,package,medium,unassessed,imported,1,3,lintr,db/imported/lintr/expect_named_linter.yml
+lintr.expect_not,Require usage of `expect_false(x)` over `expect_true(!x)`,testing,package,medium,unassessed,imported,1,1,lintr,db/imported/lintr/expect_not_linter.yml
+lintr.expect_null,Require usage of `expect_null` for checking `NULL`,testing,package,medium,unassessed,imported,3,1,lintr,db/imported/lintr/expect_null_linter.yml
+lintr.expect_s3_class,Require usage of `expect_s3_class()`,testing,package,medium,unassessed,imported,2,2,lintr,db/imported/lintr/expect_s3_class_linter.yml
+lintr.expect_s4_class,"Require usage of `expect_s4_class(x, k)` over `expect_true(is(x, k))`",testing,package,medium,unassessed,imported,1,1,lintr,db/imported/lintr/expect_s4_class_linter.yml
+lintr.expect_shape,"Require usage of `expect_shape(x, ...)` over `expect_equal(nrow(x), n)` and similar",testing,package,medium,unassessed,imported,2,2,lintr,db/imported/lintr/expect_shape_linter.yml
+lintr.expect_true_false,"Require usage of `expect_true(x)` over `expect_equal(x, TRUE)`",testing,package,medium,unassessed,imported,2,2,lintr,db/imported/lintr/expect_true_false_linter.yml
+lintr.expect_type,"Require usage of `expect_type(x, type)` over `expect_equal(typeof(x), type)`",testing,package,medium,unassessed,imported,2,1,lintr,db/imported/lintr/expect_type_linter.yml
+lintr.fixed_regex,Require usage of `fixed=TRUE` in regular expressions where appropriate,performance,package analysis shiny,medium,unassessed,imported,4,5,lintr,db/imported/lintr/fixed_regex_linter.yml
+lintr.for_loop_index,Block usage of for loops directly overwriting the indexing variable,robustness,package analysis shiny,medium,unassessed,imported,2,2,lintr,db/imported/lintr/for_loop_index_linter.yml
+lintr.function_argument,Function argument linter,best-practice,package analysis shiny,medium,none,imported,2,4,lintr,db/imported/lintr/function_argument_linter.yml
+lintr.function_left_parentheses,Function left parentheses linter,readability,package analysis shiny,low,none,imported,2,3,lintr,db/imported/lintr/function_left_parentheses_linter.yml
+lintr.function_return,Lint common mistakes/style issues cropping up from return statements,readability,package analysis shiny,low,unassessed,imported,3,1,lintr,db/imported/lintr/function_return_linter.yml
+lintr.if_not_else,Block statements like if (!A) x else y,readability,package analysis shiny,low,unassessed,imported,4,4,lintr,db/imported/lintr/if_not_else_linter.yml
+lintr.if_switch,Require usage of switch() over repeated if/else blocks,performance,package analysis shiny,medium,unassessed,imported,1,2,lintr,db/imported/lintr/if_switch_linter.yml
+lintr.ifelse_censor,Block usage of `ifelse()` where `pmin()` or `pmax()` is more appropriate,performance,package analysis shiny,medium,unassessed,imported,2,2,lintr,db/imported/lintr/ifelse_censor_linter.yml
+lintr.implicit_assignment,Avoid implicit assignment in function calls,readability,package analysis shiny,low,unassessed,imported,3,2,lintr,db/imported/lintr/implicit_assignment_linter.yml
+lintr.implicit_integer,Implicit integer linter,best-practice,package analysis shiny,medium,none,imported,3,4,lintr,db/imported/lintr/implicit_integer_linter.yml
+lintr.infix_spaces,Infix spaces linter,readability,package analysis shiny,low,none,imported,2,4,lintr,db/imported/lintr/infix_spaces_linter.yml
+lintr.inner_combine,Require `c()` to be applied before relatively expensive vectorized functions,performance,package analysis shiny,medium,unassessed,imported,1,2,lintr,db/imported/lintr/inner_combine_linter.yml
+lintr.is_numeric,Redirect `is.numeric(x) || is.integer(x)` to just use `is.numeric(x)`,readability,package analysis shiny,low,unassessed,imported,4,2,lintr,db/imported/lintr/is_numeric_linter.yml
+lintr.keyword_quote,Block unnecessary quoting in calls,readability,package analysis shiny,low,none,imported,4,2,lintr,db/imported/lintr/keyword_quote_linter.yml
+lintr.length_levels,Require usage of nlevels over length(levels(.)),readability,package analysis shiny,low,unassessed,imported,1,1,lintr,db/imported/lintr/length_levels_linter.yml
+lintr.length_test,length_test_linter,robustness,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/length_test_linter.yml
+lintr.lengths,Require usage of `lengths()` where possible,performance,package analysis shiny,medium,unassessed,imported,3,1,lintr,db/imported/lintr/lengths_linter.yml
+lintr.library_call,Library call linter,readability,package analysis shiny,low,unassessed,imported,1,0,lintr,db/imported/lintr/library_call_linter.yml
+lintr.line_length,Line length linter,readability,package analysis shiny,low,none,imported,1,0,lintr,db/imported/lintr/line_length_linter.yml
+lintr.list2df,Recommend direct usage of `data.frame()` to create a data.frame from a list,performance,package analysis shiny,medium,unassessed,imported,3,2,lintr,db/imported/lintr/list2df_linter.yml
+lintr.list_comparison,Block usage of comparison operators with known-list() functions like lapply,correctness,package analysis shiny,medium,unassessed,imported,1,1,lintr,db/imported/lintr/list_comparison_linter.yml
+lintr.literal_coercion,Require usage of correctly-typed literals over literal coercions,performance,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/literal_coercion_linter.yml
+lintr.matrix_apply,"Require usage of `colSums(x)` or `rowSums(x)` over `apply(x, ., sum)`",performance,package analysis shiny,medium,unassessed,imported,4,4,lintr,db/imported/lintr/matrix_apply_linter.yml
+lintr.missing_argument,Missing argument linter,correctness,package analysis shiny,medium,unassessed,imported,1,3,lintr,db/imported/lintr/missing_argument_linter.yml
+lintr.missing_package,Missing package linter,correctness,package analysis shiny,medium,none,imported,1,1,lintr,db/imported/lintr/missing_package_linter.yml
+lintr.namespace,Namespace linter,correctness,package analysis shiny,medium,none,imported,2,3,lintr,db/imported/lintr/namespace_linter.yml
+lintr.nested_ifelse,Block usage of nested `ifelse()` calls,performance,package analysis shiny,medium,unassessed,imported,1,2,lintr,db/imported/lintr/nested_ifelse_linter.yml
+lintr.nested_pipe,Block usage of pipes nested inside other calls,readability,package analysis shiny,low,unassessed,imported,2,2,lintr,db/imported/lintr/nested_pipe_linter.yml
+lintr.nonportable_path,Non-portable path linter,robustness,package analysis shiny,medium,unassessed,imported,1,1,lintr,db/imported/lintr/nonportable_path_linter.yml
+lintr.nrow_subset,"Block usage of `nrow(subset(x, .))`",performance,package analysis shiny,medium,unassessed,imported,3,1,lintr,db/imported/lintr/nrow_subset_linter.yml
+lintr.numeric_leading_zero,Require usage of a leading zero in all fractional numerics,readability,package analysis shiny,low,none,imported,2,2,lintr,db/imported/lintr/numeric_leading_zero_linter.yml
+lintr.nzchar,Require usage of nzchar where appropriate,performance,package analysis shiny,medium,unassessed,imported,2,2,lintr,db/imported/lintr/nzchar_linter.yml
+lintr.object_length,Object length linter,readability,package analysis shiny,low,none,imported,1,2,lintr,db/imported/lintr/object_length_linter.yml
+lintr.object_name,Object name linter,style,package analysis shiny,low,unassessed,imported,4,4,lintr,db/imported/lintr/object_name_linter.yml
+lintr.object_usage,Object usage linter,correctness,package analysis shiny,medium,none,imported,1,2,lintr,db/imported/lintr/object_usage_linter.yml
+lintr.one_call_pipe,Block single-call magrittr pipes,readability,package analysis shiny,low,unassessed,imported,2,3,lintr,db/imported/lintr/one_call_pipe_linter.yml
+lintr.outer_negation,"Require usage of `!any(x)` over `all(!x)`, `!all(x)` over `any(!x)`",performance,package analysis shiny,medium,unassessed,imported,2,2,lintr,db/imported/lintr/outer_negation_linter.yml
+lintr.package_hooks,Package hooks linter,correctness,package analysis shiny,medium,unassessed,imported,4,4,lintr,db/imported/lintr/package_hooks_linter.yml
+lintr.paren_body,Parenthesis before body linter,readability,package analysis shiny,low,none,imported,1,1,lintr,db/imported/lintr/paren_body_linter.yml
+lintr.paste,Raise lints for several common poor usages of `paste()`,best-practice,package analysis shiny,medium,unassessed,imported,8,11,lintr,db/imported/lintr/paste_linter.yml
+lintr.pipe_call,Pipe call linter,readability,package analysis shiny,low,unassessed,imported,1,1,lintr,db/imported/lintr/pipe_call_linter.yml
+lintr.pipe_consistency,Pipe consistency linter,readability,package analysis shiny,low,none,imported,2,2,lintr,db/imported/lintr/pipe_consistency_linter.yml
+lintr.pipe_return,Block usage of return() in magrittr pipelines,correctness,package analysis shiny,medium,unassessed,imported,1,0,lintr,db/imported/lintr/pipe_return_linter.yml
+lintr.print,Block usage of print() for logging,best-practice,package analysis shiny,medium,unassessed,imported,2,1,lintr,db/imported/lintr/print_linter.yml
+lintr.quotes,Character string quote linter,readability,package analysis shiny,low,none,imported,1,2,lintr,db/imported/lintr/quotes_linter.yml
+lintr.redundant_equals,"Block usage of `==`, `!=` on logical vectors",correctness,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/redundant_equals_linter.yml
+lintr.redundant_ifelse,Prevent `ifelse()` from being used to produce `TRUE`/`FALSE` or `1`/`0`,performance,package analysis shiny,medium,unassessed,imported,2,3,lintr,db/imported/lintr/redundant_ifelse_linter.yml
+lintr.regex_subset,Require usage of direct methods for subsetting strings via regex,performance,package analysis shiny,medium,unassessed,imported,2,2,lintr,db/imported/lintr/regex_subset_linter.yml
+lintr.rep_len,"Require usage of rep_len(x, n) over rep(x, length.out = n)",readability,package analysis shiny,low,unassessed,imported,1,2,lintr,db/imported/lintr/rep_len_linter.yml
+lintr.repeat,Repeat linter,readability,package analysis shiny,low,none,imported,1,1,lintr,db/imported/lintr/repeat_linter.yml
+lintr.routine_registration,Identify unregistered native routines,robustness,package analysis shiny,medium,unassessed,imported,2,2,lintr,db/imported/lintr/routine_registration_linter.yml
+lintr.sample_int,"Require usage of sample.int(n, m, ...) over sample(1:n, m, ...)",robustness,package analysis shiny,medium,unassessed,imported,3,2,lintr,db/imported/lintr/sample_int_linter.yml
+lintr.scalar_in,"Block usage like x %in% ""a""",performance,package analysis shiny,medium,unassessed,imported,2,1,lintr,db/imported/lintr/scalar_in_linter.yml
+lintr.semicolon,Semicolon linter,readability,package analysis shiny,low,none,imported,3,3,lintr,db/imported/lintr/semicolon_linter.yml
+lintr.seq,Sequence linter,robustness,package analysis shiny,medium,unassessed,imported,6,6,lintr,db/imported/lintr/seq_linter.yml
+lintr.sort,Check for common mistakes around sorting vectors,performance,package analysis shiny,medium,unassessed,imported,4,4,lintr,db/imported/lintr/sort_linter.yml
+lintr.spaces_inside,Spaces inside linter,readability,package analysis shiny,low,none,imported,2,2,lintr,db/imported/lintr/spaces_inside_linter.yml
+lintr.spaces_left_parentheses,Spaces before parentheses linter,readability,package analysis shiny,low,none,imported,1,1,lintr,db/imported/lintr/spaces_left_parentheses_linter.yml
+lintr.sprintf,Require correct `sprintf()` calls,correctness,package analysis shiny,medium,unassessed,imported,3,4,lintr,db/imported/lintr/sprintf_linter.yml
+lintr.stopifnot_all,Block usage of all() within stopifnot(),readability,package analysis shiny,low,unassessed,imported,2,2,lintr,db/imported/lintr/stopifnot_all_linter.yml
+lintr.string_boundary,Require usage of `startsWith()` and `endsWith()` over `grepl()`/`substr()` versions,performance,package analysis shiny,medium,unassessed,imported,2,3,lintr,db/imported/lintr/string_boundary_linter.yml
+lintr.strings_as_factors,Identify cases where `stringsAsFactors` should be supplied explicitly,robustness,package analysis shiny,medium,unassessed,imported,1,3,lintr,db/imported/lintr/strings_as_factors_linter.yml
+lintr.system_file,Block usage of `file.path()` with `system.file()`,readability,package analysis shiny,low,unassessed,imported,2,1,lintr,db/imported/lintr/system_file_linter.yml
+lintr.todo_comment,TODO comment linter,style,package analysis shiny,low,none,imported,3,4,lintr,db/imported/lintr/todo_comment_linter.yml
+lintr.trailing_whitespace,Trailing whitespace linter,style,package analysis shiny,low,none,imported,1,2,lintr,db/imported/lintr/trailing_whitespace_linter.yml
+lintr.undesirable_function,Undesirable function linter,robustness,package analysis shiny,medium,unassessed,imported,5,4,lintr,db/imported/lintr/undesirable_function_linter.yml
+lintr.undesirable_operator,Undesirable operator linter,robustness,package analysis shiny,medium,unassessed,imported,4,5,lintr,db/imported/lintr/undesirable_operator_linter.yml
+lintr.unnecessary_concatenation,Unneeded concatenation linter,performance,package analysis shiny,medium,unassessed,imported,3,4,lintr,db/imported/lintr/unnecessary_concatenation_linter.yml
+lintr.unnecessary_lambda,Block usage of anonymous functions in iteration functions when unnecessary,performance,package analysis shiny,medium,unassessed,imported,3,7,lintr,db/imported/lintr/unnecessary_lambda_linter.yml
+lintr.unnecessary_nesting,Block instances of unnecessary nesting,readability,package analysis shiny,low,unassessed,imported,1,1,lintr,db/imported/lintr/unnecessary_nesting_linter.yml
+lintr.unnecessary_placeholder,Block usage of pipeline placeholders if unnecessary,readability,package analysis shiny,low,unassessed,imported,1,3,lintr,db/imported/lintr/unnecessary_placeholder_linter.yml
+lintr.vector_logic,Enforce usage of scalar logical operators in conditional statements,correctness,package analysis shiny,medium,unassessed,imported,3,3,lintr,db/imported/lintr/vector_logic_linter.yml
+lintr.which_grepl,Require usage of grep over which(grepl(.)),performance,package analysis shiny,medium,unassessed,imported,1,1,lintr,db/imported/lintr/which_grepl_linter.yml
+lintr.whitespace,Whitespace linter,style,package analysis shiny,low,none,imported,1,1,lintr,db/imported/lintr/whitespace_linter.yml
+lintr.yoda_test,"Block obvious ""yoda tests""",testing,package,medium,unassessed,imported,2,2,lintr,db/imported/lintr/yoda_test_linter.yml
+perf.grow-in-loop,Don't grow vectors or data frames inside a loop,performance,analysis package shiny,medium,high,curated,3,4,adv-r lintr-issues r-inferno,db/practices/correctness.yml
+pkg.debug-calls-left-in,"Remove `browser()`, `debug()` and `debugonce()` before committing",package,package shiny analysis,medium,high,curated,2,1,lintr,db/practices/package.yml
+pkg.global-state-not-restored,"Restore options, par, working directory, env vars and locale you change",package,package,medium,medium,curated,4,4,adv-r r-pkgs,db/practices/package.yml
+pkg.installed-packages-check,Don't use `installed.packages()` to test whether a package is available,performance,package analysis shiny,low,high,curated,2,2,r-docs r-pkgs,db/practices/package.yml
+pkg.library-in-package-code,Don't call `library()` / `require()` in package code,package,package,medium,high,curated,2,2,r-pkgs,db/practices/package.yml
+pkg.modify-globalenv,Don't assign into the global environment from package code,package,package,medium,high,curated,2,1,cran-policy r-pkgs ropensci-devguide,db/practices/package.yml
+pkg.on-exit-without-add,Always pass `add = TRUE` to `on.exit()`,robustness,package analysis shiny,low,high,curated,1,1,adv-r,db/practices/package.yml
+pkg.print-cat-for-messages,"Use `message()` / cli for status output, not `print()` / `cat()`",package,package,low,medium,curated,2,2,lintr-issues ropensci-devguide,db/practices/package.yml
+pkg.quit-in-package,Never call `q()` / `quit()` from package code,package,package shiny,high,high,curated,1,2,cran-policy,db/practices/package.yml
+pkg.set-seed-in-function,Don't call `set.seed()` inside package functions,package,package,medium,high,curated,1,1,r-pkgs,db/practices/package.yml
+pkg.source-in-package,Don't `source()` files from package code,package,package,medium,high,curated,2,1,r-pkgs,db/practices/package.yml
+pkg.startup-message,"Use `packageStartupMessage()` in `.onAttach()`, not `message()` / `cat()`",package,package,low,high,curated,2,1,lintr r-pkgs,db/practices/package.yml
+pkg.triple-colon,Don't reach into other packages' internals with `:::`,package,package,medium,high,curated,1,1,cran-policy r-pkgs,db/practices/package.yml
+pkg.write-outside-tempdir,Don't write to the user's home directory or working directory,package,package,medium,medium,curated,2,2,cran-policy r-pkgs,db/practices/package.yml
+pkgaudit.chmod,Security-relevant call for review: chmod,security-audit,package analysis shiny,info,unassessed,imported,6,4,pkgaudit,db/imported/pkgaudit/chmod.yml
+pkgaudit.credentials_environment,Security-relevant call for review: credentials_environment,security-audit,package analysis shiny,info,unassessed,imported,4,3,pkgaudit,db/imported/pkgaudit/credentials_environment.yml
+pkgaudit.credentials_files,Security-relevant call for review: credentials_files,security-audit,package analysis shiny,info,unassessed,imported,4,5,pkgaudit,db/imported/pkgaudit/credentials_files.yml
+pkgaudit.curl,Security-relevant call for review: curl,security-audit,package analysis shiny,info,unassessed,imported,16,4,pkgaudit,db/imported/pkgaudit/curl.yml
+pkgaudit.decoding,Security-relevant call for review: decoding,security-audit,package analysis shiny,info,unassessed,imported,5,4,pkgaudit,db/imported/pkgaudit/decoding.yml
+pkgaudit.deserialization,Security-relevant call for review: deserialization,security-audit,package analysis shiny,info,unassessed,imported,5,3,pkgaudit,db/imported/pkgaudit/deserialization.yml
+pkgaudit.download_file,Security-relevant call for review: download_file,security-audit,package analysis shiny,info,unassessed,imported,5,4,pkgaudit,db/imported/pkgaudit/download_file.yml
+pkgaudit.dynload,Security-relevant call for review: dynload,security-audit,package analysis shiny,info,unassessed,imported,4,4,pkgaudit,db/imported/pkgaudit/dynload.yml
+pkgaudit.eval_parse,Security-relevant call for review: eval_parse,security-audit,package analysis shiny,info,unassessed,imported,8,6,pkgaudit,db/imported/pkgaudit/eval_parse.yml
+pkgaudit.fs,Security-relevant call for review: fs,security-audit,package analysis shiny,info,unassessed,imported,5,4,pkgaudit,db/imported/pkgaudit/fs.yml
+pkgaudit.httr,Security-relevant call for review: httr,security-audit,package analysis shiny,info,unassessed,imported,14,6,pkgaudit,db/imported/pkgaudit/httr.yml
+pkgaudit.httr2,Security-relevant call for review: httr2,security-audit,package analysis shiny,info,unassessed,imported,8,4,pkgaudit,db/imported/pkgaudit/httr2.yml
+pkgaudit.install,Security-relevant call for review: install,security-audit,package analysis shiny,info,unassessed,imported,22,5,pkgaudit,db/imported/pkgaudit/install.yml
+pkgaudit.jsonlite,Security-relevant call for review: jsonlite,security-audit,package analysis shiny,info,unassessed,imported,4,6,pkgaudit,db/imported/pkgaudit/jsonlite.yml
+pkgaudit.lazyload,Security-relevant call for review: lazyload,security-audit,package analysis shiny,info,unassessed,imported,6,5,pkgaudit,db/imported/pkgaudit/lazyload.yml
+pkgaudit.namespace,Security-relevant call for review: namespace,security-audit,package analysis shiny,info,unassessed,imported,9,8,pkgaudit,db/imported/pkgaudit/namespace.yml
+pkgaudit.options_repos,Security-relevant call for review: options_repos,security-audit,package analysis shiny,info,unassessed,imported,3,4,pkgaudit,db/imported/pkgaudit/options_repos.yml
+pkgaudit.persistence,Security-relevant call for review: persistence,security-audit,package analysis shiny,info,unassessed,imported,6,6,pkgaudit,db/imported/pkgaudit/persistence.yml
+pkgaudit.python,Security-relevant call for review: python,security-audit,package analysis shiny,info,unassessed,imported,7,6,pkgaudit,db/imported/pkgaudit/python.yml
+pkgaudit.rcurl,Security-relevant call for review: rcurl,security-audit,package analysis shiny,info,unassessed,imported,10,2,pkgaudit,db/imported/pkgaudit/rcurl.yml
+pkgaudit.socket,Security-relevant call for review: socket,security-audit,package analysis shiny,info,unassessed,imported,6,4,pkgaudit,db/imported/pkgaudit/socket.yml
+pkgaudit.source,Security-relevant call for review: source,security-audit,package analysis shiny,info,unassessed,imported,4,2,pkgaudit,db/imported/pkgaudit/source.yml
+pkgaudit.system,Security-relevant call for review: system,security-audit,package analysis shiny,info,unassessed,imported,8,12,pkgaudit,db/imported/pkgaudit/system.yml
+pkgaudit.system_callr,Security-relevant call for review: system_callr,security-audit,package analysis shiny,info,unassessed,imported,14,5,pkgaudit,db/imported/pkgaudit/system_callr.yml
+pkgaudit.system_processx,Security-relevant call for review: system_processx,security-audit,package analysis shiny,info,unassessed,imported,4,7,pkgaudit,db/imported/pkgaudit/system_processx.yml
+pkgaudit.system_sys,Security-relevant call for review: system_sys,security-audit,package analysis shiny,info,unassessed,imported,8,4,pkgaudit,db/imported/pkgaudit/system_sys.yml
+repro.absolute-path,"Avoid absolute, user-specific file paths",reproducibility,analysis shiny,medium,high,curated,3,3,bryan-project-workflow fertile lintr,db/practices/reproducibility.yml
+repro.attach,Don't use `attach()`,robustness,analysis package shiny,medium,high,curated,1,2,google-r-style,db/practices/reproducibility.yml
+repro.blanket-suppress-warnings,Don't silence all warnings or errors around a block of code,robustness,analysis package shiny,low,high,curated,3,2,adv-r,db/practices/reproducibility.yml
+repro.install-packages-in-script,Don't call `install.packages()` from analysis code,reproducibility,analysis shiny,medium,high,curated,2,1,renv turing-way,db/practices/reproducibility.yml
+repro.modify-raw-data,Never write over raw input data,reproducibility,analysis,medium,medium,curated,2,1,wilson-2017,db/practices/reproducibility.yml
+repro.random-without-seed,Set a seed before random steps in analyses that report results,reproducibility,analysis,low,low,curated,1,1,r-docs turing-way,db/practices/reproducibility.yml
+repro.require-in-script,"Use `library()`, not `require()`, to load packages in scripts",robustness,analysis,low,high,curated,1,2,r-pkgs yihui-require,db/practices/reproducibility.yml
+repro.rm-list-ls,Don't start scripts with `rm(list = ls())`; restart R instead,reproducibility,analysis,low,high,curated,2,2,bryan-project-workflow,db/practices/reproducibility.yml
+repro.save-workspace,"Save specific objects, not the whole workspace",reproducibility,analysis,low,high,curated,2,1,bryan-project-workflow wilson-2017,db/practices/reproducibility.yml
+repro.setwd-in-script,Don't `setwd()` in analysis scripts; use project-relative paths,reproducibility,analysis,medium,high,curated,2,2,bryan-project-workflow fertile,db/practices/reproducibility.yml
+security.deserialize-untrusted,Don't `readRDS()` / `load()` data from untrusted sources,security,shiny analysis package,high,medium,curated,3,2,cve-2024-27322 pkgaudit,db/practices/security.yml
+security.eval-parse-text,Avoid `eval(parse(text = ...))` to look up or build objects,security,analysis package shiny,medium,high,curated,3,3,mastering-shiny r-faq,db/practices/security.yml
+security.hardcoded-credentials,"Don't put passwords, tokens or API keys in source code",security,shiny analysis package,high,medium,curated,3,4,mastering-shiny owasp-top10,db/practices/security.yml
+security.hardcoded-password-check,Don't check passwords against literals in code,security,shiny,high,medium,curated,2,5,cwe mastering-shiny,db/practices/security.yml
+security.insecure-package-repo,Install packages over HTTPS,security,analysis package shiny,high,high,curated,4,2,cwe r-docs,db/practices/security.yml
+security.path-traversal,Don't build file paths from request data,security,shiny package,high,medium,curated,4,6,cwe mastering-shiny plumber-security,db/practices/security.yml
+security.plain-http-download,"Fetch data over HTTPS, not HTTP",security,analysis package shiny,low,high,curated,2,3,owasp-top10 pkgaudit,db/practices/security.yml
+security.plumber-named-endpoint,"Treat every argument of a plumber endpoint as untrusted, named functions included",security,package,high,medium,curated,3,3,plumber-routing plumber-security,db/practices/security.yml
+security.plumber-rds-parser,Don't accept RDS request bodies in plumber APIs,security,package,high,high,curated,2,2,cve-2024-27322 plumber-parsers,db/practices/security.yml
+security.predictable-temp-path,"Use `tempfile()`, not fixed paths in /tmp",security,analysis package shiny,low,high,curated,3,2,cran-policy cwe,db/practices/security.yml
+security.request-chooses-function,Don't let request data name the function to call,security,shiny package,high,high,curated,3,3,cwe mastering-shiny,db/practices/security.yml
+security.request-chooses-table,"Don't let request data choose which table to read, write or drop",security,shiny package,medium,high,curated,3,2,cwe mastering-shiny,db/practices/security.yml
+security.request-chooses-url,Don't let request data choose which URL the server fetches,security,shiny package,high,medium,curated,3,3,cwe owasp-top10,db/practices/security.yml
+security.request-to-code-execution,"Never run request data as R, Python or template code",security,shiny package,high,high,curated,4,2,cwe plumber-security reticulate-py-run,db/practices/security.yml
+security.request-to-deserialization,Don't deserialise R objects from request data or uploads,security,shiny package,high,high,curated,3,2,cve-2024-27322 cwe plumber-parsers,db/practices/security.yml
+security.request-to-shell-command,Keep request data out of shell commands,security,shiny package analysis,high,high,curated,4,4,cwe datatable-fread plumber-security r-docs,db/practices/security.yml
+security.secret-in-logs,Don't print or log secrets,security,analysis package shiny,medium,medium,curated,4,4,cwe owasp-top10,db/practices/security.yml
+security.shell-command-from-string,Don't run shell commands assembled from strings,security,shiny analysis package,high,high,curated,3,3,datatable-fread owasp-top10 pkgaudit r-docs,db/practices/security.yml
+security.source-remote-code,Don't `source()` code from a URL,security,analysis package shiny,high,high,curated,3,2,pkgaudit turing-way,db/practices/security.yml
+security.sql-built-with-glue,"Build SQL with glue_sql(), not glue()",security,analysis package shiny,high,medium,curated,3,4,glue-sql owasp-top10 posit-sql-safely,db/practices/security.yml
+security.sql-from-data,Don't paste values read from files or earlier queries into SQL,security,analysis shiny,medium,medium,curated,3,7,owasp-top10 posit-sql-safely,db/practices/security.yml
+security.sql-from-request,Keep request data out of SQL text,security,shiny package,high,high,curated,7,3,owasp-top10 posit-sql-safely shiny-sql-injections,db/practices/security.yml
+security.sql-hand-rolled-escaping,Don't escape SQL quotes by hand; let the driver quote values,security,analysis package shiny,medium,high,curated,2,3,dbi-quote posit-sql-safely,db/practices/security.yml
+security.sql-quoting-bypassed,Don't wrap values in SQL() where they are about to be quoted,security,analysis package shiny,high,high,curated,3,4,dbi-sqlinterpolate dbplyr-sql,db/practices/security.yml
+security.sql-string-building,Don't paste function arguments or data into SQL; use parameters or quoting,security,analysis package shiny,high,high,curated,6,14,mastering-shiny owasp-top10 posit-sql-safely shiny-sql-injections sqlrender,db/practices/security.yml
+security.sql-template-built-by-paste,Keep glue_sql() and sqlInterpolate() templates literal,security,analysis package shiny,high,high,curated,3,4,dbi-sqlinterpolate glue-sql,db/practices/security.yml
+security.tls-verification-disabled,Don't disable TLS certificate verification,security,analysis package shiny,high,high,curated,5,2,cran-policy owasp-top10,db/practices/security.yml
+security.weak-password-hash,Don't store passwords as plain or fast hashes (md5/sha1/sha256),security,shiny package,high,medium,curated,2,2,mastering-shiny owasp-top10,db/practices/security.yml
+security.weak-randomness-for-secrets,Don't generate tokens or passwords with `sample()` / `runif()`,security,shiny package analysis,medium,low,curated,2,2,owasp-top10 r-docs,db/practices/security.yml
+security.world-writable-permissions,Don't make files or folders writable by everyone,security,analysis package shiny,medium,high,curated,4,4,cwe r-docs,db/practices/security.yml
+security.yaml-eval-expr,Don't turn on `eval.expr` when reading YAML,security,analysis package shiny,high,high,curated,2,2,yaml-news,db/practices/security.yml
+shiny.data-load-in-server,Load and prepare static data outside `server()`,performance,shiny,low,medium,curated,2,2,mastering-shiny,db/practices/shiny.yml
+shiny.dt-escape-false,Keep `DT::datatable(escape = TRUE)` for data that may contain user content,security,shiny analysis,medium,high,curated,1,2,dt-docs owasp-top10,db/practices/shiny.yml
+shiny.eval-user-code,Never parse and evaluate code that came from a Shiny input,security,shiny,high,high,curated,4,2,mastering-shiny owasp-top10,db/practices/shiny.yml
+shiny.glue-user-template,Use `glue_safe()` (or `sprintf`) when the template comes from a user,security,shiny analysis package,high,high,curated,1,2,mastering-shiny,db/practices/shiny.yml
+shiny.html-from-input,Don't mark user-supplied text as HTML,security,shiny,high,medium,curated,4,3,mastering-shiny owasp-top10,db/practices/shiny.yml
+shiny.module-ui-missing-ns,Wrap input and output IDs in `ns()` inside module UI functions,shiny,shiny,medium,medium,curated,1,1,mastering-shiny,db/practices/shiny.yml
+shiny.observe-to-derive-value,"Use `reactive()` to derive values, not `observe()` + `reactiveValues()`",shiny,shiny,medium,medium,curated,2,2,mastering-shiny posit-skills-shiny shiny-devcon-reactivity,db/practices/shiny.yml
+shiny.output-defined-in-observer,"Don't define outputs, reactives or observers inside an observer",shiny,shiny,medium,high,curated,3,2,mastering-shiny posit-skills-shiny shiny-devcon-reactivity,db/practices/shiny.yml
+shiny.prefer-observeEvent,Prefer `observeEvent()` / `bindEvent()` over bare `observe()`,shiny,shiny,info,high,curated,1,1,mastering-shiny,db/practices/shiny.yml
+shiny.sanitize-errors-disabled,Don't turn off Shiny's error sanitising in deployed apps,security,shiny,medium,high,curated,2,2,cwe shiny-sanitize-errors,db/practices/shiny.yml
+shiny.string-code-from-input,Don't build model formulas or `aes_string()` mappings from raw inputs,security,shiny,high,medium,curated,2,2,mastering-shiny,db/practices/shiny.yml
+shiny.superassign-in-server,Don't use `<<-` inside a Shiny server to keep state,shiny,shiny,high,high,curated,2,3,mastering-shiny posit-skills-shiny shiny-scoping,db/practices/shiny.yml
+shiny.unvalidated-input-lookup,Check that a client-supplied input is in the allowed set before using it as a key,security,shiny,high,medium,curated,2,2,mastering-shiny owasp-top10,db/practices/shiny.yml
+shiny.upload-original-filename,Don't build server paths from an upload's client-supplied `name`,security,shiny,high,high,curated,2,2,mastering-shiny owasp-top10,db/practices/shiny.yml
+shiny.upload-without-req,Guard uploaded-file reads with `req(input$file)`,shiny,shiny,low,medium,curated,1,1,mastering-shiny,db/practices/shiny.yml
+test.write-files-in-tests,Write test files only to a temporary directory,testing,test,low,medium,curated,1,1,r-pkgs,db/practices/package.yml

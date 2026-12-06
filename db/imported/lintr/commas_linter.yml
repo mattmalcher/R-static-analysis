@@ -1,0 +1,33 @@
+id: lintr.commas
+title: Commas linter
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- readability
+- default
+- configurable
+severity: low
+semgrep_feasibility: none
+provenance: imported
+rationale: Check that all commas are followed by spaces, but do not have spaces before them.
+sources:
+- ref: lintr
+  locator: R/commas_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/commas_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/commas_linter.html
+bad:
+- code: switch(op , x = foo, y = bar)
+- code: mean(x,trim = 0.2,na.rm = TRUE)
+- code: x[ ,, drop=TRUE]
+- code: x[1,]
+good:
+- code: switch(op, x = foo, y = bar)
+- code: switch(op, x = , y = bar)
+- code: mean(x, trim = 0.2, na.rm = TRUE)
+- code: a[1, , 2, , 3]
+- code: x[1,]
+  note: 'lintr configuration: commas_linter(allow_trailing = TRUE)'

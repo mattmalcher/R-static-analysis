@@ -1,0 +1,35 @@
+id: lintr.if_not_else
+title: Block statements like if (!A) x else y
+category: readability
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- readability
+- consistency
+- configurable
+severity: low
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "`if (!A) x else y` is the same as `if (A) y else x`, but the latter is\n  easier to reason\
+  \ about in the `else` case. The former requires\n  double negation that can be avoided by switching\
+  \ the statement order.\n\nThis only applies in the simple `if/else` case. Statements like\n  `if (!A)\
+  \ x else if (B) y else z` don't always have a simpler or\n  more readable form.\n\nIt also applies to\
+  \ [ifelse()] and the package equivalents\n  `dplyr::if_else()` and `data.table::fifelse()`."
+sources:
+- ref: lintr
+  locator: R/if_not_else_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/if_not_else_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/if_not_else_linter.html
+bad:
+- code: if (!A) x else y
+- code: if (!A) x else if (!B) y else z
+- code: ifelse(!is_treatment, x, y)
+- code: if (!is.null(x)) x else 2
+  note: 'lintr configuration: if_not_else_linter(exceptions = character())'
+good:
+- code: if (A) x else y
+- code: if (!A) x else if (B) z else y
+- code: ifelse(is_treatment, y, x)
+- code: if (!is.null(x)) x else 2

@@ -1,0 +1,31 @@
+id: lintr.literal_coercion
+title: Require usage of correctly-typed literals over literal coercions
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- best_practices
+- consistency
+- efficiency
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "`as.integer(1)` (or `rlang::int(1)`) is the same as `1L` but the latter is\nmore concise and\
+  \ gets typed correctly at compilation.\n\nThe same applies to missing sentinels like `NA` -- typically,\
+  \ it is not\n  necessary to specify the storage type of `NA`, but when it is, prefer\n  using the typed\
+  \ version (e.g. `NA_real_`) instead of a coercion\n  (like `as.numeric(NA)`)."
+sources:
+- ref: lintr
+  locator: R/literal_coercion_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/literal_coercion_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/literal_coercion_linter.html
+bad:
+- code: int(1)
+- code: as.character(NA)
+- code: rlang::lgl(1L)
+good:
+- code: 1L
+- code: NA_character_
+- code: 'TRUE'

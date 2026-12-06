@@ -1,0 +1,770 @@
+# Curated Shiny practices. All code here is original, written for this
+# database; ideas are credited to the cited sources.
+
+- id: shiny.superassign-in-server
+  title: Don't use `<<-` inside a Shiny server to keep state
+  category: shiny
+  contexts: [shiny]
+  tags: [state, sessions, data-leak]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    Objects created outside `server()` live once per R process and are shared
+    by every session that process serves. Using `<<-` from inside the server
+    (or a reactive or observer) writes to that shared scope, so one user's
+    actions change what another user sees, and the result depends on how the
+    host spreads sessions across processes. Per-session state belongs in
+    `reactiveVal()` / `reactiveValues()` created inside `server()`.
+  sources:
+    - ref: shiny-scoping
+      locator: "Per-session objects; Objects visible across all sessions"
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Data (code inside server() is isolated per session)"
+      url: https://mastering-shiny.org/scaling-security.html#data
+    - ref: posit-skills-shiny
+      locator: "'Do not use global variable state within reactive expressions'"
+  bad:
+    - path: app.R
+      note: Counter shared between all users of the process.
+      code: |
+        clicks <- 0
+        server <- function(input, output, session) {
+          observeEvent(input$go, {
+            clicks <<- clicks + 1
+          })
+          output$n <- renderText(clicks)
+        }
+    - path: app.R
+      note: Filtered data written back to a global from a reactive.
+      code: |
+        server <- function(input, output, session) {
+          filtered <- reactive({
+            current_data <<- dplyr::filter(all_data, region == input$region)
+            current_data
+          })
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          clicks <- reactiveVal(0)
+          observeEvent(input$go, {
+            clicks(clicks() + 1)
+          })
+          output$n <- renderText(clicks())
+        }
+    - path: R/utils.R
+      note: "`<<-` in an ordinary closure (e.g. a memoiser) outside any Shiny code is a different practice."
+      code: |
+        make_counter <- function() {
+          i <- 0
+          function() {
+            i <<- i + 1
+            i
+          }
+        }
+    - path: app.R
+      note: >-
+        Found while scanning rstudio/shiny-examples (111-insert-ui): `<<-` to a variable
+        created inside server() is per-session state and is the documented insertUI idiom.
+      code: |
+        server <- function(input, output, session) {
+          inserted <- c()
+          observeEvent(input$add, {
+            id <- paste0("txt", input$add)
+            insertUI("#placeholder", ui = tags$div(id = id))
+            inserted <<- c(id, inserted)
+          })
+        }
+
+- id: shiny.observe-to-derive-value
+  title: Use `reactive()` to derive values, not `observe()` + `reactiveValues()`
+  category: shiny
+  contexts: [shiny]
+  tags: [reactivity, anti-pattern]
+  severity: medium
+  semgrep_feasibility: medium
+  feasibility_note: >
+    Syntactically we can find an observer whose body only assigns into a
+    reactiveValues/reactiveVal. Deciding that a reactive() would be
+    equivalent needs judgement, so this is a hint rather than a defect.
+  rationale: >
+    An observer that computes a value and stores it in `reactiveValues()`
+    hides the dependency from the reactive graph, runs eagerly even when
+    nothing displays the result, and an error inside it ends the session
+    instead of being shown in the output. A `reactive()` expresses the same
+    thing lazily and keeps the graph readable.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 16 Escaping the graph, Anti-patterns"
+      url: https://mastering-shiny.org/reactivity-components.html#anti-patterns
+    - ref: shiny-devcon-reactivity
+      locator: "slides.Rmd L303-L314, L440-L488"
+    - ref: posit-skills-shiny
+      locator: "'Prefer reactive() calculations over reactiveValues()+observe()'"
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          r <- reactiveValues(df = NULL)
+          observe({
+            r$df <- head(mtcars, input$n)
+          })
+          output$tbl <- renderTable(r$df)
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          total <- reactiveVal()
+          observe(total(input$a + input$b))
+          output$total <- renderText(total())
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          df <- reactive(head(mtcars, input$n))
+          output$tbl <- renderTable(df())
+        }
+    - path: app.R
+      note: Accumulating state from events genuinely needs an observer (Mastering Shiny, Escaping the graph, "Accumulating inputs").
+      code: |
+        server <- function(input, output, session) {
+          names <- reactiveVal(character())
+          observeEvent(input$add, {
+            names(c(names(), input$name))
+          })
+          output$names <- renderText(names())
+        }
+
+- id: shiny.output-defined-in-observer
+  title: Don't define outputs, reactives or observers inside an observer
+  category: shiny
+  contexts: [shiny]
+  tags: [reactivity, leak, anti-pattern]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    `observe()`, `observeEvent()`, `reactive()` and `output$x <- render*()`
+    *create* reactive objects. Placing them inside an observer creates a new
+    one every time the observer fires; observers accumulate (each firing adds
+    another that keeps running), and outputs are silently re-registered.
+    Define them once at the top level of `server()` and use `bindEvent()`,
+    `eventReactive()` or `req()` to control when they run.
+  sources:
+    - ref: posit-skills-shiny
+      locator: "'Do not define reactive() within other reactive() or observe() calls'"
+    - ref: mastering-shiny
+      locator: "Ch. 15 Reactive building blocks, Observers and outputs ('they don't do something, they create something')"
+      url: https://mastering-shiny.org/reactivity-objects.html#observers-details
+    - ref: shiny-devcon-reactivity
+      locator: "slides.Rmd"
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          observeEvent(input$go, {
+            output$plot <- renderPlot(hist(rnorm(input$n)))
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          observe({
+            observeEvent(input$save, {
+              saveRDS(input$text, "notes.rds")
+            })
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          observeEvent(input$dataset, {
+            data <- reactive(get_data(input$dataset))
+          })
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$plot <- renderPlot({
+            hist(rnorm(input$n))
+          }) |> bindEvent(input$go)
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          data <- eventReactive(input$go, rnorm(input$n))
+          output$plot <- renderPlot(hist(data()))
+        }
+
+- id: shiny.unvalidated-input-lookup
+  title: Check that a client-supplied input is in the allowed set before using it as a key
+  category: security
+  contexts: [shiny]
+  tags: [input-validation, authorization]
+  severity: high
+  semgrep_feasibility: medium
+  feasibility_note: >
+    We can find `x[[input$y]]` with no `req(input$y %in% ...)` earlier in the
+    same block. Whether the lookup table holds anything sensitive is not
+    visible syntactically.
+  rationale: >
+    `selectInput(choices = ...)` only restricts what the browser *offers*;
+    the value arrives from the client and can be set to anything from the
+    JavaScript console (`Shiny.setInputValue()`). Indexing a list, data
+    frame or environment with an unchecked input can therefore expose
+    entries the UI never listed. Validate with `req(input$x %in% allowed)`
+    (or `match.arg`) before use.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Data (client-side validation example with Shiny.setInputValue)"
+      url: https://mastering-shiny.org/scaling-security.html#data
+    - ref: owasp-top10
+      locator: "A01:2021 Broken Access Control"
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$secret <- renderText({
+            secrets[[input$key]]
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- renderTable({
+            datasets[[input$dataset]]
+          })
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$secret <- renderText({
+            req(input$key %in% allowed)
+            secrets[[input$key]]
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- renderTable({
+            name <- match.arg(input$dataset, names(datasets))
+            datasets[[name]]
+          })
+        }
+
+- id: shiny.eval-user-code
+  title: Never parse and evaluate code that came from a Shiny input
+  category: security
+  contexts: [shiny]
+  tags: [code-injection, rce]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    `eval(parse(text = input$x))` lets any visitor run arbitrary R in the
+    server process: read files and environment variables (database
+    credentials), delete data, or reach internal networks. The same applies
+    to building code strings from inputs and passing them to `eval`,
+    `rlang::parse_expr()`, `str2lang()`, `source()` or `knitr`/`rmarkdown`
+    rendering of an uploaded document.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Compute resources"
+      url: https://mastering-shiny.org/scaling-security.html#compute-resources
+    - ref: owasp-top10
+      locator: "A03:2021 Injection"
+  evidence:
+    - url: https://github.com/msberends/plot2/issues/18
+      note: "create_interactively() builds code from unescaped inputs and evaluates it"
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$result <- renderPrint({
+            eval(parse(text = input$code))
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$plot <- renderPlot({
+            expr <- rlang::parse_expr(paste0("ggplot(df, aes(", input$x, "))"))
+            print(eval(expr))
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          observeEvent(input$upload, {
+            source(input$upload$datapath)
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$report <- downloadHandler("report.html", function(file) {
+            rmarkdown::render(input$rmd$datapath, output_file = file)
+          })
+        }
+  good:
+    - path: app.R
+      note: Map the input onto a fixed set of operations instead of evaluating it.
+      code: |
+        ops <- list(mean = mean, median = median, sd = sd)
+        server <- function(input, output, session) {
+          output$result <- renderPrint({
+            req(input$op %in% names(ops))
+            ops[[input$op]](df$value)
+          })
+        }
+    - path: app.R
+      note: Render a report template shipped with the app, passing user values as params.
+      code: |
+        server <- function(input, output, session) {
+          output$report <- downloadHandler("report.html", function(file) {
+            rmarkdown::render("report.Rmd", output_file = file,
+                              params = list(n = input$n))
+          })
+        }
+
+- id: shiny.glue-user-template
+  title: Use `glue_safe()` (or `sprintf`) when the template comes from a user
+  category: security
+  contexts: [shiny, analysis, package]
+  tags: [code-injection]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    `glue::glue()` evaluates arbitrary R code inside `{}`. If the template
+    string is user-controlled, that is code execution. `glue::glue_safe()`
+    only looks variables up and refuses expressions.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Compute resources ('Glue labels')"
+      url: https://mastering-shiny.org/scaling-security.html#compute-resources
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$title <- renderText(glue::glue(input$template))
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$title <- renderText(glue::glue_safe(input$template))
+        }
+    - path: app.R
+      note: A literal template with user values interpolated as data is fine.
+      code: |
+        server <- function(input, output, session) {
+          output$title <- renderText(glue::glue("Hello {input$name}"))
+        }
+
+- id: shiny.string-code-from-input
+  title: Don't build model formulas or `aes_string()` mappings from raw inputs
+  category: security
+  contexts: [shiny]
+  tags: [code-injection, tidy-eval]
+  severity: high
+  semgrep_feasibility: medium
+  rationale: >
+    Formulas and string-based tidy evaluation parse their input as R code:
+    `lm(y ~ {system("..."); x})` runs the braces. Pasting input values into a
+    formula string or `aes_string()` therefore permits code execution.
+    Use `.data[[input$var]]` for tidy evaluation, and check variable names
+    against `names(df)` before building a formula with `reformulate()`.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security, Compute resources ('Model formulas', 'Variable transformation')"
+      url: https://mastering-shiny.org/scaling-security.html#compute-resources
+    - ref: mastering-shiny
+      locator: "Ch. 12 Tidy evaluation, data-masking with .data"
+      url: https://mastering-shiny.org/action-tidy.html
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          fit <- reactive(lm(as.formula(paste(input$y, "~", input$x)), data = df))
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$plot <- renderPlot(ggplot(df, aes_string(x = input$x, y = input$y)) + geom_point())
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$plot <- renderPlot(ggplot(df, aes(.data[[input$x]], .data[[input$y]])) + geom_point())
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          fit <- reactive({
+            req(input$x %in% names(df), input$y %in% names(df))
+            lm(reformulate(input$x, response = input$y), data = df)
+          })
+        }
+
+- id: shiny.html-from-input
+  title: Don't mark user-supplied text as HTML
+  category: security
+  contexts: [shiny]
+  tags: [xss]
+  severity: high
+  semgrep_feasibility: medium
+  rationale: >
+    Shiny escapes text by default. `HTML()` (and `JS()`, `tags$script()`
+    for JavaScript) tells it the string is already
+    safe markup, so wrapping an input (or anything pasted from one) in
+    `HTML()` lets a user inject `<script>` that runs in other users'
+    browsers when the content is shared (comments, saved notes) - stored
+    cross-site scripting. Build markup with `tags$*()` which escape their
+    text children, or escape explicitly with `htmltools::htmlEscape()`.
+  sources:
+    - ref: owasp-top10
+      locator: "A03:2021 Injection (cross-site scripting)"
+    - ref: mastering-shiny
+      locator: "Ch. 22 Security (inputs are client-controlled)"
+      url: https://mastering-shiny.org/scaling-security.html
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$greeting <- renderUI(HTML(paste0("<b>Hello ", input$name, "</b>")))
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$comment <- renderUI({
+            HTML(input$comment)
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- DT::renderDT(DT::datatable(
+            df,
+            options = list(rowCallback = DT::JS(input$row_callback))
+          ))
+        }
+      note: JS() marks a string as JavaScript to run in the browser.
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tracker <- renderUI(tags$script(sprintf("track('%s');", input$page)))
+        }
+      note: Text inside a script tag is not escaped; a quote in the value ends the string.
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$greeting <- renderUI(tags$b("Hello ", input$name))
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$comment <- renderUI(HTML(htmltools::htmlEscape(input$comment)))
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$help <- renderUI(HTML(readLines("www/help.html")))
+        }
+      note: Near miss. Static markup shipped with the app is fine in HTML().
+
+- id: shiny.dt-escape-false
+  title: Keep `DT::datatable(escape = TRUE)` for data that may contain user content
+  category: security
+  contexts: [shiny, analysis]
+  tags: [xss]
+  severity: medium
+  semgrep_feasibility: high
+  feasibility_note: >
+    The call is trivially found; whether the table contains untrusted text is
+    not, so this is a review hint. Escaping only the trusted HTML columns
+    (`escape = -c(2)`) is the narrower fix.
+  rationale: >
+    `escape = FALSE` renders every cell as raw HTML. If any column holds
+    text that a user or an upstream system controls, it becomes stored
+    cross-site scripting. Escape all columns by default and opt out only for
+    specific columns you generate yourself.
+  sources:
+    - ref: dt-docs
+      locator: "?DT::datatable, argument `escape`"
+    - ref: owasp-top10
+      locator: "A03:2021 Injection (cross-site scripting)"
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- DT::renderDT(DT::datatable(comments, escape = FALSE))
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- DT::renderDT(DT::datatable(comments))
+        }
+    - path: app.R
+      note: Only the column with app-generated links is left unescaped.
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- DT::renderDT(DT::datatable(comments, escape = -which(names(comments) == "link")))
+        }
+
+- id: shiny.upload-original-filename
+  title: Don't build server paths from an upload's client-supplied `name`
+  category: security
+  contexts: [shiny]
+  tags: [path-traversal, upload]
+  severity: high
+  semgrep_feasibility: high
+  rationale: >
+    `input$file$name` is the filename the browser sent and may contain
+    `../` or an absolute path. Using it to write or copy on the server lets
+    a user overwrite files outside the upload folder. Read from
+    `input$file$datapath` (a server-generated temp path); if the original
+    name must be kept, reduce it with `basename()` / `fs::path_sanitize()`.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 9 Uploads and downloads, Server (`name` vs `datapath`)"
+      url: https://mastering-shiny.org/action-transfer.html#server
+    - ref: owasp-top10
+      locator: "A01:2021 Broken Access Control (path traversal)"
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          observeEvent(input$file, {
+            file.copy(input$file$datapath, file.path("uploads", input$file$name))
+          })
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          observeEvent(input$file, {
+            dest <- paste0("/srv/data/", input$file$name)
+            writeLines(readLines(input$file$datapath), dest)
+          })
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          observeEvent(input$file, {
+            dest <- file.path("uploads", fs::path_sanitize(basename(input$file$name)))
+            file.copy(input$file$datapath, dest)
+          })
+        }
+    - path: app.R
+      note: Showing the name to the user is fine.
+      code: |
+        server <- function(input, output, session) {
+          output$fname <- renderText(input$file$name)
+        }
+
+- id: shiny.upload-without-req
+  title: Guard uploaded-file reads with `req(input$file)`
+  category: shiny
+  contexts: [shiny]
+  tags: [robustness, upload]
+  severity: low
+  semgrep_feasibility: medium
+  rationale: >
+    Before anything is uploaded `input$file` is `NULL`, so
+    `read.csv(input$file$datapath)` errors on start-up and the output shows
+    a confusing message. `req(input$file)` cancels the computation quietly
+    until a file exists.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 9 Uploads and downloads, Uploading data"
+      url: https://mastering-shiny.org/action-transfer.html#uploading-data
+    - ref: mastering-shiny
+      locator: "Ch. 8 User feedback, Cancelling execution with req()"
+      url: https://mastering-shiny.org/action-feedback.html#cancelling-execution-with-req
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          data <- reactive({
+            read.csv(input$upload$datapath)
+          })
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          data <- reactive({
+            req(input$upload)
+            read.csv(input$upload$datapath)
+          })
+        }
+
+- id: shiny.data-load-in-server
+  title: Load and prepare static data outside `server()`
+  category: performance
+  contexts: [shiny]
+  tags: [performance, startup]
+  severity: low
+  semgrep_feasibility: medium
+  feasibility_note: >
+    We can find file-reading calls at the top level of the server function
+    (not inside a reactive). Whether the data is static is a judgement.
+  rationale: >
+    `server()` runs once per session, so data read there is re-read (and
+    held in memory) for every visitor. If the data does not depend on the
+    session, read it once at the top of `app.R` / in `global.R`, and
+    consider preparing it ahead of time on a schedule.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 23 Performance, Schedule data munging"
+      url: https://mastering-shiny.org/performance.html#schedule-data-munging
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          sales <- read.csv("data/sales.csv")
+          output$tbl <- renderTable(head(sales, input$n))
+        }
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          model <- readRDS("model.rds")
+          output$pred <- renderText(predict(model, newdata()))
+        }
+  good:
+    - path: app.R
+      code: |
+        sales <- read.csv("data/sales.csv")
+        server <- function(input, output, session) {
+          output$tbl <- renderTable(head(sales, input$n))
+        }
+    - path: app.R
+      note: Reading a user-chosen file inside a reactive is per-session by nature.
+      code: |
+        server <- function(input, output, session) {
+          data <- reactive({
+            req(input$upload)
+            read.csv(input$upload$datapath)
+          })
+        }
+
+- id: shiny.module-ui-missing-ns
+  title: Wrap input and output IDs in `ns()` inside module UI functions
+  category: shiny
+  contexts: [shiny]
+  tags: [modules, namespacing]
+  severity: medium
+  semgrep_feasibility: medium
+  feasibility_note: >
+    Detectable when the function creates `ns <- NS(id)` and then passes a
+    bare string ID to an input/output constructor.
+  rationale: >
+    In a module UI, IDs must be namespaced with `NS(id)` so they match the
+    IDs the module server sees through `moduleServer()`. A bare ID is
+    created in the global namespace: the module server never sees the
+    input, and two instances of the module clash.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 19 Shiny modules, Module UI and Namespacing"
+      url: https://mastering-shiny.org/scaling-modules.html#namespacing
+  bad:
+    - path: R/mod_hist.R
+      code: |
+        histogramUI <- function(id) {
+          ns <- NS(id)
+          tagList(
+            selectInput(ns("var"), "Variable", choices = names(mtcars)),
+            numericInput("bins", "bins", value = 10, min = 1),
+            plotOutput(ns("hist"))
+          )
+        }
+  good:
+    - path: R/mod_hist.R
+      code: |
+        histogramUI <- function(id) {
+          ns <- NS(id)
+          tagList(
+            selectInput(ns("var"), "Variable", choices = names(mtcars)),
+            numericInput(ns("bins"), "bins", value = 10, min = 1),
+            plotOutput(ns("hist"))
+          )
+        }
+
+- id: shiny.prefer-observeEvent
+  title: Prefer `observeEvent()` / `bindEvent()` over bare `observe()`
+  category: shiny
+  contexts: [shiny]
+  tags: [reactivity, readability]
+  severity: info
+  semgrep_feasibility: high
+  rationale: >
+    `observe()` takes a dependency on everything it reads, so it re-runs on
+    changes you did not intend and can loop when it updates an input it
+    reads. `observeEvent()` states the trigger explicitly and isolates the
+    handler. Mastering Shiny recommends it unless `observe()` is truly needed.
+  sources:
+    - ref: mastering-shiny
+      locator: "Ch. 15 Reactive building blocks, Observers and outputs"
+      url: https://mastering-shiny.org/reactivity-objects.html#observers-details
+  bad:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          observe({
+            updateNumericInput(session, "max", value = input$min + 10)
+          })
+        }
+  good:
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          observeEvent(input$min, {
+            updateNumericInput(session, "max", value = input$min + 10)
+          })
+        }
+
+- id: shiny.sanitize-errors-disabled
+  title: Don't turn off Shiny's error sanitising in deployed apps
+  category: security
+  contexts: [shiny]
+  tags: [information-disclosure, errors, configuration]
+  severity: medium
+  semgrep_feasibility: high
+  rationale: >
+    Error messages can contain file paths, SQL text, connection strings and
+    data. With `options(shiny.sanitize.errors = FALSE)` they are shown to
+    every visitor. Leave sanitising on (Posit Connect and Shiny Server turn
+    it on), and use `stop(safeError(...))` for the messages users should
+    see.
+  sources:
+    - ref: shiny-sanitize-errors
+      locator: "Sanitizing error messages"
+    - ref: cwe
+      locator: "CWE-209 Generation of Error Message Containing Sensitive Information"
+      url: https://cwe.mitre.org/data/definitions/209.html
+  bad:
+    - path: app.R
+      code: |
+        options(shiny.sanitize.errors = FALSE)
+        shinyApp(ui, server)
+    - path: app.R
+      code: |
+        shinyApp(ui, server, options = list(shiny.sanitize.errors = FALSE))
+  good:
+    - path: app.R
+      code: |
+        options(shiny.sanitize.errors = TRUE)
+        shinyApp(ui, server)
+    - path: app.R
+      code: |
+        server <- function(input, output, session) {
+          output$tbl <- renderTable({
+            if (!nzchar(input$id)) stop(safeError("Enter an ID"))
+            lookup(input$id)
+          })
+        }

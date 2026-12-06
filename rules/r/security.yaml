@@ -1,0 +1,541 @@
+rules:
+  - id: r-shell-command-from-string
+    languages: [r]
+    severity: INFO
+    message: >-
+      A shell command is assembled from a non-constant string. Values containing `;`,
+      `|`, `$()` or spaces can run extra commands or break the call. Pass the program and
+      an argument vector to processx::run() or system2(), quoting with shQuote().
+    patterns:
+      - pattern-either:
+          - pattern: system($CMD, ...)
+          - pattern: base::system($CMD, ...)
+          - pattern: shell($CMD, ...)
+          - pattern: pipe($CMD, ...)
+      - pattern-not: system("...", ...)
+      - pattern-not: base::system("...", ...)
+      - pattern-not: shell("...", ...)
+      - pattern-not: pipe("...", ...)
+    metadata:
+      category: security
+      cwe: "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      owasp: "A03:2021 - Injection"
+      confidence: MEDIUM
+      db-entries: [security.shell-command-from-string]
+      db-related: [pkgaudit.system]
+
+  - id: r-eval-parse-text
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Code is built as text and evaluated. Look objects up with get()/[[ or a named list,
+      and build calls with call()/do.call()/rlang instead; parsed text is fragile and
+      becomes code injection if any part of it is external input.
+    pattern-either:
+      - pattern: eval(parse(text = $X, ...), ...)
+      - pattern: eval(parse(file = $X, ...), ...)
+      - pattern: eval(str2lang($X), ...)
+      - pattern: eval(str2expression($X), ...)
+      - pattern: eval(rlang::parse_expr($X), ...)
+      - pattern: rlang::eval_tidy(rlang::parse_expr($X), ...)
+      - pattern: evalq(parse(text = $X, ...), ...)
+    metadata:
+      category: security
+      cwe: "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+      confidence: HIGH
+      db-entries: [security.eval-parse-text]
+      db-related: [pkgaudit.eval_parse]
+      references:
+        - https://cran.r-project.org/doc/FAQ/R-FAQ.html#How-can-I-turn-a-string-into-a-variable_003f
+
+  - id: r-hardcoded-credential
+    languages: [r]
+    severity: ERROR
+    paths:
+      # Test suites legitimately use dummy secrets.
+      exclude: ["**/tests/**", "**/test/**"]
+    message: >-
+      A literal secret is passed to a credential argument. Secrets in code end up in
+      version control and cannot be rotated without a code change. Read them at run
+      time with Sys.getenv(), config::get(), or keyring::key_get().
+    pattern-either:
+      - patterns:
+          - pattern: $F(..., $ARG = "$SECRET", ...)
+          - metavariable-regex:
+              metavariable: $ARG
+              regex: (?i)^(password|passwd|pwd|pass|secret|client_secret|token|access_token|auth_token|api_key|apikey|key_secret|access_key|secret_key)$
+          - metavariable-regex:
+              metavariable: $SECRET
+              # at least 6 chars, and not an obvious placeholder
+              regex: (?i)^(?!(x+|\*+|changeme|change_me|password|secret|token|your[_ -].*|<.*>|\{.*\}|\$\{.*\}|dummy.*|fake.*|test.*|example.*|character|numeric|integer|logical|list|function|environment|ANY|NULL)$).{6,}$
+      - patterns:
+          - pattern: Sys.setenv(..., $VAR = "$SECRET", ...)
+          - metavariable-regex:
+              metavariable: $VAR
+              regex: (?i).*(KEY|TOKEN|SECRET|PASSWORD|PASSWD|PWD|_PAT)$
+      - patterns:
+          - pattern-either:
+              - pattern: '$F(..., Authorization = "$HDR", ...)'
+              - pattern: '$F(..., "Authorization" = "$HDR", ...)'
+          - metavariable-regex:
+              metavariable: $HDR
+              regex: ^(Bearer|Basic|token)\s+[A-Za-z0-9_\-\.=]{8,}$
+    metadata:
+      category: security
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+      confidence: MEDIUM
+      db-entries: [security.hardcoded-credentials]
+      db-related: [pkgaudit.credentials_environment]
+
+  - id: r-deserialize-untrusted
+    languages: [r]
+    severity: ERROR
+    message: >-
+      An R serialization file is read from a remote or user-supplied source. RDS/RData can
+      carry code (CVE-2024-27322 before R 4.4.0) and always restores arbitrary functions.
+      Exchange untrusted data as CSV/JSON/Parquet instead.
+    patterns:
+      - pattern-either:
+          - pattern: $DESER($SRC, ...)
+      - metavariable-regex:
+          metavariable: $DESER
+          regex: ^((base|readr)::)?(readRDS|read_rds|load|unserialize)$
+      - metavariable-pattern:
+          metavariable: $SRC
+          pattern-either:
+            - pattern: url(...)
+            - pattern: gzcon(url(...))
+            - pattern: base::url(...)
+            - pattern: input$$F$datapath
+            - patterns:
+                - pattern: '"$U"'
+                - metavariable-regex:
+                    metavariable: $U
+                    regex: ^(https?|ftp)://
+    metadata:
+      category: security
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      confidence: MEDIUM
+      db-entries: [security.deserialize-untrusted]
+      db-related: [pkgaudit.deserialization]
+      references:
+        - https://www.cve.org/CVERecord?id=CVE-2024-27322
+
+  - id: r-source-remote-code
+    languages: [r]
+    severity: ERROR
+    message: >-
+      Code is sourced from the network. It runs whatever the server returns today, with
+      your data and credentials in scope. Vendor the file or depend on a versioned package.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: source("$U", ...)
+              - pattern: sys.source("$U", ...)
+          - metavariable-regex:
+              metavariable: $U
+              regex: ^(https?|ftp)://
+      - pattern: source(url(...), ...)
+      - pattern: $PKG::source_url(...)
+      - pattern: source_url(...)
+      - pattern: $PKG::source_gist(...)
+      - pattern: source_gist(...)
+    metadata:
+      category: security
+      cwe: "CWE-829: Inclusion of Functionality from Untrusted Control Sphere"
+      confidence: HIGH
+      db-entries: [security.source-remote-code]
+      db-related: [pkgaudit.source]
+
+  - id: r-tls-verification-disabled
+    languages: [r]
+    severity: ERROR
+    message: >-
+      TLS certificate verification is turned off, so HTTPS will accept any certificate and
+      traffic can be read or altered in transit. CRAN policy forbids this. Fix the CA
+      bundle instead (e.g. CURL_CA_BUNDLE).
+    pattern-either:
+      - patterns:
+          - pattern: $F(..., $OPT = $V, ...)
+          - metavariable-regex:
+              metavariable: $OPT
+              regex: ^(ssl_verifypeer|ssl_verifyhost|ssl.verifypeer|ssl.verifyhost|verify|ssl_verify)$
+          - metavariable-regex:
+              metavariable: $V
+              regex: ^(FALSE|F|0|0L)$
+      - patterns:
+          - pattern: $F(..., extra = "$E", ...)
+          - metavariable-regex:
+              metavariable: $E
+              regex: .*(^|\s)(--insecure|-k|--no-check-certificate)(\s|$)
+      - patterns:
+          - pattern: options(..., download.file.extra = "$E", ...)
+          - metavariable-regex:
+              metavariable: $E
+              regex: .*(--insecure|-k\b|--no-check-certificate)
+    metadata:
+      category: security
+      cwe: "CWE-295: Improper Certificate Validation"
+      owasp: "A02:2021 - Cryptographic Failures"
+      confidence: HIGH
+      db-entries: [security.tls-verification-disabled]
+
+  - id: r-plain-http-fetch
+    languages: [r]
+    severity: INFO
+    paths:
+      # Test suites build requests to dummy hosts without fetching them.
+      exclude: ["**/tests/**"]
+    message: >-
+      Data is fetched over plain HTTP, which can be read and modified in transit. Use the
+      https:// URL if the provider offers one.
+    patterns:
+      - pattern: $FETCH(..., "$URL", ...)
+      - metavariable-regex:
+          metavariable: $URL
+          # skip loopback and RFC 2606 / 6761 reserved example domains
+          regex: ^http://(?!(localhost|127\.0\.0\.1|\[::1\]|([a-z0-9-]+\.)*example\.(com|org|net)|[^/]*\.(test|example|invalid|localhost))([:/]|$))
+      - metavariable-regex:
+          metavariable: $FETCH
+          regex: ^((utils|readr|data\.table|vroom|httr|httr2|curl|jsonlite|xml2|rvest|base)::)?(download\.file|read\.csv|read\.csv2|read\.table|read\.delim|read_csv|read_tsv|read_delim|fread|vroom|GET|POST|request|curl_download|curl_fetch_memory|fromJSON|read_json|read_xml|read_html|url|readLines|readRDS|source)$
+    metadata:
+      category: security
+      cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
+      confidence: MEDIUM
+      db-entries: [security.plain-http-download]
+      db-related: [pkgaudit.download_file]
+
+  - id: r-weak-randomness-for-secret
+    languages: [r]
+    severity: WARNING
+    message: >-
+      A value that looks like a secret (token, password, code, key) is generated with R's
+      statistical RNG, which is predictable. Use openssl::rand_bytes() or sodium::random().
+    patterns:
+      - pattern-either:
+          - pattern: $SECRET <- $E
+          - pattern: $SECRET = $E
+      - metavariable-regex:
+          metavariable: $SECRET
+          regex: (?i).*(token|passw|secret|nonce|salt|api_?key|session_?id|reset_?code|otp|verification_?code)
+      - metavariable-pattern:
+          metavariable: $E
+          pattern-either:
+            - pattern: sample(...)
+            - pattern: sample.int(...)
+            - pattern: runif(...)
+            - pattern: rnorm(...)
+            - pattern: stringi::stri_rand_strings(...)
+    metadata:
+      category: security
+      cwe: "CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"
+      confidence: LOW
+      db-entries: [security.weak-randomness-for-secrets]
+
+  - id: r-weak-password-hash
+    languages: [r]
+    severity: ERROR
+    message: >-
+      A password is hashed with a fast general-purpose hash. Use a password hashing
+      function such as sodium::password_store() or bcrypt::hashpw().
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: digest::digest($PW, ..., algo = "$ALGO", ...)
+              - pattern: digest($PW, ..., algo = "$ALGO", ...)
+          - metavariable-regex:
+              metavariable: $ALGO
+              regex: ^(md5|sha1|sha256|sha512|crc32|xxhash32|xxhash64|murmur32)$
+          - metavariable-regex:
+              metavariable: $PW
+              regex: (?i).*(passw|pwd)
+      - patterns:
+          - pattern: $HASH($PW, ...)
+          - metavariable-regex:
+              metavariable: $HASH
+              regex: ^(openssl::)?(md5|sha1|sha256|sha512|sha2)$
+          - metavariable-regex:
+              metavariable: $PW
+              regex: (?i).*(passw|pwd)
+    metadata:
+      category: security
+      cwe: "CWE-916: Use of Password Hash With Insufficient Computational Effort"
+      owasp: "A02:2021 - Cryptographic Failures"
+      confidence: MEDIUM
+      db-entries: [security.weak-password-hash]
+
+  - id: r-yaml-eval-expr
+    languages: [r]
+    severity: WARNING
+    message: >-
+      YAML is read with eval.expr = TRUE, so any `!expr` value in the file runs as R code.
+      Whoever can edit the file can run code. Read it with the default (FALSE) and compute
+      derived values in R.
+    pattern-either:
+      - pattern: $F(..., eval.expr = TRUE, ...)
+      - pattern: $F(..., eval.expr = T, ...)
+    metadata:
+      category: security
+      cwe: "CWE-94: Improper Control of Generation of Code ('Code Injection')"
+      confidence: HIGH
+      db-entries: [security.yaml-eval-expr]
+      references:
+        - https://cran.r-project.org/web/packages/yaml/news/news.html
+
+  - id: r-world-writable-permissions
+    languages: [r]
+    severity: WARNING
+    paths:
+      # Test suites create unwritable/shared temp files on purpose to test error paths.
+      exclude: ["**/tests/**"]
+    message: >-
+      Files or folders are made writable by every user on the machine. On shared servers
+      others can then change your data or plant code your job will run. Use group
+      permissions (e.g. "775"/"664") instead.
+    patterns:
+      - pattern-either:
+          - pattern: Sys.chmod($P, "$MODE", ...)
+          - pattern: Sys.chmod($P, mode = "$MODE", ...)
+          - pattern: dir.create(..., mode = "$MODE", ...)
+          - pattern: fs::file_chmod($P, "$MODE", ...)
+          - pattern: fs::file_chmod($P, mode = "$MODE", ...)
+          - pattern: fs::dir_create(..., mode = "$MODE", ...)
+      - metavariable-regex:
+          metavariable: $MODE
+          # octal with the "other" write bit (last digit 2, 3, 6 or 7), or symbolic o+w / a+w
+          regex: ^(0?[0-7]{2}[2367]|[ugo]*[ao][ugo]*\+[rx]*w[rx]*)$
+    metadata:
+      category: security
+      cwe: "CWE-732: Incorrect Permission Assignment for Critical Resource"
+      confidence: HIGH
+      db-entries: [security.world-writable-permissions]
+
+  - id: r-predictable-tmp-path
+    languages: [r]
+    severity: INFO
+    paths:
+      exclude: ["**/tests/**"]
+    message: >-
+      A fixed path under /tmp is shared by every user and session on the machine: others can
+      read it, pre-create or symlink it, and concurrent runs collide. Use tempfile() or
+      tempdir().
+    patterns:
+      - pattern: '"$PATH"'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: ^/(var/)?tmp/[^/]
+    metadata:
+      category: security
+      cwe: "CWE-377: Insecure Temporary File"
+      confidence: MEDIUM
+      db-entries: [security.predictable-temp-path]
+
+  - id: r-insecure-package-repo
+    languages: [r]
+    severity: ERROR
+    message: >-
+      Packages are installed over plain HTTP. Package installation runs code, and anyone on
+      the network path can substitute a package. Use the https:// URL (all CRAN mirrors and
+      Posit Package Manager serve it).
+    patterns:
+      - pattern-either:
+          - pattern: $F(..., repos = $R, ...)
+          - pattern: $REPOS[$NAME] <- $R
+          - pattern: $REPOS[[$NAME]] <- $R
+          - patterns:
+              - pattern: $INSTALL($R, ...)
+              - metavariable-regex:
+                  metavariable: $INSTALL
+                  regex: ^((utils|remotes|devtools|pak)::)?(install\.packages|install_url|pkg_install|pak)$
+      - metavariable-pattern:
+          metavariable: $R
+          pattern-either:
+            - patterns:
+                - pattern: '"$U"'
+                - metavariable-regex:
+                    metavariable: $U
+                    regex: ^http://(?!(localhost|127\.0\.0\.1)([:/]|$))
+    metadata:
+      category: security
+      cwe: "CWE-494: Download of Code Without Integrity Check"
+      owasp: "A08:2021 - Software and Data Integrity Failures"
+      confidence: HIGH
+      db-entries: [security.insecure-package-repo]
+
+  - id: r-hardcoded-password-check
+    languages: [r]
+    severity: ERROR
+    paths:
+      exclude: ["**/tests/**"]
+    message: >-
+      A password or token is compared with a literal in code. The secret ends up in version
+      control, is shared by every user and can't be rotated without a deploy. Use the hosting
+      platform's authentication or verify against a stored hash
+      (sodium::password_verify()).
+    patterns:
+      - pattern-either:
+          - pattern: $X == "$S"
+          - pattern: '"$S" == $X'
+          - pattern: identical($X, "$S")
+          - pattern: identical("$S", $X)
+      - metavariable-regex:
+          metavariable: $X
+          # Not "token"/"key"/"secret": parsers compare lexer tokens, and httr2 has
+          # `secrets = "redact"` options.
+          regex: (?i).*(passw|pwd|passphrase)
+      - metavariable-regex:
+          metavariable: $S
+          # skip placeholders such as "<SECRET>" and "${PASSWORD}"
+          regex: ^(?!<.*>$|\$\{.*\}$).{4,}$
+    metadata:
+      category: security
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+      confidence: MEDIUM
+      db-entries: [security.hardcoded-password-check]
+
+  - id: r-plumber-rds-parser
+    languages: [r]
+    severity: WARNING
+    message: >-
+      This plumber endpoint accepts RDS request bodies, which deserialises arbitrary R
+      objects (functions and environments included) from any caller. Accept JSON, CSV or
+      Parquet instead.
+    pattern-either:
+      # Only a plumber annotation line, not roxygen docs (#') that mention one.
+      - pattern-regex: '(?m)^[ \t]*#\*[ \t]*@parser[ \t]+rds\b'
+      - pattern: $F(..., parsers = "rds", ...)
+      - pattern: plumber::parser_rds(...)
+      - pattern: parser_rds(...)
+    metadata:
+      category: security
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      confidence: HIGH
+      db-entries: [security.plumber-rds-parser]
+      db-related: [security.request-to-deserialization]
+      references:
+        - https://www.rplumber.io/reference/parsers.html
+
+  - id: r-template-built-by-paste
+    languages: [r]
+    severity: ERROR
+    paths:
+      exclude: ["**/tests/**"]
+    message: >-
+      A glue_sql()/sqlInterpolate()/glue() template is itself built by pasting values in.
+      The pasted text is not quoted (so SQL can be injected), and glue evaluates any
+      `{...}` that appears in the data as R code. Keep the template a literal and pass
+      values as named arguments: glue_sql("... {x}", x = value, .con = con).
+    patterns:
+      - pattern-either:
+          # The template is pasted in place ...
+          - patterns:
+              - pattern-either:
+                  - pattern: glue::glue_sql($T, ...)
+                  - pattern: glue_sql($T, ...)
+                  - pattern: DBI::sqlInterpolate($CON, $T, ...)
+                  - pattern: sqlInterpolate($CON, $T, ...)
+                  - pattern: glue::glue($T, ...)
+                  - pattern: glue($T, ...)
+                  - pattern: glue::glue_data($D, $T, ...)
+                  - pattern: glue_data($D, $T, ...)
+                  - pattern: stringr::str_glue($T, ...)
+                  - pattern: str_glue($T, ...)
+                  - pattern: SqlRender::render($T, ...)
+              - metavariable-pattern:
+                  metavariable: $T
+                  patterns:
+                    - pattern-either:
+                        - pattern: $B(..., $V, ...)
+                    - metavariable-regex:
+                        metavariable: $B
+                        regex: ^((base|stringr)::)?(paste|paste0|sprintf|str_c)$
+                    # at least one pasted piece is not a literal
+                    # (a conditional choosing between literals counts as literal)
+                    - metavariable-regex:
+                        metavariable: $V
+                        regex: (?s)^(?!if\s*\(.*\)\s*"[^"]*"\s*(else\s*"[^"]*")?$)[^"'0-9]
+          # ... or in an earlier statement.
+          - patterns:
+              - pattern-inside: |
+                  $T <- $B(..., $V, ...)
+                  ...
+              - metavariable-regex:
+                  metavariable: $B
+                  regex: ^((base|stringr)::)?(paste|paste0|sprintf|str_c)$
+              - metavariable-regex:
+                  metavariable: $V
+                  regex: (?s)^(?!if\s*\(.*\)\s*"[^"]*"\s*(else\s*"[^"]*")?$)[^"'0-9]
+              - pattern-either:
+                  - pattern: glue::glue_sql($T, ...)
+                  - pattern: glue_sql($T, ...)
+                  - pattern: DBI::sqlInterpolate($CON, $T, ...)
+                  - pattern: sqlInterpolate($CON, $T, ...)
+                  - pattern: glue::glue($T, ...)
+                  - pattern: glue($T, ...)
+                  - pattern: glue::glue_data($D, $T, ...)
+                  - pattern: glue_data($D, $T, ...)
+                  - pattern: stringr::str_glue($T, ...)
+                  - pattern: str_glue($T, ...)
+                  - pattern: SqlRender::render($T, ...)
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp: "A03:2021 - Injection"
+      confidence: HIGH
+      db-entries: [security.sql-template-built-by-paste]
+      references:
+        - https://glue.tidyverse.org/reference/glue_sql.html
+        - https://dbi.r-dbi.org/reference/sqlInterpolate.html
+
+  - id: r-sql-quoting-bypassed
+    languages: [r]
+    severity: WARNING
+    paths:
+      exclude: ["**/tests/**"]
+    message: >-
+      A value is wrapped in SQL()/sql() where it is about to be quoted. SQL() marks text as
+      already-safe SQL, so sqlInterpolate(), glue_sql() and dbQuoteIdentifier() pass it
+      through unchanged and the value is spliced in raw. Pass the plain value, or
+      DBI::Id() for qualified table names.
+    pattern-either:
+      - patterns:
+          - pattern: $INTERP(..., $N = $WRAP($X), ...)
+          - metavariable-regex:
+              metavariable: $INTERP
+              regex: ^((DBI|glue)::)?(sqlInterpolate|glue_sql)$
+          - metavariable-regex:
+              metavariable: $WRAP
+              regex: ^((DBI|dbplyr|dplyr)::)?(SQL|sql)$
+          - metavariable-pattern:
+              metavariable: $X
+              patterns:
+                - pattern-not: '"..."'
+                - pattern: $ANY
+      - patterns:
+          - pattern: $QUOTE($CON, $WRAP($X), ...)
+          - metavariable-regex:
+              metavariable: $QUOTE
+              regex: ^(DBI::)?(dbQuoteIdentifier|dbQuoteString|dbQuoteLiteral)$
+          - metavariable-regex:
+              metavariable: $WRAP
+              regex: ^((DBI|dbplyr|dplyr)::)?(SQL|sql)$
+          - metavariable-regex:
+              metavariable: $X
+              regex: ^[^"']
+      - patterns:
+          - pattern-either:
+              - pattern: glue::glue_sql("$TPL", ...)
+              - pattern: glue_sql("$TPL", ...)
+          - metavariable-regex:
+              metavariable: $TPL
+              regex: (?s).*\{\s*((DBI|dbplyr|dplyr)::)?(SQL|sql)\(
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      confidence: MEDIUM
+      db-entries: [security.sql-quoting-bypassed]
+      references:
+        - https://github.com/r-dbi/dbi3/issues/55
+

@@ -1,0 +1,4328 @@
+{
+ "repos": {
+  "DatabaseConnector": {
+   "revision": "46f8bbc",
+   "r_files": 51,
+   "scanned": 51,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-on-exit-without-add": 30,
+    "r-shell-command-from-string": 5,
+    "r-blanket-condition-suppression": 6,
+    "r-grow-in-loop": 11,
+    "r-install-packages-in-code": 2,
+    "r-sql-string-building": 7,
+    "r-installed-packages-check": 2,
+    "r-secret-in-log-output": 3
+   },
+   "findings": [
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/Andromeda.R",
+     "line": 99,
+     "code": "on.exit(DBI::dbClearResult(queryResult))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/Andromeda.R",
+     "line": 186,
+     "code": "on.exit(pool::poolReturn(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/BulkLoad.R",
+     "line": 136,
+     "code": "on.exit(unlink(csvFileName))"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/BulkLoad.R",
+     "line": 171,
+     "code": "system(command,"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/BulkLoad.R",
+     "line": 204,
+     "code": "on.exit(unlink(csvFileName))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/BulkLoad.R",
+     "line": 258,
+     "code": "on.exit(unlink(csvFileName))"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/BulkLoad.R",
+     "line": 282,
+     "code": "system(scp_command)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/BulkLoad.R",
+     "line": 286,
+     "code": "system(hdp_mk_dir_command)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/BulkLoad.R",
+     "line": 288,
+     "code": "system(hdp_put_command)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/BulkLoad.R",
+     "line": 329,
+     "code": "on.exit(unlink(csvFileName))"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/BulkLoad.R",
+     "line": 373,
+     "code": "result <- base::system(copyCommand)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/BulkLoad.R",
+     "line": 405,
+     "code": "on.exit(unlink(csvFileName))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/Compression.R",
+     "line": 31,
+     "code": "suppressWarnings(zipFile <- normalizePath(as.character(zipFile), mustWork = FALSE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/Connect.R",
+     "line": 981,
+     "code": "on.exit(pool::poolReturn(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/CtasHack.R",
+     "line": 87,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/CtasHack.R",
+     "line": 147,
+     "code": "tempNames <- c(tempNames, tempName)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/CtasHack.R",
+     "line": 184,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/DataHash.R",
+     "line": 107,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/HelperFunctions.R",
+     "line": 34,
+     "code": "installed_version <- tryCatch(utils::packageVersion(pkg),"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "R/HelperFunctions.R",
+     "line": 47,
+     "code": "install.packages(pkg)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/InsertTable.R",
+     "line": 38,
+     "code": "max(suppressWarnings(nchar("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/InsertTable.R",
+     "line": 45,
+     "code": "max(suppressWarnings(nchar("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/InsertTable.R",
+     "line": 217,
+     "code": "on.exit(pool::poolReturn(connection))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/ListTables.R",
+     "line": 93,
+     "code": "tables <- c(tables, rJava::.jcall(resultSet, \"S\", \"getString\", \"TABLE_NAME\"))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/ListTables.R",
+     "line": 126,
+     "code": "tableNames <- DBI::dbGetQuery(connection, sql)[[\"table_name\"]]"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/ListTables.R",
+     "line": 148,
+     "code": "tableNames <- DBI::dbGetQuery(connection, sql)[[1]]"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/ListTables.R",
+     "line": 152,
+     "code": "tableNames <- DBI::dbGetQuery(connection, sql)"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/ListTables.R",
+     "line": 159,
+     "code": "paste0(\"SELECT table_name \","
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/ListTables.R",
+     "line": 164,
+     "code": "paste0(\"SELECT table_name \","
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/LowLevelFunctions.R",
+     "line": 110,
+     "code": "on.exit(sanitizeJavaErrorForRlang(rJava::.jcall(statement, \"V\", \"close\")))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/LowLevelFunctions.R",
+     "line": 133,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/RStudio.R",
+     "line": 130,
+     "code": "on.exit(rJava::.jcall(resultSet, \"V\", \"close\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/RStudio.R",
+     "line": 134,
+     "code": "fields <- c(fields, rJava::.jcall(resultSet, \"S\", \"getString\", \"COLUMN_NAME\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/RStudio.R",
+     "line": 135,
+     "code": "types <- c(types, rJava::.jcall(resultSet, \"S\", \"getString\", \"TYPE_NAME\"))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/RStudio.R",
+     "line": 152,
+     "code": "res <- DBI::dbSendQuery(connection@dbiConnection, sprintf(\"SELECT * FROM %s LIMIT 0;\", table))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/RStudio.R",
+     "line": 303,
+     "code": "on.exit(rJava::.jcall(resultSet, \"V\", \"close\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/RStudio.R",
+     "line": 308,
+     "code": "schemas <- c(schemas, rJava::.jcall(resultSet, \"S\", \"getString\", \"TABLE_SCHEM\"))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/RStudio.R",
+     "line": 322,
+     "code": "return(dbGetQuery(conn, sprintf(\"SELECT schema_name FROM information_schema.schemata WHERE catalog_name = '%s'\", catalog))$schema_name)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/RStudio.R",
+     "line": 337,
+     "code": "on.exit(rJava::.jcall(resultSet, \"V\", \"close\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/RStudio.R",
+     "line": 341,
+     "code": "catalogs <- c(catalogs, rJava::.jcall(resultSet, \"S\", \"getString\", \"TABLE_CAT\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Sql.R",
+     "line": 31,
+     "code": "lines <- c("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/Sql.R",
+     "line": 184,
+     "code": "on.exit(trySettingAutoCommit(connection, TRUE))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Sql.R",
+     "line": 199,
+     "code": "batchSql <- c(batchSql, sqlStatement)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Sql.R",
+     "line": 212,
+     "code": "rowsAffected <- c(rowsAffected, rJava::.jcall(statement, \"[I\", \"executeBatch\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Sql.R",
+     "line": 214,
+     "code": "rowsAffected <- c(rowsAffected, rJava::.jcall(statement, \"[J\", \"executeLargeBatch\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Sql.R",
+     "line": 245,
+     "code": "rowsAffected <- c(rowsAffected, DBI::dbExecute(connection, sqlStatement))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/Sql.R",
+     "line": 437,
+     "code": "on.exit(pool::poolReturn(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/Sql.R",
+     "line": 501,
+     "code": "on.exit(pool::poolReturn(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/Sql.R",
+     "line": 648,
+     "code": "on.exit(DBI::dbClearResult(queryResult))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/Sql.R",
+     "line": 690,
+     "code": "on.exit(pool::poolReturn(connection))"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "extras/ReverseDependencyCheckFunctions.R",
+     "line": 38,
+     "code": "packagesToInstall <- packagesToInstall[!packagesToInstall %in% rownames(installed.packages())]"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "extras/ReverseDependencyCheckFunctions.R",
+     "line": 47,
+     "code": "remotes::install_github(sprintf(\"%s/%s\", gitHubOrganization, package), upgrade = FALSE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "extras/ReverseDependencyCheckFunctions.R",
+     "line": 68,
+     "code": "on.exit(unlink(sourcePackage))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "extras/ReverseDependencyCheckFunctions.R",
+     "line": 71,
+     "code": "on.exit(unlink(sourcePackage))"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "extras/ReverseDependencyCheckFunctions.R",
+     "line": 94,
+     "code": "coreRPackages <- rownames(installed.packages(priority = \"base\"))"
+    },
+    {
+     "rule": "r-secret-in-log-output",
+     "path": "extras/TestCode.R",
+     "line": 203,
+     "code": "str(d2)"
+    },
+    {
+     "rule": "r-secret-in-log-output",
+     "path": "extras/UploadDataToTestServer.R",
+     "line": 89,
+     "code": "message(sprintf(\"Copying table %s\", tableNames[i]))"
+    },
+    {
+     "rule": "r-secret-in-log-output",
+     "path": "extras/UploadDataToTestServer.R",
+     "line": 129,
+     "code": "writeLines(sprintf(\"Incorrect type of field %s in table %s: %s\", colnames(row)[j], tableName, class(row[,j])[1]))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/dbplyrTestFunction.R",
+     "line": 8,
+     "code": "on.exit(dropEmulatedTempTables(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-BatchProcess.R",
+     "line": 12,
+     "code": "on.exit(disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dataHash.R",
+     "line": 6,
+     "code": "on.exit(disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbiConnection.R",
+     "line": 9,
+     "code": "on.exit(DBI::dbDisconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-fetchResults.R",
+     "line": 13,
+     "code": "on.exit(disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-getTableNames.R",
+     "line": 6,
+     "code": "on.exit(disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-insertTable.R",
+     "line": 68,
+     "code": "on.exit(dropEmulatedTempTables(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sendUpdates.R",
+     "line": 14,
+     "code": "on.exit(dropEmulatedTempTables(connection))"
+    }
+   ]
+  },
+  "FeatureExtraction": {
+   "revision": "53266f0",
+   "r_files": 51,
+   "scanned": 51,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-on-exit-without-add": 71,
+    "r-eval-parse-text": 1,
+    "r-grow-in-loop": 11,
+    "r-secret-in-log-output": 2,
+    "r-blanket-condition-suppression": 6
+   },
+   "findings": [
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/GetCovariates.R",
+     "line": 185,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-eval-parse-text",
+     "path": "R/GetCovariates.R",
+     "line": 363,
+     "code": "tempCovariateData <- do.call(eval(parse(text = fun)), args)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/Normalization.R",
+     "line": 78,
+     "code": "on.exit(covariateData$maxValuePerCovariateId <- NULL)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Table1.R",
+     "line": 330,
+     "code": "binaryTable <- bind_rows("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Table1.R",
+     "line": 368,
+     "code": "binaryTable <- bind_rows(binaryTable, tibble("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Table1.R",
+     "line": 376,
+     "code": "binaryTable <- bind_rows("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Table1.R",
+     "line": 388,
+     "code": "binaryTable <- bind_rows(binaryTable, tibble("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Table1.R",
+     "line": 428,
+     "code": "continuousTable <- bind_rows("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Table1.R",
+     "line": 438,
+     "code": "continuousTable <- bind_rows("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Table1.R",
+     "line": 447,
+     "code": "continuousTable <- bind_rows(continuousTable, tibble("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Table1.R",
+     "line": 487,
+     "code": "continuousTable <- bind_rows("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/Table1.R",
+     "line": 496,
+     "code": "continuousTable <- bind_rows(continuousTable, tibble("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "extras/GetHdpsCovariates.R",
+     "line": 195,
+     "code": "deletedCovariateIds <- c(deletedCovariateIds, covariateId)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "extras/GetHdpsCovariates.R",
+     "line": 210,
+     "code": "deletedCovariateIds <- c(deletedCovariateIds, categoryToDelete)"
+    },
+    {
+     "rule": "r-secret-in-log-output",
+     "path": "extras/TestCode.R",
+     "line": 230,
+     "code": "print(covs)"
+    },
+    {
+     "rule": "r-secret-in-log-output",
+     "path": "extras/TestCode.R",
+     "line": 232,
+     "code": "print(covs$covariateRef, n = 100)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-CovariateData.R",
+     "line": 141,
+     "code": "on.exit(unlink(tempDir))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-CovariateData.R",
+     "line": 149,
+     "code": "on.exit(unlink(tempFileName))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-CovariateData.R",
+     "line": 150,
+     "code": "on.exit(rm(cvData))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-CovariateData.R",
+     "line": 156,
+     "code": "on.exit(rm(cvData))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 80,
+     "code": "on.exit(dropCohortBasedCovariateTestData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 124,
+     "code": "on.exit(dropCohortBasedCovariateTestData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 168,
+     "code": "on.exit(dropCohortBasedCovariateTestData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 212,
+     "code": "on.exit(dropCohortBasedCovariateTestData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 257,
+     "code": "on.exit(dropCohortBasedCovariateTestData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 301,
+     "code": "on.exit(dropCohortBasedCovariateTestData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 348,
+     "code": "on.exit(dropCohortBasedCovariateTestData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 393,
+     "code": "on.exit(dropCohortBasedCovariateTestData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 441,
+     "code": "on.exit(dropCohortBasedCovariateTestData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 606,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 618,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 630,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 642,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 654,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 666,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 678,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 690,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 702,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 715,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 727,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 739,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 751,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 763,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 775,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 787,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 799,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 811,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 824,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 836,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 848,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 860,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 872,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 884,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 896,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 908,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 920,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 933,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 945,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 957,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 969,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 981,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 993,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 1005,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 1017,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-GetCohortBasedCovariates.R",
+     "line": 1029,
+     "code": "on.exit(DatabaseConnector::disconnect(connection))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 135,
+     "code": "suppressWarnings(covariateData <- getDbCovariateData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 152,
+     "code": "on.exit(dropUnitTestData(pgConnection, pgOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 160,
+     "code": "on.exit(dropUnitTestData(sqlServerConnection, sqlServerOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 168,
+     "code": "on.exit(dropUnitTestData(oracleConnection, oracleOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 176,
+     "code": "on.exit(dropUnitTestData(redshiftConnection, redshiftOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 319,
+     "code": "suppressWarnings(covariateData <- getDbCovariateData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 338,
+     "code": "on.exit(dropUnitTestData(pgConnection, pgOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 346,
+     "code": "on.exit(dropUnitTestData(sqlServerConnection, sqlServerOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 354,
+     "code": "on.exit(dropUnitTestData(oracleConnection, oracleOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 362,
+     "code": "on.exit(dropUnitTestData(redshiftConnection, redshiftOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 428,
+     "code": "suppressWarnings(covariateData <- getDbCovariateData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 445,
+     "code": "on.exit(dropUnitTestData(pgConnection, pgOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 453,
+     "code": "on.exit(dropUnitTestData(sqlServerConnection, sqlServerOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 461,
+     "code": "on.exit(dropUnitTestData(oracleConnection, oracleOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 469,
+     "code": "on.exit(dropUnitTestData(redshiftConnection, redshiftOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 535,
+     "code": "suppressWarnings(covariateData <- getDbCovariateData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 554,
+     "code": "on.exit(dropUnitTestData(pgConnection, pgOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 562,
+     "code": "on.exit(dropUnitTestData(sqlServerConnection, sqlServerOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 570,
+     "code": "on.exit(dropUnitTestData(oracleConnection, oracleOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-query-no-fail.R",
+     "line": 578,
+     "code": "on.exit(dropUnitTestData(redshiftConnection, redshiftOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-spot-checks.R",
+     "line": 21,
+     "code": "suppressWarnings(covariateData <- getDbCovariateData("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-spot-checks.R",
+     "line": 32,
+     "code": "suppressWarnings(covariateDataAgg <- getDbCovariateData("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-spot-checks.R",
+     "line": 192,
+     "code": "on.exit(dropUnitTestData(pgConnection, pgOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-spot-checks.R",
+     "line": 199,
+     "code": "on.exit(dropUnitTestData(sqlServerConnection, sqlServerOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-spot-checks.R",
+     "line": 206,
+     "code": "on.exit(dropUnitTestData(oracleConnection, oracleOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-spot-checks.R",
+     "line": 213,
+     "code": "on.exit(dropUnitTestData(redshiftConnection, redshiftOhdsiDatabaseSchema, cohortTable, cohortAttributeTable, attributeDefinitionTable))"
+    }
+   ]
+  },
+  "RMariaDB": {
+   "revision": "578ab22",
+   "r_files": 87,
+   "scanned": 87,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-on-exit-without-add": 82,
+    "r-sql-string-building": 2,
+    "r-blanket-condition-suppression": 8,
+    "r-pkg-print-cat-for-messages": 3,
+    "r-grow-in-loop": 2
+   },
+   "findings": [
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbConnect_MariaDBDriver.R",
+     "line": 277,
+     "code": "on.exit(dbDisconnect(conn))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbConnect_MariaDBDriver.R",
+     "line": 299,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/dbWriteTable_MariaDBConnection_character_character.R",
+     "line": 63,
+     "code": "dbExecute(conn, sql)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable_MariaDBConnection_character_data.frame.R",
+     "line": 48,
+     "code": "on.exit(dbRollback(conn))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable_MariaDBConnection_character_data.frame.R",
+     "line": 122,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/query.R",
+     "line": 16,
+     "code": "df[is_int64] <- suppressWarnings(lapply(df[is_int64], as_bigint))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/query.R",
+     "line": 52,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/query.R",
+     "line": 58,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/quote.R",
+     "line": 29,
+     "code": "SQL(paste0(\"CAST(\", x, \" AS time)\"))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_MariaDBConnection.R",
+     "line": 6,
+     "code": "cat(\"<\", class(object), \">\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_MariaDBConnection.R",
+     "line": 18,
+     "code": "cat(\"  Connection: \", conInfo, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_MariaDBConnection.R",
+     "line": 20,
+     "code": "cat(\"  DISCONNECTED\\n\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/table.R",
+     "line": 67,
+     "code": "on.exit(unlink(path))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/table.R",
+     "line": 77,
+     "code": "on.exit(unlink(path), add = FALSE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/table.R",
+     "line": 107,
+     "code": "on.exit(NULL, add = FALSE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/table.R",
+     "line": 117,
+     "code": "on.exit(options(old))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-microseconds.R",
+     "line": 7,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-microseconds.R",
+     "line": 51,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-microseconds.R",
+     "line": 96,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-microseconds.R",
+     "line": 148,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 7,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 49,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 62,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 75,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 117,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 149,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 187,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 211,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 242,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 261,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 283,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 310,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 333,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 352,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 361,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bind-nonfinite.R",
+     "line": 377,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-completed.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tests/testthat/test-dbBind-completed.R",
+     "line": 15,
+     "code": "out <- c(out, dbFetch(rs, n = 2)$x)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tests/testthat/test-dbBind-completed.R",
+     "line": 26,
+     "code": "out <- c(out, dbFetch(rs, n = 1)$x)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-completed.R",
+     "line": 34,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-completed.R",
+     "line": 64,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-error.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 6,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 33,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 60,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 70,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 87,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 106,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 120,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 130,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 147,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind-types.R",
+     "line": 160,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 15,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 11,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 19,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbCreateTable.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbCreateTable.R",
+     "line": 19,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-dbDisconnect.R",
+     "line": 92,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-dbDisconnect.R",
+     "line": 108,
+     "code": "suppressWarnings(dbDisconnect(conn))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 13,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 23,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 33,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 43,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 53,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 60,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 80,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 94,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 13,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 24,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 35,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 44,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 63,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 73,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 85,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 95,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 101,
+     "code": "suppressWarnings(d <- dbReadTable(con, \"t1\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-deferred-warnings.R",
+     "line": 107,
+     "code": "suppressWarnings(dbDisconnect(conn))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-deferred-warnings.R",
+     "line": 144,
+     "code": "suppressWarnings(dbGetQuery(conn, \"SELECT 1\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-deferred-warnings.R",
+     "line": 158,
+     "code": "suppressWarnings(dbGetQuery(conn, \"SELECT 1\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-deferred-warnings.R",
+     "line": 173,
+     "code": "suppressWarnings(dbGetQuery(conn, \"SELECT 1\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-fetch-error.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-queries.R",
+     "line": 87,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-queries.R",
+     "line": 101,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ssl-mode.R",
+     "line": 40,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ssl-mode.R",
+     "line": 47,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ssl-mode.R",
+     "line": 74,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ssl-mode.R",
+     "line": 91,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 53,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 70,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 81,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-unsigned.R",
+     "line": 6,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-unsigned.R",
+     "line": 29,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-unsigned.R",
+     "line": 48,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-zero-dates.R",
+     "line": 6,
+     "code": "on.exit(dbDisconnect(con))"
+    }
+   ]
+  },
+  "RPostgres": {
+   "revision": "6dc3490",
+   "r_files": 91,
+   "scanned": 91,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-blanket-condition-suppression": 6,
+    "r-on-exit-without-add": 72,
+    "r-pkg-print-cat-for-messages": 1,
+    "r-sql-string-building": 1
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/PqResult.R",
+     "line": 81,
+     "code": "df[is_int64] <- suppressWarnings(lapply(df[is_int64], as_bigint))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbConnect_PqDriver.R",
+     "line": 139,
+     "code": "on.exit(dbDisconnect(conn))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbConnect_PqDriver.R",
+     "line": 174,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbSendQuery_PqConnection.R",
+     "line": 35,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbSendQuery_PqConnection.R",
+     "line": 42,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable_PqConnection_character_data.frame.R",
+     "line": 58,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable_PqConnection_character_data.frame.R",
+     "line": 64,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable_PqConnection_character_data.frame.R",
+     "line": 125,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_PqConnection.R",
+     "line": 13,
+     "code": "cat(\"<PqConnection> \", info$dbname, \"@\", host, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/signal_pq_error.R",
+     "line": 240,
+     "code": "pos <- suppressWarnings(as.integer(position))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/tables.R",
+     "line": 227,
+     "code": "dbGetQuery(conn, query)[[1]]"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utils.R",
+     "line": 28,
+     "code": "tryCatch(code, error = function(e) invisible())"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ImportLargeObject.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ImportLargeObject.R",
+     "line": 21,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ImportLargeObject.R",
+     "line": 51,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ImportLargeObject.R",
+     "line": 69,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ImportLargeObject.R",
+     "line": 85,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ImportLargeObject.R",
+     "line": 95,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ImportLargeObject.R",
+     "line": 107,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ImportLargeObject.R",
+     "line": 119,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-ImportLargeObject.R",
+     "line": 131,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bigint.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bigint.R",
+     "line": 13,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-bigint.R",
+     "line": 23,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-data-type.R",
+     "line": 4,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-datetime-parsing.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-datetime-parsing.R",
+     "line": 18,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-datetime-parsing.R",
+     "line": 36,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-datetime-parsing.R",
+     "line": 61,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-datetime-parsing.R",
+     "line": 86,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 21,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 37,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 55,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 72,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 97,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 111,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 130,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbBind.R",
+     "line": 150,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 9,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 25,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 46,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 96,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteIdentifier.R",
+     "line": 148,
+     "code": "on.exit(dbExecute(con, \"DROP TABLE null_text\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbQuoteLiteral.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-deferred-warnings.R",
+     "line": 102,
+     "code": "suppressWarnings(dbDisconnect(conn))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-format-string.R",
+     "line": 17,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-format-string.R",
+     "line": 33,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-immediate.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(conn1))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-immediate.R",
+     "line": 35,
+     "code": "on.exit(dbDisconnect(conn1))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-immediate.R",
+     "line": 47,
+     "code": "on.exit(dbDisconnect(conn1))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-immediate.R",
+     "line": 64,
+     "code": "on.exit(dbDisconnect(conn1))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-immediate.R",
+     "line": 87,
+     "code": "on.exit(dbDisconnect(conn1))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-immediate.R",
+     "line": 206,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 16,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 27,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 40,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 51,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 65,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 77,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 91,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 127,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 144,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 146,
+     "code": "on.exit(try(dbDisconnect(victim), silent = TRUE), add = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 177,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 188,
+     "code": "res <- try(dbGetQuery(con, \"SELECT * FROM no_such_table_579\"), silent = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 194,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 396,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 421,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 460,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 482,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 519,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sqlstate.R",
+     "line": 536,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 51,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 67,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 76,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 85,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 98,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-types.R",
+     "line": 7,
+     "code": "on.exit(dbDisconnect(con))"
+    }
+   ]
+  },
+  "RSQLite": {
+   "revision": "56104f2",
+   "r_files": 126,
+   "scanned": 126,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-blanket-condition-suppression": 13,
+    "r-on-exit-without-add": 54,
+    "r-sql-string-building": 1,
+    "r-pkg-print-cat-for-messages": 4,
+    "r-shell-command-from-string": 2,
+    "r-installed-packages-check": 1
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/SQLite.R",
+     "line": 95,
+     "code": "try("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/SQLite.R",
+     "line": 103,
+     "code": "try(DBI::dbDisconnect(tmp), silent = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbAppendTable_SQLiteConnection.R",
+     "line": 7,
+     "code": "on.exit(dbRollback(conn, name = savepoint_id))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbAppendTable_SQLiteConnection.R",
+     "line": 11,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbListObjects_SQLiteConnection.R",
+     "line": 22,
+     "code": "on.exit(NULL, add = FALSE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbSendQuery_SQLiteConnection_character.R",
+     "line": 23,
+     "code": "on.exit(NULL, add = FALSE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable_SQLiteConnection_character_character.R",
+     "line": 25,
+     "code": "on.exit(dbRollback(conn, name = savepoint_id))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable_SQLiteConnection_character_character.R",
+     "line": 61,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable_SQLiteConnection_character_data.frame.R",
+     "line": 83,
+     "code": "on.exit(dbRollback(conn, name = savepoint_id))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable_SQLiteConnection_character_data.frame.R",
+     "line": 121,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/db_bind.R",
+     "line": 69,
+     "code": "df[is_int64] <- suppressWarnings(lapply(df[is_int64], as_bigint))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/deprecated.R",
+     "line": 87,
+     "code": "dbGetQuery(con, paste(\"SELECT \", column, \" FROM \", table), row.names = FALSE)[[1]]"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/httpvfs.R",
+     "line": 38,
+     "code": "on.exit(try(DBI::dbDisconnect(tmp), silent = TRUE), add = TRUE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/httpvfs.R",
+     "line": 39,
+     "code": "try(initExtension(tmp, \"http\"), silent = TRUE)"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_SQLiteConnection.R",
+     "line": 5,
+     "code": "cat(\"<SQLiteConnection>\\n\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_SQLiteConnection.R",
+     "line": 7,
+     "code": "cat(\"  Path: \", object@dbname, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_SQLiteConnection.R",
+     "line": 8,
+     "code": "cat(\"  Extensions: \", object@loadable.extensions, \"\\n\", sep = \"\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/show_SQLiteConnection.R",
+     "line": 10,
+     "code": "cat(\"  DISCONNECTED\\n\")"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "data-raw/upgrade.R",
+     "line": 66,
+     "code": "stopifnot(system(paste0(\"patch -p1 -i \", f)) == 0)"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "revdep/drake-base.R",
+     "line": 12,
+     "code": "rownames(installed.packages(priority = \"base\"))"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "revdep/drake.R",
+     "line": 39,
+     "code": "retry(system(paste0(\"R CMD INSTALL \", path)))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-affinity.R",
+     "line": 19,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-affinity.R",
+     "line": 46,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-basic-types.R",
+     "line": 36,
+     "code": "on.exit("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-basic-types.R",
+     "line": 95,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-basic-types.R",
+     "line": 109,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-basic-types.R",
+     "line": 152,
+     "code": "out <- suppressWarnings(dbGetQuery(con, \"SELECT x FROM t\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-basic-types.R",
+     "line": 156,
+     "code": "out <- suppressWarnings(dbGetQuery(con, \"SELECT x FROM t\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-check-utf8.R",
+     "line": 264,
+     "code": "suppressWarnings(dbColumnInfo(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-column-info.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(db))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbClearResult.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbClearResult.R",
+     "line": 15,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 39,
+     "code": "on.exit(dbDisconnect(db))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 59,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbConnect.R",
+     "line": 65,
+     "code": "on.exit(unlink(tmpFile))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbSendQuery.R",
+     "line": 17,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbSendQuery.R",
+     "line": 167,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 21,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 30,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 46,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 58,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 70,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 82,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 94,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 107,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 118,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 164,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 200,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 361,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 371,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 381,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbWriteTable.R",
+     "line": 393,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-encoding.R",
+     "line": 137,
+     "code": "suppressWarnings(Sys.setlocale(locale = \"cht\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-field-types.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-field-types.R",
+     "line": 13,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-field-types.R",
+     "line": 24,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-field-types.R",
+     "line": 34,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-field-types.R",
+     "line": 44,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-field-types.R",
+     "line": 54,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-field-types.R",
+     "line": 69,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-httpvfs-helpers.R",
+     "line": 103,
+     "code": "res <- try(initExtension(con, \"http\"), silent = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-out-of-memory.R",
+     "line": 42,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-out-of-memory.R",
+     "line": 57,
+     "code": "suppressWarnings(dbFetch(res, n = 1)),"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-out-of-memory.R",
+     "line": 65,
+     "code": "err <- expect_error(suppressWarnings(dbFetch(res, n = 1)))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-out-of-memory.R",
+     "line": 86,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-out-of-memory.R",
+     "line": 92,
+     "code": "out <- suppressWarnings(dbGetQuery(con, \"SELECT x FROM t\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-row-names-default.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-row-names-default.R",
+     "line": 21,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-row-names-default.R",
+     "line": 47,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-row-names-default.R",
+     "line": 67,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-row-names-default.R",
+     "line": 93,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-sd.R",
+     "line": 3,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-transactions.R",
+     "line": 388,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-transactions.R",
+     "line": 424,
+     "code": "on.exit(dbDisconnect(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-transactions.R",
+     "line": 445,
+     "code": "on.exit(dbDisconnect(con))"
+    }
+   ]
+  },
+  "SqlRender": {
+   "revision": "0a35655",
+   "r_files": 32,
+   "scanned": 32,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-pkg-print-cat-for-messages": 2,
+    "r-grow-in-loop": 3,
+    "r-blanket-condition-suppression": 2,
+    "r-install-packages-in-code": 1
+   },
+   "findings": [
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/HelperFunctions.R",
+     "line": 78,
+     "code": "cat(sql)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/HelperFunctions.R",
+     "line": 495,
+     "code": "lines <- c(lines, paste(\"#' @param\", definitions$rParameter[i], \"\\t\\t\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/HelperFunctions.R",
+     "line": 516,
+     "code": "lines <- c(lines, paste(\"                         \","
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/HelperFunctions.R",
+     "line": 541,
+     "code": "lines <- c(lines, paste(\"              \","
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/HelperFunctions.R",
+     "line": 559,
+     "code": "cat(paste(lines, collapse = \"\\n\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/ShinyApps.R",
+     "line": 38,
+     "code": "installed_version <- tryCatch(utils::packageVersion(pkg), error = function(e) NA)"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "R/ShinyApps.R",
+     "line": 48,
+     "code": "install.packages(pkg)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "inst/shinyApps/SqlDeveloper/server.R",
+     "line": 32,
+     "code": "sql <- withCallingHandlers(suppressWarnings(translate(sql,"
+    }
+   ]
+  },
+  "bigrquery": {
+   "revision": "333e44e",
+   "r_files": 59,
+   "scanned": 59,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-pkg-print-cat-for-messages": 1,
+    "r-blanket-condition-suppression": 2
+   },
+   "findings": [
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/utils.R",
+     "line": 35,
+     "code": "cat(paste0(..., \"\\n\", collapse = \"\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-bq-download.R",
+     "line": 363,
+     "code": "expect_identical(out_int, suppressWarnings(as.integer(x)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-bq-project.R",
+     "line": 4,
+     "code": "public <- suppressWarnings(bq_project_datasets(\"bigquery-public-data\"))"
+    }
+   ]
+  },
+  "duckdb-r": {
+   "revision": "39a698d",
+   "r_files": 237,
+   "scanned": 237,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-grow-in-loop": 22,
+    "r-sql-string-building": 4,
+    "r-blanket-condition-suppression": 37,
+    "r-on-exit-without-add": 74,
+    "r-pkg-print-cat-for-messages": 3,
+    "r-install-packages-in-code": 3,
+    "r-installed-packages-check": 2,
+    "r-shell-command-from-string": 2
+   },
+   "findings": [
+    {
+     "rule": "r-grow-in-loop",
+     "path": ".claude/skills/docs-consistency/docs-readme.R",
+     "line": 81,
+     "code": "collected <- c(collected, sub(\"^#+\\\\s?\", \"\", line))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": ".claude/skills/docs-consistency/docs-readme.R",
+     "line": 267,
+     "code": "out <- c(out, owner_heading(groups[[gi]]), \"\", \"| File | Purpose |\", \"|---|---|\")"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": ".claude/skills/docs-consistency/docs-readme.R",
+     "line": 275,
+     "code": "out <- c(out, paste0(\"| [`\", file, \"`](\", file, \") | \", purpose, \" |\"))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": ".claude/skills/docs-consistency/docs-readme.R",
+     "line": 277,
+     "code": "out <- c(out, \"\")"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/Viewer.R",
+     "line": 133,
+     "code": "paste(\"SELECT * FROM \", name, \" LIMIT ?\"),"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/backend-dbplyr__duckdb_connection.R",
+     "line": 107,
+     "code": "int <- suppressWarnings(as.integer(x))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/backend-dbplyr__duckdb_connection.R",
+     "line": 692,
+     "code": "from <- dbplyr::sql(paste0(\"FROM \", from))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/csv.R",
+     "line": 129,
+     "code": "on.exit(tryCatch(dbRollback(conn), error = function(e) {}))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/csv.R",
+     "line": 129,
+     "code": "on.exit(tryCatch(dbRollback(conn), error = function(e) {}))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/csv.R",
+     "line": 142,
+     "code": "sprintf("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/csv.R",
+     "line": 157,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbAppendTable__duckdb_connection.R",
+     "line": 30,
+     "code": "on.exit(duckdb_unregister(conn, view_name))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbConnect__duckdb_driver.R",
+     "line": 144,
+     "code": "on.exit(dbDisconnect(conn))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbConnect__duckdb_driver.R",
+     "line": 147,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbExistsTable__duckdb_connection_ANY.R",
+     "line": 36,
+     "code": "on.exit(rethrow_rapi_connection_set_invalidation_policy("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbWriteTable__duckdb_connection_character_data.frame.R",
+     "line": 72,
+     "code": "on.exit(duckdb_unregister(conn, view_name))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/dbWriteTable__duckdb_connection_character_data.frame.R",
+     "line": 98,
+     "code": "cols <- c("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/dbWriteTable__duckdb_connection_character_data.frame.R",
+     "line": 108,
+     "code": "cols <- c("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/dbWriteTable__duckdb_connection_character_data.frame.R",
+     "line": 119,
+     "code": "cols <- c(cols, sprintf(\"#%d\", col_idx))"
+    },
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/dbWriteTable__duckdb_connection_character_data.frame.R",
+     "line": 125,
+     "code": "SQL(sprintf("
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/progress_display.R",
+     "line": 20,
+     "code": "cat(sprintf(\"\\rDuckDB progress: %3d%%\", trunc(x)))"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/progress_display.R",
+     "line": 34,
+     "code": "cat(\"\\r                     \\r\")"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/relational.R",
+     "line": 558,
+     "code": "cat(rethrow_rapi_rel_explain(rel, \"EXPLAIN_STANDARD\", \"DEFAULT\")[[2]][[1]])"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-07-altrep-error-path/probe.R",
+     "line": 67,
+     "code": "invisible(tryCatch(nrow(forbid), error = function(e) NULL)) # warm every path"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-07-altrep-error-path/probe.R",
+     "line": 91,
+     "code": "invisible(tryCatch(probe(), error = function(e) NULL))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-08-08-timezone-grid/grid.R",
+     "line": 14,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-09-dbplyr-version-warning/cran-check.R",
+     "line": 42,
+     "code": "out <- suppressWarnings(system2("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-08-09-dbplyr-version-warning/cran-check.R",
+     "line": 65,
+     "code": "on.exit(setwd(owd))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-09-dbplyr-version-warning/hook-mechanics.R",
+     "line": 50,
+     "code": "out <- suppressWarnings(system2(\"Rscript\", f, stdout = TRUE, stderr = TRUE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-09-dbplyr-version-warning/hook-mechanics.R",
+     "line": 83,
+     "code": "suppressWarnings(system2(\"Rscript\", f, stdout = TRUE, stderr = TRUE))"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "experiments/2026-08-09-dbplyr-version-warning/orders.R",
+     "line": 14,
+     "code": "install.packages("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-09-dbplyr-version-warning/orders.R",
+     "line": 41,
+     "code": "out <- suppressWarnings(system2("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-09-path-canonicalization/probe.R",
+     "line": 50,
+     "code": "on.exit(try(dbExecute(con, \"DETACH probe\"), silent = TRUE), add = TRUE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-09-spatial-interop/probe.R",
+     "line": 106,
+     "code": "crs <- tryCatch(wk::wk_crs(x), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-08-09-spatial-interop/probe.R",
+     "line": 127,
+     "code": "on.exit(dbDisconnect(con_b, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-streaming-tpch-bench/bench.R",
+     "line": 148,
+     "code": "fml <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-streaming-tpch-bench/bench.R",
+     "line": 170,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-streaming-tpch-bench/bench.R",
+     "line": 178,
+     "code": "suppressWarnings(as.numeric(trimws(out[[1]])))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-streaming-tpch-bench/bench.R",
+     "line": 208,
+     "code": "tryCatch(writeLines(\"5\", \"/proc/self/clear_refs\"), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-08-streaming-tpch-bench/bench.R",
+     "line": 248,
+     "code": "suppressWarnings(as.numeric(readLines(state$samples, warn = FALSE))),"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "experiments/2026-08-streaming-tpch-bench/bench.R",
+     "line": 478,
+     "code": "worker_args <- c(worker_args, paste0(\"--buffer=\", buffer))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "experiments/2026-08-streaming-tpch-bench/bench.R",
+     "line": 481,
+     "code": "worker_args <- c(worker_args, paste0(\"--memlimit=\", memlimit))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "experiments/2026-08-streaming-tpch-bench/bench.R",
+     "line": 498,
+     "code": "fields <- c(fields, rep(\"\", 9 - length(fields)))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "experiments/2026-09-14-memory-clients/r/findings.R",
+     "line": 243,
+     "code": "peaks <- c(peaks, round(rss() - base))"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "experiments/2026-09-14-memory-clients/r/prepare.R",
+     "line": 12,
+     "code": "rownames(installed.packages())"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "experiments/2026-09-14-memory-clients/r/prepare.R",
+     "line": 15,
+     "code": "install.packages(need, lib = lib, quiet = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-14-memory-clients/r/release.R",
+     "line": 25,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-14-memory-clients/r/release.R",
+     "line": 51,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-14-memory-clients/r/release.R",
+     "line": 74,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-14-memory-clients/r/release.R",
+     "line": 96,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-14-memory-clients/r/release.R",
+     "line": 118,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "experiments/2026-09-19-memory-ingest/r/prepare.R",
+     "line": 10,
+     "code": "need <- setdiff(pkgs, rownames(installed.packages()))"
+    },
+    {
+     "rule": "r-install-packages-in-code",
+     "path": "experiments/2026-09-19-memory-ingest/r/prepare.R",
+     "line": 12,
+     "code": "install.packages(need, lib = lib, quiet = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-26-connection-per-result/interleave.R",
+     "line": 112,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-09-26-to-arrow-stream/lifetime.R",
+     "line": 112,
+     "code": "hang <- try("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "experiments/2026-09-26-to-arrow-stream/memory.R",
+     "line": 36,
+     "code": "lines <- c(lines, line)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-26-type-catalog/arrow.R",
+     "line": 52,
+     "code": "on.exit(duckdb_unregister_arrow(con, \"back\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-26-type-catalog/arrow.R",
+     "line": 141,
+     "code": "on.exit(duckdb_unregister_arrow(con, \"built\"))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-09-26-type-catalog/catalog.R",
+     "line": 111,
+     "code": "r <- tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-09-26-type-catalog/catalog.R",
+     "line": 178,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/in.R",
+     "line": 58,
+     "code": "on.exit(duckdb_unregister_arrow(con, v))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/out.R",
+     "line": 75,
+     "code": "on.exit(s$release())"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/out.R",
+     "line": 182,
+     "code": "on.exit(reset())"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/out.R",
+     "line": 245,
+     "code": "on.exit(invisible(dbExecute(con, \"RESET TimeZone\")))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/routes.R",
+     "line": 100,
+     "code": "on.exit(duckdb_unregister_arrow(con, v))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/routes.R",
+     "line": 108,
+     "code": "on.exit(duckdb_unregister_arrow(con, v))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/routes.R",
+     "line": 119,
+     "code": "on.exit(duckdb_unregister_arrow(con, v))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/routes.R",
+     "line": 138,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/routes.R",
+     "line": 161,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/routes.R",
+     "line": 199,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/routes.R",
+     "line": 204,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/routes.R",
+     "line": 212,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-arrow-types/routes.R",
+     "line": 217,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-geoarrow/geoarrow.R",
+     "line": 94,
+     "code": "on.exit(dbDisconnect(wk_con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-geoarrow/geoarrow.R",
+     "line": 102,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-geoarrow/geoarrow.R",
+     "line": 107,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-geoarrow/geoarrow.R",
+     "line": 117,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-geoarrow/geoarrow.R",
+     "line": 156,
+     "code": "on.exit(invisible(dbExecute(con, sub(\"SET (\\\\w+).*\", \"RESET \\\\1\", set))))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-geoarrow/geoarrow.R",
+     "line": 218,
+     "code": "on.exit(duckdb_unregister_arrow(connection, v))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-geoarrow/geoarrow.R",
+     "line": 270,
+     "code": "on.exit(invisible(dbExecute(src, sub(\"SET (\\\\w+).*\", \"RESET \\\\1\", set))))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-27-stream-self-scan/self-scan.R",
+     "line": 78,
+     "code": "on.exit(p$kill())"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-28-type-rereview/rereview.R",
+     "line": 20,
+     "code": "on.exit(s$release())"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-09-28-type-rereview/rereview.R",
+     "line": 26,
+     "code": "str(suppressWarnings(nano(sql)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-09-28-type-rereview/rereview.R",
+     "line": 52,
+     "code": "str(suppressWarnings(nano(\"SELECT b FROM bn\")))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-09-28-type-rereview/rereview.R",
+     "line": 119,
+     "code": "on.exit(s$release())"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-10-14-exists-table-transaction/candidates.R",
+     "line": 89,
+     "code": "on.exit(dbExecute("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-10-14-exists-table-transaction/candidates.R",
+     "line": 99,
+     "code": "on.exit(dbDisconnect(other))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-10-14-exists-table-transaction/candidates.R",
+     "line": 209,
+     "code": "on.exit(dbRollback(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "experiments/2026-10-14-exists-table-transaction/candidates.R",
+     "line": 213,
+     "code": "got <- tryCatch(f(con, case[[1]]), error = function(e) NA)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "experiments/2026-10-14-exists-table-transaction/candidates.R",
+     "line": 305,
+     "code": "on.exit(dbRollback(con))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "experiments/2026-11-17-progress-display/run.R",
+     "line": 128,
+     "code": "keep <- c(keep, sel[length(sel)])"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "experiments/2026-11-17-progress-display/run.R",
+     "line": 435,
+     "code": "system(sprintf(\"pkill -f 'throttle_server.py .* %d'\", port))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "scripts/flavor-package-name.R",
+     "line": 48,
+     "code": "patched[[path]] <- c(patched[[path]], trimws(substring(line, 2)))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "scripts/flavor-package-name.R",
+     "line": 129,
+     "code": "offenders <- c(offenders, paste0(path, \":\", hit, \": \", line))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "scripts/flavor-package-name.R",
+     "line": 167,
+     "code": "on.exit(setwd(old))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "scripts/flavor-package-name.R",
+     "line": 168,
+     "code": "out <- suppressWarnings(system2("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "scripts/flavor-package-name.R",
+     "line": 255,
+     "code": "offenders <- c("
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "scripts/types-rd.R",
+     "line": 93,
+     "code": "parts <- c(parts, p)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "scripts/types-rd.R",
+     "line": 243,
+     "code": "keep <- c(keep, list(s))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "scripts/types-rd.R",
+     "line": 282,
+     "code": "seen <- c(seen, call)"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "scripts/types-rd.R",
+     "line": 285,
+     "code": "edits <- c(edits, list(list(from = from, to = to, call = call)))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "scripts/types-rd.R",
+     "line": 445,
+     "code": "stale <- c(stale, target)"
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "src/install.libs.R",
+     "line": 16,
+     "code": "system(paste0(Sys.getenv(\"R_STRIP_SHARED_LIB\"), \" \", shQuote(file)))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/helper-icu-autoload.R",
+     "line": 16,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "tests/testthat/helper-progress.R",
+     "line": 43,
+     "code": "per_read <- c(per_read, calls)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/helper-unc.R",
+     "line": 34,
+     "code": "status <- suppressWarnings(system2("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbExistsTable__duckdb_connection_ANY.R",
+     "line": 31,
+     "code": "on.exit(dbRollback(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-dbExistsTable__duckdb_connection_ANY.R",
+     "line": 35,
+     "code": "try(dbGetQuery(con, \"SELECT * FROM nope\"), silent = TRUE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-dbExistsTable__duckdb_connection_ANY.R",
+     "line": 36,
+     "code": "inherits(try(dbGetQuery(con, \"SELECT 1\"), silent = TRUE), \"try-error\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbExistsTable__duckdb_connection_ANY.R",
+     "line": 46,
+     "code": "on.exit(dbRollback(con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-dbExistsTable__duckdb_connection_ANY.R",
+     "line": 47,
+     "code": "try(dbGetQuery(con, \"SELECT 'x'::INTEGER\"), silent = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbExistsTable__duckdb_connection_ANY.R",
+     "line": 56,
+     "code": "on.exit(dbRollback(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbExistsTable__duckdb_connection_ANY.R",
+     "line": 73,
+     "code": "on.exit(dbRollback(con))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-dbSendQueryArrow.R",
+     "line": 157,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-extensions-libcxx.R",
+     "line": 307,
+     "code": "on.exit(duckdb_shutdown(drv))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-extensions-libcxx.R",
+     "line": 321,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-fetch_arrow.R",
+     "line": 113,
+     "code": "res <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-fetch_arrow.R",
+     "line": 136,
+     "code": "res <- suppressWarnings("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-multi_statement.R",
+     "line": 27,
+     "code": "on.exit(unlink(export_location, recursive = TRUE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-path_normalize.R",
+     "line": 48,
+     "code": "suppressWarnings(file.symlink(target, link)),"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-path_normalize.R",
+     "line": 66,
+     "code": "suppressWarnings(file.symlink(target, link)),"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-register_arrow.R",
+     "line": 949,
+     "code": "on.exit(duckdb_unregister_arrow(con, \"test_arrow_or\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-register_arrow.R",
+     "line": 986,
+     "code": "on.exit(duckdb_unregister_arrow(con, \"test_arrow_in\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-relational.R",
+     "line": 343,
+     "code": "on.exit(duckdb_unregister(con2, \"lazy\"))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-relational.R",
+     "line": 2066,
+     "code": "on.exit(mem.maxVSize(old_limit))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-rfuns-minmax.R",
+     "line": 4,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-rfuns-minmax.R",
+     "line": 33,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-rfuns-minmax.R",
+     "line": 56,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-rfuns-mixed-types.R",
+     "line": 4,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-rfuns-narm.R",
+     "line": 4,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-rfuns-narm.R",
+     "line": 27,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-rfuns-sum.R",
+     "line": 4,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-rfuns-sum.R",
+     "line": 33,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-rfuns-sum.R",
+     "line": 55,
+     "code": "on.exit(dbDisconnect(con, shutdown = TRUE))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-series-land-skill.R",
+     "line": 23,
+     "code": "out <- suppressWarnings(system2("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-sql.R",
+     "line": 47,
+     "code": "tryCatch(sql_exec(\"DROP TABLE IF EXISTS test_exec\"), error = function(e) NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-sql.R",
+     "line": 213,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-storage-cli-e2e.R",
+     "line": 34,
+     "code": "suppressWarnings(system2("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-tbl__duckdb_connection.R",
+     "line": 114,
+     "code": "on.exit(unlink(path))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-tbl__duckdb_connection.R",
+     "line": 132,
+     "code": "on.exit(unlink(path))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-tbl__duckdb_connection.R",
+     "line": 151,
+     "code": "on.exit(unlink(path))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 163,
+     "code": "on.exit(duckdb_shutdown(drv))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 291,
+     "code": "res <- suppressWarnings(dbGetQuery(con, sql))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-timezone.R",
+     "line": 298,
+     "code": "out <- suppressWarnings(as.data.frame(rel_to_altrep(rel)))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-types-rd.R",
+     "line": 25,
+     "code": "suppressWarnings(system2("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-types.R",
+     "line": 90,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-types.R",
+     "line": 130,
+     "code": "on.exit(dbClearResult(res))"
+    }
+   ]
+  },
+  "odbc": {
+   "revision": "a61eb81",
+   "r_files": 56,
+   "scanned": 56,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-blanket-condition-suppression": 5,
+    "r-on-exit-without-add": 9,
+    "r-shell-command-from-string": 1
+   },
+   "findings": [
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/connection-pane.R",
+     "line": 132,
+     "code": "objs <- tryCatch("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbi-connection.R",
+     "line": 124,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbi-connection.R",
+     "line": 288,
+     "code": "on.exit(dbClearResult(rs))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbi-result.R",
+     "line": 34,
+     "code": "on.exit(dbClearResult(res))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/dbi-result.R",
+     "line": 36,
+     "code": "on.exit(NULL)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/driver-databricks.R",
+     "line": 371,
+     "code": "output <- suppressWarnings("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utils.R",
+     "line": 137,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utils.R",
+     "line": 394,
+     "code": "tryCatch("
+    },
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/utils.R",
+     "line": 396,
+     "code": "unixodbc_prefix <- system(x, intern = TRUE, ignore.stderr = TRUE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utils.R",
+     "line": 444,
+     "code": "suppressWarnings("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-driver-mysql.R",
+     "line": 123,
+     "code": "on.exit(DBI::dbExecute(con, paste0(\"DROP PROCEDURE \", sprocName)))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-driver-postgres.R",
+     "line": 154,
+     "code": "on.exit(dbRemoveTable(con, tbl))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-driver-sql-server.R",
+     "line": 92,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-driver-sql-server.R",
+     "line": 390,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-driver-sql-server.R",
+     "line": 571,
+     "code": "on.exit({"
+    }
+   ]
+  },
+  "riskassessment": {
+   "revision": "7165440",
+   "r_files": 83,
+   "scanned": 83,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-shiny-prefer-observeevent": 18,
+    "r-shiny-observe-to-derive-value": 2,
+    "r-shiny-dt-escape-false": 9,
+    "r-input-to-file-path": 2,
+    "r-input-to-html": 2,
+    "r-grow-in-loop": 3,
+    "r-shiny-reactive-defined-in-observer": 7,
+    "r-blanket-condition-suppression": 12,
+    "r-on-exit-without-add": 14,
+    "r-input-to-code-execution": 1,
+    "r-installed-packages-check": 5,
+    "r-tls-verification-disabled": 2,
+    "r-shiny-upload-name-in-path": 2,
+    "r-pkg-print-cat-for-messages": 1,
+    "r-insecure-package-repo": 2,
+    "r-hardcoded-credential": 1
+   },
+   "findings": [
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/app_server.R",
+     "line": 33,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-observe-to-derive-value",
+     "path": "R/app_server.R",
+     "line": 209,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/app_server.R",
+     "line": 209,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/app_server.R",
+     "line": 215,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/app_server.R",
+     "line": 270,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "R/mod_assessmentInfo.R",
+     "line": 94,
+     "code": "DT::datatable("
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "R/mod_assessmentInfo.R",
+     "line": 114,
+     "code": "DT::datatable("
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "R/mod_assessmentInfo.R",
+     "line": 134,
+     "code": "DT::datatable("
+    },
+    {
+     "rule": "r-input-to-file-path",
+     "path": "R/mod_code_explorer.R",
+     "line": 147,
+     "code": "lines <- readLines(con)"
+    },
+    {
+     "rule": "r-input-to-file-path",
+     "path": "R/mod_code_explorer.R",
+     "line": 164,
+     "code": "lines <- readLines(con)"
+    },
+    {
+     "rule": "r-input-to-html",
+     "path": "R/mod_code_explorer.R",
+     "line": 187,
+     "code": "HTML(paste0(utils::capture.output(tools::Rd2HTML(Rdfile,"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/mod_code_explorer_utils.R",
+     "line": 21,
+     "code": "nsexp <- c(nsexp, as.character(e[-1L]))"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/mod_code_explorer_utils.R",
+     "line": 24,
+     "code": "nsimp <- c(nsimp, as.character(e[-c(1L, 2L)]))"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "R/mod_decision_automation.R",
+     "line": 328,
+     "code": "observeEvent(input$auto_include, {"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "R/mod_decision_automation.R",
+     "line": 370,
+     "code": "observeEvent(input$auto_reset, {"
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "R/mod_decision_automation.R",
+     "line": 438,
+     "code": "DT::datatable({"
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "R/mod_decision_automation.R",
+     "line": 644,
+     "code": "DT::datatable({"
+    },
+    {
+     "rule": "r-shiny-observe-to-derive-value",
+     "path": "R/mod_decision_automation.R",
+     "line": 848,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_decision_automation.R",
+     "line": 848,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/mod_decision_automation_utils.R",
+     "line": 34,
+     "code": "test <- try(fn(assessments[[rule$metric]][[1]]), silent = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/mod_decision_automation_utils.R",
+     "line": 261,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/mod_decision_automation_utils.R",
+     "line": 264,
+     "code": "try(eval(expr), silent = TRUE)"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_downloadHandler.R",
+     "line": 123,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/mod_downloadHandler.R",
+     "line": 322,
+     "code": "fs <- c(fs, path)  # Save all the reports/"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_metric_rule.R",
+     "line": 38,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-input-to-code-execution",
+     "path": "R/mod_metric_rule.R",
+     "line": 45,
+     "code": "mapper = evalSetTimeLimit(parse(text = input$condition))"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_metric_rule.R",
+     "line": 61,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_metric_rule.R",
+     "line": 140,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_metric_rule.R",
+     "line": 167,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/mod_packageDependencies.R",
+     "line": 67,
+     "code": "deep_ends <- {if(suppressWarnings(is.null(nrow(pkgref()$dependencies[[1]])) || nrow(pkgref()$dependencies[[1]]) == 0)) dplyr::tibble(package = character(0), type = character(0)) else pkgref()$dependen"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/mod_packageDependencies.R",
+     "line": 98,
+     "code": "{if(suppressWarnings(is.null(nrow(pkgref()$suggests[[1]])) || nrow(pkgref()$suggests[[1]]) == 0)) dplyr::tibble(package = character(0), type = character(0)) else pkgref()$suggests[[1]] %>% dplyr::as_t"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "R/mod_packageDependencies.R",
+     "line": 186,
+     "code": "mutate(Actions = if_else(identical(package, character(0)) | name %in% c(rownames(installed.packages(priority = \"base\"))), \"\", Actions)) %>%"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/mod_packageDependencies.R",
+     "line": 330,
+     "code": "on.exit(selected_package(NULL))"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_packageDependencies.R",
+     "line": 396,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "R/mod_packageDependencies.R",
+     "line": 400,
+     "code": "dplyr::filter(!name %in% c(rownames(installed.packages(priority = \"base\"))))"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_pkg_explorer.R",
+     "line": 78,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-input-to-html",
+     "path": "R/mod_pkg_explorer.R",
+     "line": 145,
+     "code": "HTML(sprintf('<h5>%s</h5>', s))"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "R/mod_reportPreview.R",
+     "line": 258,
+     "code": "observeEvent(input$edit_pkg_summary, {"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_reportPreview.R",
+     "line": 266,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "R/mod_reportPreview.R",
+     "line": 266,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "R/mod_reportPreview.R",
+     "line": 299,
+     "code": "observeEvent(input$submit_pkg_summary, {"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "R/mod_reportPreview.R",
+     "line": 340,
+     "code": "observeEvent(input$submit_pkg_summary_yes, {"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_reportPreview.R",
+     "line": 442,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_reweightView.R",
+     "line": 176,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_sidebar.R",
+     "line": 362,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_uploadPackage.R",
+     "line": 96,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/mod_uploadPackage.R",
+     "line": 312,
+     "code": "observe({"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/mod_uploadPackage.R",
+     "line": 318,
+     "code": "~ try(curlGetHeaders(.x, verify = FALSE), silent = TRUE) %>%"
+    },
+    {
+     "rule": "r-tls-verification-disabled",
+     "path": "R/mod_uploadPackage.R",
+     "line": 318,
+     "code": "~ try(curlGetHeaders(.x, verify = FALSE), silent = TRUE) %>%"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/mod_uploadPackage.R",
+     "line": 355,
+     "code": "~ try(curlGetHeaders(.x, verify = FALSE), silent = TRUE) %>%"
+    },
+    {
+     "rule": "r-tls-verification-disabled",
+     "path": "R/mod_uploadPackage.R",
+     "line": 355,
+     "code": "~ try(curlGetHeaders(.x, verify = FALSE), silent = TRUE) %>%"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/mod_uploadPackage.R",
+     "line": 389,
+     "code": "on.exit(progress$close())"
+    },
+    {
+     "rule": "r-shiny-upload-name-in-path",
+     "path": "R/mod_uploadPackage.R",
+     "line": 435,
+     "code": "paste(\"Uploaded file:\", input$uploaded_file$name,"
+    },
+    {
+     "rule": "r-shiny-upload-name-in-path",
+     "path": "R/mod_uploadPackage.R",
+     "line": 453,
+     "code": "paste(\"Uploaded file:\", input$uploaded_file$name,"
+    },
+    {
+     "rule": "r-shiny-reactive-defined-in-observer",
+     "path": "R/mod_uploadPackage.R",
+     "line": 546,
+     "code": "observeEvent(input$upload_format, {"
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "R/mod_uploadPackage.R",
+     "line": 560,
+     "code": "DT::datatable("
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "R/mod_user_roles.R",
+     "line": 51,
+     "code": "DT::datatable("
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "R/mod_user_roles.R",
+     "line": 69,
+     "code": "DT::datatable("
+    },
+    {
+     "rule": "r-shiny-dt-escape-false",
+     "path": "R/mod_user_roles.R",
+     "line": 89,
+     "code": "DT::datatable("
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/utils.R",
+     "line": 35,
+     "code": "on.exit(close(url))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/utils.R",
+     "line": 92,
+     "code": "on.exit(close(tar_con))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utils.R",
+     "line": 140,
+     "code": "pkg_page <- try(rvest::read_html(pkg_url), silent = TRUE)"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "R/utils_build_cards.R",
+     "line": 261,
+     "code": "mutate(base = if_else(name %in% c(rownames(installed.packages(priority = \"base\"))), \"Base\", \"Non-Base\")) %>%"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "R/utils_get_db.R",
+     "line": 265,
+     "code": "pkg_versn <- if_else(pkg_name %in% c(rownames(installed.packages(priority=\"base\"))), \"\","
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utils_get_db.R",
+     "line": 304,
+     "code": "if(suppressWarnings(is.null(nrow(pkgref$dependencies[[1]])) || nrow(pkgref$dependencies[[1]]) == 0)) {"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utils_get_db.R",
+     "line": 328,
+     "code": "if(suppressWarnings(is.null(nrow(pkgref$suggests[[1]])) || nrow(pkgref$suggests[[1]]) == 0)) {"
+    },
+    {
+     "rule": "r-installed-packages-check",
+     "path": "R/utils_insert_db.R",
+     "line": 79,
+     "code": "if (pkg_name %in% rownames(installed.packages()) == TRUE) {"
+    },
+    {
+     "rule": "r-pkg-print-cat-for-messages",
+     "path": "R/utils_insert_db.R",
+     "line": 182,
+     "code": "print(\"PACKAGE NOT FOUND.\")"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/utils_insert_db.R",
+     "line": 242,
+     "code": "on.exit(close(tar_con))"
+    },
+    {
+     "rule": "r-insecure-package-repo",
+     "path": "R/utils_insert_db.R",
+     "line": 253,
+     "code": "sug_vctr <- unlist(tools::package_dependencies(pkg_name, available.packages(contrib.url(repos = \"http://cran.r-project.org\")),"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/utils_insert_db.R",
+     "line": 349,
+     "code": "on.exit(options(old_options))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/utils_insert_db.R",
+     "line": 453,
+     "code": "dwn_ld <- try(utils::download.file(ref$tarball_url, file.path(\"tarballs\", basename(ref$tarball_url)),"
+    },
+    {
+     "rule": "r-hardcoded-credential",
+     "path": "R/utils_startup.R",
+     "line": 81,
+     "code": "credentials <- data.frame("
+    },
+    {
+     "rule": "r-insecure-package-repo",
+     "path": "dev/02_dev.R",
+     "line": 214,
+     "code": "devtools::install_version(\"pkgdown\", version = \"2.0.3\","
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "renv/activate.R",
+     "line": 546,
+     "code": "on.exit(close(conn))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat.R",
+     "line": 18,
+     "code": "try(chromote::set_default_chromote_object(chromote::Chromote$new()), silent = TRUE)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-upload_pkg_lst.R",
+     "line": 4,
+     "code": "on.exit(unlink(assess_db))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-upload_pkg_lst.R",
+     "line": 16,
+     "code": "suppressWarnings()"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-upload_pkg_lst.R",
+     "line": 25,
+     "code": "on.exit(options(\"shiny.testmode\" = NULL))"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-utils_startup.R",
+     "line": 17,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-utils_startup.R",
+     "line": 67,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-utils_startup.R",
+     "line": 98,
+     "code": "on.exit({"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "tests/testthat/test-utils_startup.R",
+     "line": 123,
+     "code": "on.exit(unlink(db_lst))"
+    }
+   ]
+  },
+  "shiny.telemetry": {
+   "revision": "10d3a89",
+   "r_files": 60,
+   "scanned": 60,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-sql-string-building": 1,
+    "r-on-exit-without-add": 2,
+    "r-weak-password-hash": 1,
+    "r-shiny-prefer-observeevent": 1,
+    "r-hardcoded-credential": 6,
+    "r-rm-list-ls": 2
+   },
+   "findings": [
+    {
+     "rule": "r-sql-string-building",
+     "path": "R/auxiliary.R",
+     "line": 49,
+     "code": "glue::glue_sql(timestamp_wrapper, .con = .con)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "R/data-storage-log-file.R",
+     "line": 90,
+     "code": "on.exit(close(fd))"
+    },
+    {
+     "rule": "r-weak-password-hash",
+     "path": "R/data-storage-mongodb.R",
+     "line": 72,
+     "code": "digest::digest(password, algo = \"sha256\")"
+    },
+    {
+     "rule": "r-shiny-prefer-observeevent",
+     "path": "R/telemetry.R",
+     "line": 753,
+     "code": "shiny::observe({"
+    },
+    {
+     "rule": "r-hardcoded-credential",
+     "path": "inst/examples/mariadb/mariadb_analytics.R",
+     "line": 19,
+     "code": "data_storage <- DataStorageMariaDB$new("
+    },
+    {
+     "rule": "r-hardcoded-credential",
+     "path": "inst/examples/mariadb/mariadb_app.R",
+     "line": 80,
+     "code": "data_storage = DataStorageMariaDB$new("
+    },
+    {
+     "rule": "r-hardcoded-credential",
+     "path": "inst/examples/mssql/mssql_analytics.R",
+     "line": 19,
+     "code": "data_storage <- DataStorageMSSQLServer$new("
+    },
+    {
+     "rule": "r-hardcoded-credential",
+     "path": "inst/examples/mssql/mssql_app.R",
+     "line": 80,
+     "code": "data_storage = DataStorageMSSQLServer$new("
+    },
+    {
+     "rule": "r-hardcoded-credential",
+     "path": "inst/examples/postgresql/postgres_analytics.R",
+     "line": 19,
+     "code": "data_storage <- DataStoragePostgreSQL$new("
+    },
+    {
+     "rule": "r-hardcoded-credential",
+     "path": "inst/examples/postgresql/postgres_app.R",
+     "line": 80,
+     "code": "data_storage = DataStoragePostgreSQL$new("
+    },
+    {
+     "rule": "r-rm-list-ls",
+     "path": "plumber_rest_api/plumber.R",
+     "line": 2,
+     "code": "rm(list = ls(loaded_mods), envir = loaded_mods)"
+    },
+    {
+     "rule": "r-on-exit-without-add",
+     "path": "plumber_rest_api/renv/activate.R",
+     "line": 647,
+     "code": "on.exit(close(conn))"
+    },
+    {
+     "rule": "r-rm-list-ls",
+     "path": "tests/testthat/helper-envirnoment-variables.R",
+     "line": 33,
+     "code": "rm(list = ls(loaded_mods), envir = loaded_mods)"
+    }
+   ]
+  },
+  "sqldf": {
+   "revision": "7e1add6",
+   "r_files": 6,
+   "scanned": 6,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-shell-command-from-string": 1
+   },
+   "findings": [
+    {
+     "rule": "r-shell-command-from-string",
+     "path": "R/sqldf.R",
+     "line": 389,
+     "code": "system(cmd)"
+    }
+   ]
+  },
+  "taxizedb": {
+   "revision": "6438f8a",
+   "r_files": 38,
+   "scanned": 38,
+   "parse_errors": 0,
+   "timeouts": [],
+   "counts": {
+    "r-grow-in-loop": 1,
+    "r-blanket-condition-suppression": 4,
+    "r-plain-http-fetch": 1
+   },
+   "findings": [
+    {
+     "rule": "r-grow-in-loop",
+     "path": "R/ap_downstream.R",
+     "line": 82,
+     "code": "tt <- dplyr::bind_rows(tt, dplyr::bind_rows(res))"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "R/db_download.R",
+     "line": 307,
+     "code": "taxa_txt <- suppressWarnings(readr::read_tsv(class_file, progress = FALSE))"
+    },
+    {
+     "rule": "r-plain-http-fetch",
+     "path": "inst/ignore/old_gbif.R",
+     "line": 15,
+     "code": "curl::curl_download(db_url, db_path, quiet = TRUE)"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-children.R",
+     "line": 42,
+     "code": "df1 <- suppressWarnings(taxizedb::children(\"asdfasdf\", db='ncbi')[[1]])"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-classification.R",
+     "line": 73,
+     "code": "suppressWarnings(taxize::classification(taxa_names1, db='ncbi',"
+    },
+    {
+     "rule": "r-blanket-condition-suppression",
+     "path": "tests/testthat/test-classification.R",
+     "line": 78,
+     "code": "suppressWarnings(taxize::classification(taxa_names2, db='ncbi',"
+    }
+   ]
+  }
+ }
+}

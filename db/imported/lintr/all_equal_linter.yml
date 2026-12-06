@@ -1,0 +1,39 @@
+id: lintr.all_equal
+title: Warn about invalid usage of `all.equal()`
+category: correctness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- common_mistakes
+- robustness
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: '[all.equal()] returns `TRUE` in the absence of differences but return a
+
+  character string (not `FALSE`) in the presence of differences.
+
+  Usage of `all.equal()` without wrapping it in `isTRUE()` in `if` clauses, or
+
+  preceded by the negation operator `!`, are thus likely to generate unexpected
+
+  errors if the compared objects have differences.
+
+  An alternative is to use `identical()` to compare vector of strings or when
+
+  exact equality is expected.'
+sources:
+- ref: lintr
+  locator: R/all_equal_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/all_equal_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/all_equal_linter.html
+bad:
+- code: if (all.equal(a, b)) message("equal")
+- code: '!all.equal(a, b)'
+- code: isFALSE(all.equal(a, b))
+good:
+- code: if (isTRUE(all.equal(a, b))) message("equal")
+- code: '!identical(a, b)'
+- code: '!isTRUE(all.equal(a, b))'

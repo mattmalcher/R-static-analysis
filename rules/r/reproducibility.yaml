@@ -1,0 +1,94 @@
+rules:
+  - id: r-rm-list-ls
+    languages: [r]
+    severity: INFO
+    message: >-
+      rm(list = ls()) does not reset packages, options or the working directory, and it
+      wipes the workspace of anyone who source()s this file. Restart R instead.
+    pattern-either:
+      - pattern: rm(list = ls(...), ...)
+      - pattern: remove(list = ls(...), ...)
+    metadata:
+      category: reproducibility
+      confidence: HIGH
+      db-entries: [repro.rm-list-ls]
+
+  - id: r-install-packages-in-code
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Installing packages from analysis or app code changes the user's library on every
+      run and installs whatever version is current. Declare dependencies (renv.lock,
+      DESCRIPTION) and restore them in a setup step.
+    pattern-either:
+      - pattern: install.packages(...)
+      - pattern: utils::install.packages(...)
+      - pattern: $PKG::install_github(...)
+      - pattern: install_github(...)
+      - pattern: BiocManager::install(...)
+      - pattern: pak::pkg_install(...)
+      - pattern: pak::pak(...)
+      - pattern: pacman::p_load(...)
+    metadata:
+      category: reproducibility
+      confidence: HIGH
+      db-entries: [repro.install-packages-in-script]
+
+  - id: r-save-whole-workspace
+    languages: [r]
+    severity: INFO
+    message: >-
+      Saving the whole workspace preserves stale objects without the code that made them.
+      Save the specific objects you need with saveRDS().
+    pattern-either:
+      - pattern: save.image(...)
+      - pattern: save(..., list = ls(...), ...)
+    metadata:
+      category: reproducibility
+      confidence: HIGH
+      db-entries: [repro.save-workspace]
+
+  - id: r-write-to-raw-data
+    languages: [r]
+    severity: WARNING
+    paths:
+      # In packages, data-raw/ holds the scripts that (re)build data; writing
+      # there from those scripts is the convention (usethis::use_data_raw()).
+      exclude: ["**/data-raw/**"]
+    message: >-
+      This writes into what looks like a raw-data folder. Treat raw data as read-only and
+      write derived data elsewhere so every output can be rebuilt.
+    patterns:
+      - pattern-inside: $WRITE(...)
+      - metavariable-regex:
+          metavariable: $WRITE
+          regex: ^((utils|readr|data\.table|arrow|writexl|openxlsx|haven|qs|base|vroom)::)?(write\.csv|write\.csv2|write\.table|write_csv|write_tsv|write_delim|write_rds|fwrite|write_parquet|write_feather|write_xlsx|write\.xlsx|write_sav|write_dta|qsave|saveRDS|save|writeLines|vroom_write|file\.copy)$
+      - pattern: '"$P"'
+      - metavariable-regex:
+          metavariable: $P
+          regex: (?i)^(.*/)?(raw|data-raw|data_raw|raw-data|raw_data|rawdata)(/.*)?$
+    metadata:
+      category: reproducibility
+      confidence: MEDIUM
+      db-entries: [repro.modify-raw-data]
+
+  - id: r-blanket-condition-suppression
+    languages: [r]
+    severity: INFO
+    message: >-
+      All warnings/errors from this code are silenced, including ones you did not expect.
+      Handle the specific condition, check the result, or log what was suppressed.
+    pattern-either:
+      - pattern: suppressWarnings(...)
+      - pattern: try(..., silent = TRUE)
+      - pattern: try(..., silent = T)
+      - pattern: 'tryCatch(..., error = function($E) NULL, ...)'
+      - pattern: 'tryCatch(..., error = function($E) {}, ...)'
+      - pattern: 'tryCatch(..., error = function($E) NA, ...)'
+      - pattern: 'tryCatch(..., error = function($E) invisible(), ...)'
+    metadata:
+      category: robustness
+      confidence: LOW
+      db-entries: [repro.blanket-suppress-warnings]
+      references:
+        - https://adv-r.hadley.nz/conditions.html#ignoring-conditions

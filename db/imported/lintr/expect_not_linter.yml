@@ -1,0 +1,25 @@
+id: lintr.expect_not
+title: Require usage of `expect_false(x)` over `expect_true(!x)`
+category: testing
+contexts:
+- package
+tags:
+- package_development
+- best_practices
+- readability
+- pkg_testthat
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[testthat::expect_false()] exists specifically for testing that an output is\n  `FALSE`. [testthat::expect_true()]\
+  \ can also be used for such tests by\n  negating the output, but it is better to use the tailored function\
+  \ instead.\n  The reverse is also true -- use `expect_false(A)` instead of\n  `expect_true(!A)`."
+sources:
+- ref: lintr
+  locator: R/expect_not_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/expect_not_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/expect_not_linter.html
+bad:
+- code: expect_true(!x)
+good:
+- code: expect_false(x)

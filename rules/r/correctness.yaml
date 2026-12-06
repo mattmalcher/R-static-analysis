@@ -1,0 +1,120 @@
+rules:
+  - id: r-float-equality
+    languages: [r]
+    severity: INFO
+    message: >-
+      Exact comparison with a decimal literal ($F) is unreliable for floating-point values
+      (0.1 + 0.2 != 0.3). Use isTRUE(all.equal(a, b)), dplyr::near() or a tolerance.
+    patterns:
+      - pattern-either:
+          - pattern: $X == $F
+          - pattern: $F == $X
+          - pattern: $X != $F
+          - pattern: $F != $X
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^\d*\.\d*[1-9]\d*([eE][-+]?\d+)?$
+    metadata:
+      category: correctness
+      confidence: MEDIUM
+      db-entries: [correct.float-equality]
+      references:
+        - https://cran.r-project.org/doc/FAQ/R-FAQ.html#Why-doesn_0027t-R-think-these-numbers-are-equal_003f
+
+  - id: r-factor-to-numeric
+    languages: [r]
+    severity: ERROR
+    message: >-
+      as.numeric()/as.integer() on a factor returns the level codes, not the values. Use
+      as.numeric(as.character(f)) or as.numeric(levels(f))[f].
+    patterns:
+      - pattern-either:
+          - pattern: $AS(factor(...))
+          - pattern: $AS(as.factor(...))
+          - pattern: $AS(forcats::as_factor(...))
+      # Explicit levels: the codes are what's wanted (an index into those levels).
+      - pattern-not: $AS(factor(..., levels = $L, ...))
+      - metavariable-regex:
+          metavariable: $AS
+          regex: ^(as\.numeric|as\.integer|as\.double)$
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.factor-to-numeric]
+      references:
+        - https://cran.r-project.org/doc/FAQ/R-FAQ.html#How-do-I-convert-factors-to-numeric_003f
+
+  - id: r-self-comparison
+    languages: [r]
+    severity: ERROR
+    options:
+      # Without this, `state <- "a"; state != "a"` counts as a self-comparison.
+      constant_propagation: false
+    message: >-
+      `$X` is compared with itself. Inside dplyr verbs this usually means a function
+      argument is shadowed by a column of the same name, so the filter keeps every row.
+      Use .data$col and .env$var to say which you mean.
+    patterns:
+      - pattern-either:
+          - pattern: $X == $X
+          - pattern: $X != $X
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^[A-Za-z.][A-Za-z0-9._]*$
+      # join_by(a == a) joins on a column with the same name in both tables
+      - pattern-not-inside: join_by(...)
+      - pattern-not-inside: dplyr::join_by(...)
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.data-masking-ambiguity]
+
+  - id: r-grow-in-loop
+    languages: [r]
+    severity: INFO
+    message: >-
+      `$X` is grown inside a loop, which copies it on every iteration (quadratic time).
+      Pre-allocate, or build a list and combine once (lapply + do.call(rbind) /
+      dplyr::bind_rows / purrr::map).
+    patterns:
+      - pattern-either:
+          - pattern: $X <- c($X, ...)
+          - pattern: $X <- append($X, ...)
+          - pattern: $X <- rbind($X, ...)
+          - pattern: $X <- cbind($X, ...)
+          - pattern: $X <- dplyr::bind_rows($X, ...)
+          - pattern: $X <- bind_rows($X, ...)
+          - pattern: $X <- rbindlist(list($X, ...))
+          - pattern: $X <- data.table::rbindlist(list($X, ...))
+      - pattern-either:
+          - pattern-inside: for ($I in $SEQ) $BODY
+          - pattern-inside: while ($COND) $BODY
+          - pattern-inside: repeat $BODY
+    metadata:
+      category: performance
+      confidence: HIGH
+      db-entries: [perf.grow-in-loop]
+      references:
+        - https://adv-r.hadley.nz/perf-improve.html#avoid-copies
+
+  - id: r-glue-sql-quoted-placeholder
+    languages: [r]
+    severity: WARNING
+    message: >-
+      A glue_sql() placeholder is written inside quotes ('{x}' or "{x}"). glue_sql() adds
+      the quotes itself, so the query gets them twice ('{x}' becomes ''value'') and fails
+      or matches nothing. Write {x} for values and {`x`} for identifiers.
+    patterns:
+      - pattern-either:
+          - pattern: glue::glue_sql("$TPL", ...)
+          - pattern: glue_sql("$TPL", ...)
+      - metavariable-regex:
+          metavariable: $TPL
+          regex: (?s).*(\x27\{[^}`*]+\}\x27|\\?"\{[^}`*]+\}\\?")
+    metadata:
+      category: correctness
+      confidence: HIGH
+      db-entries: [correct.glue-sql-quoted-placeholder]
+      references:
+        - https://glue.tidyverse.org/reference/glue_sql.html
+

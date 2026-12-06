@@ -1,0 +1,26 @@
+id: lintr.whitespace
+title: Whitespace linter
+category: style
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- consistency
+- default
+severity: low
+semgrep_feasibility: none
+provenance: imported
+rationale: "Check that the correct character is used for indentation.\n\nCurrently, only supports linting\
+  \ in the presence of tabs.\n\nMuch ink has been spilled on this topic, and we encourage you to check\n\
+  \  out references for more information."
+sources:
+- ref: lintr
+  locator: R/whitespace_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/whitespace_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/whitespace_linter.html
+bad:
+- code: "\tx"
+good:
+- code: '  x'

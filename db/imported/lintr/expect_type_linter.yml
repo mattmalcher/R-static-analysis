@@ -1,0 +1,25 @@
+id: lintr.expect_type
+title: Require usage of `expect_type(x, type)` over `expect_equal(typeof(x), type)`
+category: testing
+contexts:
+- package
+tags:
+- package_development
+- best_practices
+- pkg_testthat
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "[testthat::expect_type()] exists specifically for testing the storage type\n  of objects.\
+  \ [testthat::expect_equal()], [testthat::expect_identical()], and\n  [testthat::expect_true()] can also\
+  \ be used for such tests,\n  but it is better to use the tailored function instead."
+sources:
+- ref: lintr
+  locator: R/expect_type_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/expect_type_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/expect_type_linter.html
+bad:
+- code: expect_equal(typeof(x), "double")
+- code: expect_identical(typeof(x), "double")
+good:
+- code: expect_type(x, "double")

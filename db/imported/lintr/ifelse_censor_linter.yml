@@ -1,0 +1,28 @@
+id: lintr.ifelse_censor
+title: Block usage of `ifelse()` where `pmin()` or `pmax()` is more appropriate
+category: performance
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- best_practices
+- efficiency
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "`ifelse(x > M, M, x)` is the same as `pmin(x, M)`, but harder\n  to read and requires several\
+  \ passes over the vector.\n\nThe same goes for other similar ways to censor a vector, e.g.\n  `ifelse(x\
+  \ <= M, x, M)` is `pmin(x, M)`,\n  `ifelse(x < m, m, x)` is `pmax(x, m)`, and\n  `ifelse(x >= m, x,\
+  \ m)` is `pmax(x, m)`."
+sources:
+- ref: lintr
+  locator: R/ifelse_censor_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/ifelse_censor_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/ifelse_censor_linter.html
+bad:
+- code: ifelse(5:1 < pi, 5:1, pi)
+- code: ifelse(x > 0, x, 0)
+good:
+- code: pmin(5:1, pi)
+- code: pmax(x, 0)

@@ -1,0 +1,6 @@
+# Replaces Semgrep's default ignore list, which skips tests/ directories.
+# We want rules to see test code (and our snippet corpus has tests/ paths).
+.git/
+node_modules/
+renv/library/
+packrat/lib*/

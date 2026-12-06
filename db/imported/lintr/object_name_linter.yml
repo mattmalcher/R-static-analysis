@@ -1,0 +1,51 @@
+id: lintr.object_name
+title: Object name linter
+category: style
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- consistency
+- default
+- configurable
+- executing
+severity: low
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: "Check that object names conform to a naming style.\nThe default naming styles are \"snake_case\"\
+  \ and \"symbols\".\n\nQuotes (`` `\"' ``) and specials (`%` and trailing `<-`) are not considered part\
+  \ of the object name.\n\nNote when used in a package, in order to ignore objects imported\n  from other\
+  \ namespaces, this linter will attempt [getNamespaceExports()]\n  whenever an `import(PKG)` or `importFrom(PKG,\
+  \ ...)` statement is found\n  in your NAMESPACE file. If [requireNamespace()] fails (e.g., the package\n\
+  \  is not yet installed), the linter won't be able to ignore some usages\n  that would otherwise be\
+  \ allowed.\n\nSuppose, for example, you have `import(upstream)` in your NAMESPACE,\n  which makes available\
+  \ its exported S3 generic function\n  `a_really_quite_long_function_name` that you then extend in your\
+  \ package\n  by defining a corresponding method for your class `my_class`.\n  Then, if `upstream` is\
+  \ not installed when this linter runs, a lint\n  will be thrown on this object (even though you don't\
+  \ \"own\" its full name).\n\nThe best way to get lintr to work correctly is to install the package so\n\
+  \  that it's available in the session where this linter is running."
+sources:
+- ref: lintr
+  locator: R/object_name_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/object_name_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/object_name_linter.html
+bad:
+- code: my_var <- 1L
+  note: 'lintr configuration: object_name_linter(styles = "CamelCase")'
+- code: xYz <- 1L
+  note: 'lintr configuration: object_name_linter(styles = c("UPPERCASE", "lowercase"))'
+- code: MyVar <- 1L
+  note: 'lintr configuration: object_name_linter(styles = "dotted.case")'
+- code: asd <- 1L
+  note: 'lintr configuration: object_name_linter(regexes = c(my_style = "F$", "f$"))'
+good:
+- code: my_var <- 1L
+  note: 'lintr configuration: object_name_linter(styles = "snake_case")'
+- code: xyz <- 1L
+  note: 'lintr configuration: object_name_linter(styles = "lowercase")'
+- code: my.var <- 1L; myvar <- 2L
+  note: 'lintr configuration: object_name_linter(styles = c("dotted.case", "lowercase"))'
+- code: asdf <- 1L; asdF <- 1L
+  note: 'lintr configuration: object_name_linter(regexes = c(my_style = "F$", "f$"))'

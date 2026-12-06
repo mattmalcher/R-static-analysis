@@ -1,0 +1,30 @@
+id: lintr.object_usage
+title: Object usage linter
+category: correctness
+contexts:
+- package
+- analysis
+- shiny
+tags:
+- style
+- readability
+- correctness
+- default
+- executing
+- configurable
+severity: medium
+semgrep_feasibility: none
+provenance: imported
+rationale: 'Check that closures have the proper usage using [codetools::checkUsage()].
+
+  Note that this runs [base::eval()] on the code, so **do not use with untrusted code**.'
+sources:
+- ref: lintr
+  locator: R/object_usage_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/object_usage_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/object_usage_linter.html
+bad:
+- code: foo <- function() { x <- 1 }
+good:
+- code: foo <- function(x) { x <- 1 }
+- code: foo <- function() { x <- 1; return(x) }

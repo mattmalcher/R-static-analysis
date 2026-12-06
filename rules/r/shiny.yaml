@@ -1,0 +1,270 @@
+rules:
+  - id: r-shiny-superassign-in-server
+    languages: [r]
+    severity: ERROR
+    paths:
+      # testServer() callbacks use `<<-` to hand values back to the test.
+      exclude: ["**/tests/**"]
+    message: >-
+      `<<-` inside a Shiny server writes to a scope shared by every session in this R
+      process, so one user's actions change what others see. Keep per-session state in
+      reactiveVal()/reactiveValues() created inside server().
+    patterns:
+      - pattern: $X <<- $Y
+      - pattern-either:
+          - pattern-inside: |
+              function(input, output, ...) { ... }
+          - pattern-inside: moduleServer($ID, ...)
+          - pattern-inside: shinyServer(...)
+      # `<<-` to a variable created inside server() is per-session state, the
+      # idiom Shiny's own insertUI() examples use. Only flag other targets.
+      - pattern-not-inside: |
+          function(input, output, ...) { ...; $X <- $INIT; ... }
+      - pattern-not-inside: |
+          function(id, ...) { ...; $X <- $INIT; ... }
+    metadata:
+      category: shiny
+      confidence: HIGH
+      db-entries: [shiny.superassign-in-server]
+      references:
+        - https://shiny.posit.co/r/articles/improve/scoping/
+
+  - id: r-shiny-observe-to-derive-value
+    languages: [r]
+    severity: INFO
+    message: >-
+      This observer only stores a computed value into a reactiveVal/reactiveValues.
+      A reactive() expresses the same thing lazily, keeps the dependency visible in the
+      reactive graph, and shows errors in the output instead of ending the session.
+    pattern-either:
+      - patterns:
+          - pattern-inside: |
+              $R <- reactiveValues(...)
+              ...
+          - pattern-either:
+              - pattern: |
+                  observe({ $R$$F <- $E })
+              - pattern: observe($R$$F <- $E)
+      - patterns:
+          - pattern-inside: |
+              $V <- reactiveVal(...)
+              ...
+          - pattern-either:
+              - pattern: |
+                  observe({ $V($E) })
+              - pattern: observe($V($E))
+    metadata:
+      category: shiny
+      confidence: MEDIUM
+      db-entries: [shiny.observe-to-derive-value]
+      references:
+        - https://mastering-shiny.org/reactivity-components.html#anti-patterns
+
+  - id: r-shiny-reactive-defined-in-observer
+    languages: [r]
+    severity: WARNING
+    message: >-
+      An output, reactive or observer is created inside an observer. A new one is created
+      every time the observer fires and the old ones keep running. Define it once at the
+      top level of server() and control timing with bindEvent()/eventReactive()/req().
+    patterns:
+      - pattern-either:
+          - pattern: observe($BODY, ...)
+          - pattern: observeEvent($EVENT, $BODY, ...)
+          - pattern: shiny::observe($BODY, ...)
+          - pattern: shiny::observeEvent($EVENT, $BODY, ...)
+      - metavariable-pattern:
+          metavariable: $BODY
+          pattern-either:
+            - pattern: output$$OUT <- $RENDER
+            - pattern: observe(...)
+            - pattern: observeEvent(...)
+            - pattern: reactive(...)
+            - pattern: eventReactive(...)
+    metadata:
+      category: shiny
+      confidence: HIGH
+      db-entries: [shiny.output-defined-in-observer]
+      references:
+        - https://mastering-shiny.org/reactivity-objects.html#observers-details
+
+  - id: r-shiny-unvalidated-input-lookup
+    languages: [r]
+    severity: WARNING
+    message: >-
+      `input$$$FIELD` is used as a lookup key without first checking it against the allowed
+      values. Inputs are set by the client and can hold values the UI never offered.
+      Add `req(input$$$FIELD %in% allowed)` (or match.arg()) before the lookup.
+    patterns:
+      - pattern-either:
+          - pattern: $L[[input$$FIELD]]
+          - pattern: get(input$$FIELD, ...)
+      - pattern-not: .data[[input$$FIELD]]
+      - pattern-not-inside: |
+          req(..., input$$FIELD %in% $ALLOWED, ...)
+          ...
+      - pattern-not-inside: |
+          $N <- match.arg(input$$FIELD, ...)
+          ...
+      - pattern-not-inside: |
+          if (!(input$$FIELD %in% $ALLOWED)) $STOP
+          ...
+    metadata:
+      category: security
+      cwe: "CWE-639: Authorization Bypass Through User-Controlled Key"
+      confidence: MEDIUM
+      db-entries: [shiny.unvalidated-input-lookup]
+      references:
+        - https://mastering-shiny.org/scaling-security.html#data
+
+  - id: r-shiny-dt-escape-false
+    languages: [r]
+    severity: WARNING
+    message: >-
+      DT::datatable(escape = FALSE) renders every cell as raw HTML. If any column can hold
+      user- or upstream-controlled text this is stored cross-site scripting. Escape by
+      default and exempt only the columns you generate, e.g. escape = -c(<col>).
+    pattern-either:
+      - pattern: datatable(..., escape = FALSE, ...)
+      - pattern: DT::datatable(..., escape = FALSE, ...)
+      - pattern: datatable(..., escape = F, ...)
+      - pattern: DT::datatable(..., escape = F, ...)
+    metadata:
+      category: security
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      confidence: MEDIUM
+      db-entries: [shiny.dt-escape-false]
+
+  - id: r-shiny-upload-name-in-path
+    languages: [r]
+    severity: ERROR
+    message: >-
+      `input$$$F$name` is the file name sent by the browser and may contain `../` or an
+      absolute path. Building a server path from it allows writing outside the intended
+      folder. Use `$datapath`, or reduce the name with basename()/fs::path_sanitize().
+    patterns:
+      - pattern: input$$F$name
+      - pattern-either:
+          - pattern-inside: file.path(...)
+          - pattern-inside: paste0(...)
+          - pattern-inside: paste(...)
+          - pattern-inside: fs::path(...)
+          - pattern-inside: file.copy(...)
+          - pattern-inside: file.rename(...)
+          - pattern-inside: sprintf(...)
+          - pattern-inside: glue::glue(...)
+      - pattern-not-inside: basename(...)
+      - pattern-not-inside: fs::path_sanitize(...)
+      - pattern-not-inside: path_sanitize(...)
+    metadata:
+      category: security
+      cwe: "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      confidence: MEDIUM
+      db-entries: [shiny.upload-original-filename]
+
+  - id: r-shiny-upload-without-req
+    languages: [r]
+    severity: INFO
+    message: >-
+      `input$$$F$datapath` is read without `req(input$$$F)` first; before a file is uploaded
+      the input is NULL and this errors at start-up.
+    patterns:
+      - pattern: $READ(..., input$$F$datapath, ...)
+      - pattern-not-inside: |
+          req(..., input$$F, ...)
+          ...
+      - pattern-not-inside: |
+          if (is.null(input$$F)) $X
+          ...
+      - pattern-not-inside: observeEvent(input$$F, ...)
+      - pattern-not-inside: bindEvent(..., input$$F, ...)
+    metadata:
+      category: shiny
+      confidence: MEDIUM
+      db-entries: [shiny.upload-without-req]
+
+  - id: r-shiny-data-load-in-server
+    languages: [r]
+    severity: INFO
+    message: >-
+      Data is read at the top level of the server function, so it is re-read for every
+      session. If it does not depend on the session, read it once outside server().
+    patterns:
+      - pattern-inside: |
+          function(input, output, ...) { ... }
+      - pattern: $X <- $READ(...)
+      - metavariable-regex:
+          metavariable: $READ
+          regex: ^((readr|data\.table|vroom|readxl|arrow|haven|qs|jsonlite)::)?(read\.csv|read\.csv2|read\.table|read\.delim|read_csv|read_csv2|read_tsv|read_delim|fread|vroom|read_excel|read_xlsx|read_parquet|read_feather|read_sas|read_dta|read_sav|readRDS|read_rds|qread|fromJSON|read_json)$
+      - pattern-not-inside: reactive(...)
+      - pattern-not-inside: eventReactive(...)
+      - pattern-not-inside: observe(...)
+      - pattern-not-inside: observeEvent(...)
+      - pattern-not-inside: $RENDER(...)
+    metadata:
+      category: performance
+      confidence: LOW
+      db-entries: [shiny.data-load-in-server]
+      references:
+        - https://mastering-shiny.org/performance.html#schedule-data-munging
+
+  - id: r-shiny-module-ui-missing-ns
+    languages: [r]
+    severity: WARNING
+    message: >-
+      This function namespaces IDs with NS() but `$W` gets a bare string ID. In a module
+      UI every input/output ID must be wrapped in ns(), otherwise the module server never
+      sees it and multiple module instances clash.
+    patterns:
+      - pattern-inside: |
+          $NS <- NS(...)
+          ...
+      - pattern-either:
+          - pattern: $W("...", ...)
+          - pattern: $W(inputId = "...", ...)
+          - pattern: $W(outputId = "...", ...)
+      - metavariable-regex:
+          metavariable: $W
+          regex: ^(shiny::)?(textInput|textAreaInput|numericInput|selectInput|selectizeInput|sliderInput|checkboxInput|checkboxGroupInput|radioButtons|dateInput|dateRangeInput|fileInput|actionButton|actionLink|passwordInput|varSelectInput|downloadButton|downloadLink|plotOutput|tableOutput|textOutput|verbatimTextOutput|uiOutput|htmlOutput|imageOutput|dataTableOutput|DTOutput|plotlyOutput)$
+    metadata:
+      category: shiny
+      confidence: MEDIUM
+      db-entries: [shiny.module-ui-missing-ns]
+      references:
+        - https://mastering-shiny.org/scaling-modules.html#namespacing
+
+  - id: r-shiny-prefer-observeevent
+    languages: [r]
+    severity: INFO
+    message: >-
+      observe() depends on every reactive it reads. observeEvent() (or bindEvent()) states
+      the trigger explicitly and is easier to reason about.
+    patterns:
+      - pattern-either:
+          - pattern: observe(...)
+          - pattern: shiny::observe(...)
+      - pattern-not-inside: $X |> bindEvent(...)
+      - pattern-not-inside: bindEvent(...)
+    metadata:
+      category: shiny
+      confidence: LOW
+      db-entries: [shiny.prefer-observeEvent]
+
+  - id: r-shiny-sanitize-errors-disabled
+    languages: [r]
+    severity: WARNING
+    message: >-
+      Shiny's error sanitising is turned off, so full error messages (paths, SQL, connection
+      details, data) are shown to every visitor. Leave it on and raise user-facing messages
+      with stop(safeError(...)).
+    pattern-either:
+      - pattern: options(..., shiny.sanitize.errors = FALSE, ...)
+      - pattern: options(..., shiny.sanitize.errors = F, ...)
+      - pattern: '$F(..., options = list(..., shiny.sanitize.errors = FALSE, ...), ...)'
+    metadata:
+      category: security
+      cwe: "CWE-209: Generation of Error Message Containing Sensitive Information"
+      confidence: HIGH
+      db-entries: [shiny.sanitize-errors-disabled]
+      references:
+        - https://shiny.posit.co/r/articles/improve/sanitize-errors/

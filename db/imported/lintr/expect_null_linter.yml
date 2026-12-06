@@ -1,0 +1,35 @@
+id: lintr.expect_null
+title: Require usage of `expect_null` for checking `NULL`
+category: testing
+contexts:
+- package
+tags:
+- package_development
+- best_practices
+- pkg_testthat
+severity: medium
+semgrep_feasibility: unassessed
+provenance: imported
+rationale: 'Require usage of `expect_null(x)` over `expect_equal(x, NULL)` and similar
+
+  usages.
+
+
+  [testthat::expect_null()] exists specifically for testing for `NULL` objects.
+
+  [testthat::expect_equal()], [testthat::expect_identical()], and
+
+  [testthat::expect_true()] can also be used for such tests,
+
+  but it is better to use the tailored function instead.'
+sources:
+- ref: lintr
+  locator: R/expect_null_linter.R (@examples)
+  url: https://github.com/r-lib/lintr/blob/11ceedf0ae5ad21bd04b21fd70fb12722f34fdee/R/expect_null_linter.R
+  docs: https://lintr.r-lib.org/dev/reference/expect_null_linter.html
+bad:
+- code: expect_equal(x, NULL)
+- code: expect_identical(x, NULL)
+- code: expect_true(is.null(x))
+good:
+- code: expect_null(x)
