@@ -36,8 +36,8 @@ scan:
 	python3 scripts/scan_real.py $(REPOS)
 
 # Security rules over the R chunks of .Rmd/.qmd documents: make scan-docs REPOS="path/one"
-# (prints findings; scripts/docscan.py --help for Python chunks and for wrapping an
-# existing Semgrep job).
+# (prints findings; scripts/docscan.py --help for Python chunks and notebooks, and for
+# wrapping an existing Semgrep job).
 scan-docs:
 	python3 scripts/docscan.py scan $(REPOS)
 

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Scan the R and Python code in R Markdown and Quarto documents with Semgrep.
+"""Scan the code in R Markdown/Quarto documents and Jupyter notebooks with Semgrep.
 
 Semgrep does not read .Rmd or .qmd files (its extract mode, which did, was
-removed in 1.65.0), so this tool works around any Semgrep run:
+removed in 1.65.0) and skips .ipynb notebooks, so this tool works around
+any Semgrep run:
 
-  prep   PATHS...   write an R and/or Python copy of every .Rmd/.qmd under PATHS
+  prep   PATHS...   write an R and/or Python copy of every .Rmd/.qmd, and a
+                    Python copy of every Python notebook, under PATHS
   (run Semgrep as usual: the copies are ordinary untracked .R / .py files)
   remap  REPORT...  point findings on the copies back at the documents
   clean  PATHS...   delete the copies
@@ -24,20 +26,27 @@ of `remap`:
     the copy are the document's. Columns are too, except in a Python chunk
     indented under a list item: Python can't run indented top-level code,
     so the chunk's indentation is removed and columns shift by that much.
+  * a Python notebook's copy is its path with ".py" appended
+    (nb/analysis.ipynb -> nb/analysis.ipynb.py), and each line of a code
+    cell sits at the line number it has in the .ipynb file's JSON, so
+    findings point at real lines of the notebook file. Columns don't match
+    (the code is inside a JSON string). Notebooks not saved one code line
+    per JSON line, as Jupyter, VS Code and Colab save them, are skipped
+    with a warning rather than guessed at.
 
 So to map a finding back, drop the final ".R" or ".py" from a path ending
-in ".Rmd.R", ".Rmd.py", ".qmd.R" or ".qmd.py" (any case for the document
-part). `remap` does that, and also drops findings on copies from rules that
+in ".Rmd.R", ".Rmd.py", ".qmd.R", ".qmd.py" or ".ipynb.py" (any case for
+the document part). `remap` does that, and also drops findings on copies from rules that
 are not security rules (lintr and jarl already lint R in documents), and
 removes the duplicates that generic or regex rules produce by matching both
-a document and its copy.
+a document and its copy (by line only, for notebooks).
 
 Semgrep skips files that .gitignore matches when it scans a folder; `prep`
 warns if any copy is matched, and Semgrep's --no-git-ignore fixes it.
 
 Standard library only: it runs in the semgrep/semgrep image as it is.
 `scripts/rdocs.py` is the same tool under its old name. See DECISIONS.md
-D21 and D22.
+D21, D22 and D23.
 """
 from __future__ import annotations
 
@@ -63,7 +72,11 @@ ENGINES = {
 SUFFIXES = {suffix: engine for engine, (suffix, _) in ENGINES.items()}
 
 DOC_RE = re.compile(r"\.(rmd|qmd)$", re.IGNORECASE)
-COPY_RE = re.compile(r"(?i:\.(rmd|qmd))(" + "|".join(re.escape(s) for s in SUFFIXES) + r")$")
+NOTEBOOK_RE = re.compile(r"\.ipynb$", re.IGNORECASE)
+SOURCE_RE = re.compile(r'^\s*"source":\s*(.*?)\s*,?\s*$')
+LIST_END_RE = re.compile(r"^\s*\]\s*,?\s*$")
+COPY_RE = re.compile(r"(?i:\.(rmd|qmd|ipynb))("
+                     + "|".join(re.escape(s) for s in SUFFIXES) + r")$")
 # Line 1 of a copy is always blank in the document's terms (it is front
 # matter, prose or a chunk fence), so it can carry this marker; `#` starts a
 # comment in every language here. Copies from the tool's old name count too.
@@ -82,6 +95,8 @@ HEADER_RE = re.compile(r"^\s*\{\s*([A-Za-z][\w.]*)(?=[\s,}])[^}]*\}\s*$")
 INCLUDE_LINE_RE = re.compile(r"^\s*(\{\{<.*>\}\}|<<[^<>]+>>)\s*$")
 # IPython syntax that Quarto's Jupyter engine runs but Python can't parse.
 IPY_LINE_RE = re.compile(r"^\s*[%!]")
+# IPython help: obj?, obj??, ?obj, ??obj (never valid Python).
+IPY_HELP_RE = re.compile(r"^\s*(\?{1,2}[\w.]+|[\w.()\[\]'\"]+\?{1,2})\s*$")
 IPY_CELL_MAGIC_RE = re.compile(r"^\s*%%")
 SKIP_DIRS = {".git", "node_modules", "renv", "packrat", ".Rproj.user", "_freeze", ".quarto"}
 
@@ -100,6 +115,12 @@ def chunk_engine(header: str) -> str | None:
     return m.group(1).lower() if m else None
 
 
+def bracket_balance(line: str) -> int:
+    """Open minus closed brackets, ignoring string literals (roughly)."""
+    line = re.sub(r"'[^']*'|\"[^\"]*\"", "", line)
+    return sum(line.count(c) for c in "([{") - sum(line.count(c) for c in ")]}")
+
+
 def finish_python_chunk(lines: list[str], indent: str) -> list[str]:
     """Make a Python chunk's lines parseable without moving any of them."""
     def body(l):
@@ -113,9 +134,22 @@ def finish_python_chunk(lines: list[str], indent: str) -> list[str]:
         # %%bash, %%html, ...: the whole cell is another language.
         return [ending(l) for l in lines]
     out = []
+    # A %/! line continues onto the next while its brackets are open or it
+    # ends in a backslash (e.g. a %timeit call spread over two lines).
+    depth, backslash = 0, False
     for l in lines:
         b = body(l)
+        if depth > 0 or backslash:
+            depth = max(depth + bracket_balance(b), 0)
+            backslash = b.rstrip().endswith("\\")
+            out.append(ending(l))
+            continue
         if IPY_LINE_RE.match(b):
+            depth = max(bracket_balance(b), 0)
+            backslash = b.rstrip().endswith("\\")
+            out.append(ending(l))
+            continue
+        if IPY_HELP_RE.match(b):
             out.append(ending(l))
             continue
         if indent:
@@ -176,6 +210,70 @@ def extract(text: str, engine: str = "r") -> tuple[str, list[str], int]:
         warnings.append(f"{lang} chunk opened on line {inside[2]} is never closed; "
                         f"the rest of the file is treated as {lang}")
     return "".join(out), warnings, chunks
+
+
+def notebook_copy(text: str) -> tuple[str | None, str]:
+    """Return a notebook's Python copy, or None and the reason it is skipped.
+
+    Jupyter (and VS Code, Colab, nbformat) save each line of a cell's code as
+    one JSON string on its own line. So every code line is put on the line
+    it has in the .ipynb file, and everything else is blank: findings on the
+    copy are then on the right line of the notebook file. Each cell's lines
+    are found in the raw text and checked against what json.load gives;
+    a notebook laid out any other way is skipped rather than guessed at.
+    """
+    try:
+        nb = json.loads(text)
+    except ValueError:
+        return None, "not valid JSON"
+    if not isinstance(nb, dict) or nb.get("nbformat", 0) < 4:
+        return None, "nbformat 3 or older (re-save it in Jupyter)"
+    md = nb.get("metadata") or {}
+    lang = ((md.get("kernelspec") or {}).get("language")
+            or (md.get("language_info") or {}).get("name") or "")
+    if lang.lower() != "python":
+        return None, f"kernel language is {lang or 'not set'}, not Python"
+    lines = text.splitlines(keepends=True)
+    out = [l[len(l.rstrip("\r\n")):] for l in lines]     # all blank, endings kept
+    layout = "its cells' code isn't saved one line per JSON line"
+    i = 0
+    for cell in nb.get("cells", []):
+        while i < len(lines) and not SOURCE_RE.match(lines[i]):
+            i += 1
+        if i == len(lines):
+            return None, layout
+        rest = SOURCE_RE.match(lines[i]).group(1)
+        got: list[str] = []
+        at: list[int] = []
+        if rest == "[":                       # one JSON string per line
+            i += 1
+            while i < len(lines) and not LIST_END_RE.match(lines[i]):
+                try:
+                    got.append(json.loads(lines[i].strip().rstrip(",")))
+                except ValueError:
+                    return None, layout
+                at.append(i)
+                i += 1
+        else:                                 # [], "...", ["..."] on one line
+            try:
+                v = json.loads(rest)
+            except ValueError:
+                return None, layout
+            v = "".join(v) if isinstance(v, list) else v
+            if v.rstrip("\n").count("\n"):
+                return None, layout           # several code lines on one JSON line
+            if v:
+                got, at = [v], [i]
+            i += 1
+        src = cell.get("source", "")
+        if "".join(got) != ("".join(src) if isinstance(src, list) else src):
+            return None, layout
+        if cell.get("cell_type") != "code":
+            continue                          # markdown and raw cells aren't run
+        body = [g if g.endswith("\n") else g + "\n" for g in got]
+        for k, b in zip(at, finish_python_chunk(body, "")):
+            out[k] = b.rstrip("\n") + out[k]
+    return "".join(out), ""
 
 
 def copy_path(doc: Path, engine: str = "r") -> Path:
@@ -265,14 +363,44 @@ def prep(paths: list[Path], quiet: bool = False, check_ignored: bool = True) -> 
             dest.write_bytes(code.encode("utf-8", errors="surrogateescape"))
             copies.append(dest)
             counts[engine] += 1
+    notebooks = 0
+    skipped: dict[str, list[Path]] = {}
+    for nb in find(paths, NOTEBOOK_RE):
+        dest = copy_path(nb, "python")
+        if dest.exists() and not is_generated(dest):
+            sys.exit(f"{NAME}: {dest} exists and was not written by {NAME}.py; "
+                     "not overwriting it")
+        code, why = notebook_copy(nb.read_bytes().decode("utf-8", errors="surrogateescape"))
+        if code is None:
+            skipped.setdefault(why, []).append(nb)
+            if dest.exists():
+                dest.unlink()       # stale
+            continue
+        # Line 1 of a notebook is its opening "{", never code.
+        code = MARKER.format(name=nb.name) + code
+        dest.write_bytes(code.encode("utf-8", errors="surrogateescape"))
+        copies.append(dest)
+        notebooks += 1
+    for why, nbs in skipped.items():
+        # A Python notebook we can't read is a gap in the scan: always say so.
+        # Other kernels (R, Julia, ...) are out of scope: only when not quiet.
+        if quiet and why.startswith("kernel language"):
+            continue
+        say(f"{'warning: ' if not why.startswith('kernel language') else ''}"
+            f"skipped {len(nbs)} notebook{'' if len(nbs) == 1 else 's'}: {why}:")
+        for nb in nbs[:5]:
+            say(f"  {nb}")
+        if len(nbs) > 5:
+            say(f"  ... and {len(nbs) - 5} more")
     if check_ignored and copies and shutil.which("git"):
         ignored = gitignored(copies)
         if ignored:
             warn_ignored(ignored)
     if not quiet:
         detail = ", ".join(f"{n} {ENGINES[e][1]}" for e, n in counts.items())
-        say(f"wrote {len(copies)} cop{'y' if len(copies) == 1 else 'ies'} of .Rmd/.qmd "
-            f"documents ({detail})")
+        say(f"wrote {len(copies)} cop{'y' if len(copies) == 1 else 'ies'}: "
+            f".Rmd/.qmd documents ({detail}), {notebooks} Python notebook"
+            f"{'' if notebooks == 1 else 's'}")
     return copies
 
 
@@ -294,6 +422,14 @@ def doc_path(path: str) -> str | None:
     """The document a copy's path stands for, or None if it isn't a copy."""
     m = COPY_RE.search(path)
     return path[:len(path) - len(m.group(2))] if m else None
+
+
+def cols(path: str | None, *columns):
+    """Columns for the duplicate check. A notebook's code sits inside JSON
+    strings, so a finding on the .ipynb itself (from a generic or regex
+    rule) and the same finding on its copy share a line but never a column:
+    compare lines only for notebooks."""
+    return () if path and NOTEBOOK_RE.search(path) else columns
 
 
 def rule_name(check_id: str) -> str:
@@ -374,8 +510,8 @@ class Remapper:
         report["results"] = self.filter(
             report.get("results", []),
             key_of=lambda r: (rule_name(r["check_id"]), r["path"],
-                              r["start"]["line"], r["start"]["col"],
-                              r["end"]["line"], r["end"]["col"]),
+                              r["start"]["line"], r["end"]["line"],
+                              *cols(r["path"], r["start"]["col"], r["end"]["col"])),
             path_of=lambda r: r.get("path"),
             set_path=set_path,
             rule_of=lambda r: r["check_id"],
@@ -443,9 +579,10 @@ class Remapper:
             def key(res):
                 ph = loc(res)
                 reg = ph.get("region", {})
-                return (rule_name(res.get("ruleId", "")), ph.get("artifactLocation", {}).get("uri"),
-                        reg.get("startLine"), reg.get("startColumn"),
-                        reg.get("endLine"), reg.get("endColumn"))
+                uri = ph.get("artifactLocation", {}).get("uri")
+                return (rule_name(res.get("ruleId", "")), uri,
+                        reg.get("startLine"), reg.get("endLine"),
+                        *cols(uri, reg.get("startColumn"), reg.get("endColumn")))
 
             run["results"] = self.filter(
                 run.get("results", []),
@@ -511,7 +648,7 @@ def scan(paths: list[Path], configs: list[str], out: Path | None, fmt: str,
     # Semgrep scans files named on its command line even if git ignores them.
     copies = prep(paths, check_ignored=False)
     if not copies:
-        say("no R or Python chunks in .Rmd/.qmd documents; nothing to scan")
+        say("no R or Python code in .Rmd/.qmd documents or notebooks; nothing to scan")
         return 0
     flag = {"json": "--json-output", "sarif": "--sarif-output",
             "gitlab-sast": "--gitlab-sast-output"}[fmt]

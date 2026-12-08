@@ -24,9 +24,9 @@ are grounded in a database of cited good and bad examples.
   were caught, and all seven went quiet after the fix.
 
 The limits are per-file analysis and no type information (see
-[DECISIONS.md](DECISIONS.md) D12, D16). Semgrep can't read `.Rmd`/`.qmd`;
-[`scripts/docscan.py`](#r-markdown-and-quarto) covers their R and Python
-chunks (D21, D22).
+[DECISIONS.md](DECISIONS.md) D12, D16). Semgrep can't read `.Rmd`/`.qmd`
+and skips `.ipynb`; [`scripts/docscan.py`](#r-markdown-quarto-and-jupyter-notebooks)
+covers their R and Python chunks and Python notebooks (D21-D23).
 
 ## What's here
 
@@ -73,13 +73,14 @@ Run **lintr** alongside for style and the general best-practice checks
 themselves anyway. Suppress a reviewed finding inline with
 `# nosemgrep: r-rule-id` and a reason.
 
-### R Markdown and Quarto
+### R Markdown, Quarto and Jupyter notebooks
 
-**A plain `semgrep scan` skips `.Rmd` and `.qmd` files without saying so.**
-`scripts/docscan.py` (Python standard library only) gets Semgrep onto their
-R chunks (D21) and Python chunks (D22). lintr and jarl already lint R in
-documents, so only findings from `category: security` rules are kept on
-them by default. (`scripts/rdocs.py` is the same tool under its old name.)
+**A plain `semgrep scan` skips `.Rmd`, `.qmd` and `.ipynb` files without
+saying so.** `scripts/docscan.py` (Python standard library only) gets
+Semgrep onto their R chunks (D21), Python chunks (D22) and Python
+notebooks' code cells (D23). lintr and jarl already lint R in documents,
+and other linters handle code quality, so only findings from
+`category: security` rules are kept on them by default. (`scripts/rdocs.py` is the same tool under its old name.)
 
 In CI, wrap the Semgrep job you already run. Nothing else changes:
 
@@ -92,7 +93,9 @@ script:
 ```
 
 - `prep` writes a copy next to each document for each language it has
-  chunks in: `report.qmd` -> `report.qmd.R` and/or `report.qmd.py`. Semgrep
+  chunks in: `report.qmd` -> `report.qmd.R` and/or `report.qmd.py`, and
+  `analysis.ipynb` -> `analysis.ipynb.py` for a notebook with a Python
+  kernel (notebooks with other kernels are skipped). Semgrep
   scans untracked files, so the copies are picked up as they are, except
   where `.gitignore` matches them (some Quarto projects ignore everything
   but their documents). `prep` lists any such copies in a warning; add
@@ -101,7 +104,8 @@ script:
 - `remap` edits the report in place (Semgrep JSON, `--gitlab-sast` or
   SARIF): it moves findings from the copies to the documents, drops
   non-security findings on copies, and removes duplicates from generic or
-  regex rules that matched both a document and its copy. Ordinary `.R` and
+  regex rules that matched both a document and its copy (generic rules do
+  scan the raw `.ipynb` JSON). Ordinary `.R` and
   `.py` findings are left alone. Semgrep JSON records each rule's category.
   GitLab SAST reports don't, and SARIF only marks a rule as security when
   it has a CWE, so for those two `remap` also reads rule files: this repo's
@@ -117,15 +121,24 @@ script:
 instead of `remap`: a copy is the document's path with `.R` or `.py`
 appended, and every line outside that language's chunks is blank, so line
 numbers are the document's. Map a path ending in `.Rmd.R`, `.Rmd.py`,
-`.qmd.R` or `.qmd.py` (any case for the document part) back by dropping the
-last extension. Columns match too, except in a Python chunk indented under
-a list item, whose indentation is removed because Python can't run
-indented top-level code.
+`.qmd.R`, `.qmd.py` or `.ipynb.py` (any case for the document part) back by
+dropping the last extension. Columns match too, except in a Python chunk
+indented under a list item, whose indentation is removed because Python
+can't run indented top-level code, and in notebooks.
+
+**Notebooks:** each code-cell line sits in the copy at the line number it
+has in the `.ipynb` file's JSON (Jupyter, VS Code and Colab save one code
+line per JSON line), so a finding points at a real line of the notebook
+file; its column does not match, because the code is inside a JSON string.
+A notebook saved any other way is skipped with a warning naming it, never
+guessed at. Markdown and raw cells and outputs aren't scanned. Note that
+GitLab shows `.ipynb` files rendered as cells by default, so a line link
+in a report may need the file's source view to land on the line.
 
 What counts as a chunk: ```` ```{r} ````, ```` ```{python label, opts} ```` and
 the like. Not scanned: bare ```` ```r ````/```` ```python ```` blocks (shown,
 not run), other engines, inline `` `r ...` `` code, IPython `%magic`/`!shell`
-lines and `%%` cells, and chunk lines that only include other code
+lines, `%%` cells and help lines (`obj?`, `??obj`), and chunk lines that only include other code
 (`{{< include x.py >}}`, knitr's `<<label>>`). `# nosemgrep` works inside chunks.
 
 ### Security coverage
@@ -190,8 +203,8 @@ Suggested next steps, in order:
    `make scan REPOS=...`. Public code has few uploads and secrets, so
    those rules are tested mainly by the database. Your code is the real
    test.
-2. **Scan R Markdown / Quarto** with `scripts/docscan.py` around your Semgrep
-   job (above, D21).
+2. **Scan R Markdown / Quarto and notebooks** with `scripts/docscan.py`
+   around your Semgrep job (above, D21-D23).
 3. **Add organisation-specific sources and sanitizers** to
    `gen_taint_rules.py`, e.g. your own input-validation helpers, and
    in-house database wrappers as SQL sinks. This matters most for SQL:

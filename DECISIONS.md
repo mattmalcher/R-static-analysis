@@ -701,3 +701,85 @@ alias, and `clean` also removes copies marked by the old name.
 
 **What would change it.** Python rules in this repo (they would join the
 default security set), or Semgrep scanning notebooks or documents itself.
+
+## D23. Jupyter notebooks: code lines placed at their `.ipynb` line numbers
+
+**Context.** Semgrep OSS skips `.ipynb` files completely, even for Python
+rules (rechecked on 1.188.0), so notebook code gets no security scanning
+(issue #7). Generic and regex rules do scan the raw JSON. The 2023
+write-ups on Semgrep and notebooks relied on extract mode (removed in
+1.65.0) or `nbconvert`.
+
+**Existing tools first.** The requirement is the one from D21: findings
+must point at the right line of the original file. Tried on a notebook
+with markdown, raw, `%%bash` and multi-line code cells and `%`/`!` lines:
+
+| tool | content | line mapping |
+|---|---|---|
+| `jupyter nbconvert --to script` (7.17) | wrong: magics left in as code, so it doesn't parse; raw cells output as code | none: cells joined with blank lines |
+| `jupytext --to py:percent` (1.19) | right: magics and other cells commented out | none: header and `# %%` markers shift every line |
+| `nbqa semgrep` (1.10) | — | wrong: nbQA rewrites `file:line:col` text, which Semgrep doesn't print; reports keep the temporary script's lines |
+
+Mapping jupytext's output back would need our own code anyway, leaving it
+doing only what `docscan.py` already does with magics.
+
+**Decision.** Jupyter, nbformat, VS Code and Colab save each line of a
+cell's code as its own JSON string, one per line of the `.ipynb` file. So
+`prep` writes `<notebook>.ipynb.py` with **each code line at the line
+number it has in the `.ipynb` file**, every other line blank. Findings then
+point at real lines of the notebook, the copy contract stays "drop the
+last extension", and `remap`, `clean` and the `.gitignore` warning carry
+over once the copy-name pattern includes `.ipynb`.
+
+- **Finding the code:** walk the raw text for each cell's `"source"` in
+  cell order, handling both `"source": [` followed by one string per line
+  and a whole `[]`, `"..."` or `[...]` on one line (empty cells are saved
+  as `"source": []`; the first prototype missed that and found no code in
+  fastbook).
+- **Safety check:** the decoded lines must equal what `json.load` gives
+  for the cell. If not, or if several code lines share one JSON line, or
+  the notebook is not valid nbformat 4 JSON, the notebook is skipped with a
+  warning naming it. Never guess at a line.
+- **Which cells:** code cells only, through the same IPython handling as
+  Python chunks. Added for notebooks, and applied to chunks too: help lines
+  (`obj?`, `obj??`, `?obj`) and the continuation lines of a `%`/`!` command
+  (open bracket or trailing backslash) are blanked.
+- **Python kernels only.** The kernel's language comes from
+  `kernelspec.language`, else `language_info.name`. Other kernels are
+  skipped, and listed unless `--quiet`. R-kernel notebooks (IRkernel) are
+  left out by decision: they look rare, and R in documents is covered.
+- **Columns don't match.** Each code line sits inside a JSON string, after
+  indentation and a quote, and escapes shift it further. Lines are exact,
+  and GitLab SAST reports use lines only. So `remap` removes duplicates on
+  notebooks (a generic rule matching the `.ipynb` and its copy) by rule,
+  path and line, ignoring columns.
+- **Not scanned:** markdown and raw cells, outputs (a secrets-scanning
+  question; generic rules see them in the raw file), widgets and
+  attachments. `.qmd` files paired with notebooks by jupytext are already
+  scanned as documents.
+
+**Evidence.**
+- `scripts/test_docscan.py` (58 tests, in `make test`) adds: both `source`
+  layouts and the one-line forms, empty, markdown and raw cells,
+  magics/help/`%%` lines, CRLF, skipped layouts and kernels with their
+  warnings, stale copies, and a real Semgrep run in all three report
+  formats with findings on the `.ipynb` lines, including a generic rule
+  deduplicated across a notebook and its copy.
+- Real repositories:
+  - PythonDataScienceHandbook: 134 copies, all but 2 parse with Python's
+    `ast` (the book's deliberate `loc[(:, 1)]` syntax error, in its two
+    copies of that notebook); 2 empty `Untitled.ipynb` skipped (no kernel).
+  - fastbook: 44 of 44 copies parse (the prototype's 2 failures, help
+    syntax and a two-line `%timeit`, are fixed).
+  - A rule matching every Python call gave 11,018 findings. After `remap`
+    every one is on the `.ipynb` line whose decoded JSON string is exactly
+    the reported code.
+  - `clean` left both checkouts untouched.
+- **Not checked:** how GitLab's vulnerability report links to a line of an
+  `.ipynb` file, which GitLab shows rendered as cells by default. The
+  README notes it.
+
+**What would change it.** Semgrep scanning notebooks itself; demand for R
+kernels (the language table and kernel check make that a small change);
+notebooks commonly saved in other layouts (then a `--normalize` option that
+rewrites them in the standard layout, in CI checkouts only).

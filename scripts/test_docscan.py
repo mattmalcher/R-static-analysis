@@ -655,5 +655,223 @@ class PythonWithSemgrep(unittest.TestCase):
         self.assertEqual(rules, {"py-shell-true", "py-eval", "r-eval-parse-text"})
 
 
+# --------------------------------------------------------------------------
+# Jupyter notebooks (D23)
+
+def notebook(cells, language="python", indent=1, nbformat=4):
+    """A notebook as nbformat writes it: indent=1, code as a list of lines."""
+    def cell(kind, src):
+        lines = src.splitlines(keepends=True)
+        c = {"cell_type": kind, "metadata": {}, "source": lines}
+        if kind == "code":
+            c.update(execution_count=None, outputs=[])
+        return c
+    md = {"kernelspec": {"name": "k", "display_name": "k", "language": language}} \
+        if language else {}
+    nb = {"cells": [cell(k, src) for k, src in cells], "metadata": md,
+          "nbformat": nbformat, "nbformat_minor": 5}
+    return json.dumps(nb, indent=indent, sort_keys=True) + "\n"
+
+
+NB_CELLS = [
+    ("markdown", "# Title\nProse with eval(x)."),
+    ("code", "%matplotlib inline\n!pip install requests\nimport subprocess"),
+    ("code", ""),
+    ("code", "%%bash\necho hi"),
+    ("code", "%timeit sum(x for x in\n             range(10))\nlearn.fit??\n?print"),
+    ("code", "def run(cmd):\n    return subprocess.call(cmd, shell=True)\n\nx = eval(user_input)"),
+    ("raw", "eval(raw_cell)"),
+]
+
+
+def nb_line(text, code):
+    """The line of the notebook file that holds `code` as a source string."""
+    return next(i for i, l in enumerate(text.splitlines(), 1)
+                if l.strip().rstrip(",") in (json.dumps(code), json.dumps(code + "\n")))
+
+
+class NotebookCopy(unittest.TestCase):
+    def setUp(self):
+        self.text = notebook(NB_CELLS)
+        self.code, self.why = docscan.notebook_copy(self.text)
+        self.lines = self.code.splitlines()
+
+    def test_parses_and_keeps_line_count(self):
+        import ast
+        ast.parse(self.code)
+        self.assertEqual(self.code.count("\n"), self.text.count("\n"))
+
+    def test_code_lines_sit_on_their_notebook_lines(self):
+        for code in ("import subprocess", "def run(cmd):",
+                     "    return subprocess.call(cmd, shell=True)", "x = eval(user_input)"):
+            self.assertEqual(self.lines[nb_line(self.text, code) - 1], code, code)
+
+    def test_markdown_raw_magics_help_and_shell_cells_left_out(self):
+        for needle in ("Title", "Prose", "raw_cell", "%matplotlib", "!pip", "%%bash",
+                       "echo hi", "%timeit", "range(10)", "fit??", "?print"):
+            self.assertNotIn(needle, self.code, needle)
+
+    def test_one_line_source_forms(self):
+        # nbformat allows a cell's source as one string; one line of code then
+        # sits on the "source" line itself. Empty cells are "source": [].
+        nb = json.loads(notebook([("code", "x = 1"), ("code", "")]))
+        nb["cells"][0]["source"] = "y = eval(z)"
+        text = json.dumps(nb, indent=1)
+        self.assertIn('"source": []', text)
+        code, why = docscan.notebook_copy(text)
+        self.assertEqual(why, "")
+        n = next(i for i, l in enumerate(text.splitlines(), 1)
+                 if l.strip() == '"source": "y = eval(z)"')
+        self.assertEqual(code.splitlines()[n - 1], "y = eval(z)")
+
+    def test_skipped_layouts(self):
+        compact = notebook(NB_CELLS, indent=None)            # all on one line
+        self.assertIsNone(docscan.notebook_copy(compact)[0])
+        nb = json.loads(notebook([("code", "x = 1")]))
+        nb["cells"][0]["source"] = "x = 1\ny = 2"           # two code lines, one JSON line
+        self.assertIsNone(docscan.notebook_copy(json.dumps(nb, indent=1))[0])
+        self.assertIn("nbformat 3", docscan.notebook_copy(notebook(NB_CELLS, nbformat=3))[1])
+        self.assertIn("ir", docscan.notebook_copy(notebook(NB_CELLS, language="ir"))[1])
+        self.assertIn("R, not Python", docscan.notebook_copy(notebook(NB_CELLS, language="R"))[1])
+        self.assertIn("not set", docscan.notebook_copy(notebook(NB_CELLS, language=None))[1])
+        self.assertIn("JSON", docscan.notebook_copy("{not json")[1])
+
+    def test_crlf(self):
+        text = notebook(NB_CELLS).replace("\n", "\r\n")
+        code, why = docscan.notebook_copy(text)
+        self.assertEqual(why, "")
+        self.assertIn("x = eval(user_input)\r\n", code)
+
+
+class PrepNotebooks(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        (self.dir / "a.ipynb").write_text(notebook(NB_CELLS))
+        (self.dir / "r.ipynb").write_text(notebook(NB_CELLS, language="R"))
+        (self.dir / "compact.ipynb").write_text(notebook(NB_CELLS, indent=None))
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def prep(self, quiet):
+        import contextlib
+        import io
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            copies = docscan.prep([self.dir], quiet=quiet)
+        return copies, err.getvalue()
+
+    def test_python_notebook_copied_others_skipped_with_reasons(self):
+        copies, err = self.prep(quiet=False)
+        self.assertEqual([c.name for c in copies], ["a.ipynb.py"])
+        self.assertTrue((self.dir / "a.ipynb.py").read_text().startswith("# Generated by"))
+        self.assertIn("warning: skipped 1 notebook: its cells' code isn't saved", err)
+        self.assertIn("compact.ipynb", err)
+        self.assertIn("skipped 1 notebook: kernel language is R", err)
+        self.assertIn("1 Python notebook", err)
+
+    def test_quiet_still_warns_about_unreadable_python_notebooks(self):
+        _, err = self.prep(quiet=True)
+        self.assertIn("compact.ipynb", err)
+        self.assertNotIn("kernel language", err)
+
+    def test_stale_copy_removed_and_clean(self):
+        self.prep(quiet=True)
+        (self.dir / "a.ipynb").write_text(notebook(NB_CELLS, language="R"))
+        self.prep(quiet=True)
+        self.assertFalse((self.dir / "a.ipynb.py").exists())
+        (self.dir / "a.ipynb").write_text(notebook(NB_CELLS))
+        self.prep(quiet=True)
+        self.assertEqual(docscan.clean([self.dir], quiet=True), 1)
+        self.assertFalse((self.dir / "a.ipynb.py").exists())
+
+    def test_doc_path(self):
+        self.assertEqual(docscan.doc_path("n/a.ipynb.py"), "n/a.ipynb")
+        self.assertEqual(docscan.doc_path("n/A.IPYNB.py"), "n/A.IPYNB")
+
+
+@unittest.skipUnless(shutil.which("semgrep"), "semgrep not installed")
+class NotebooksWithSemgrep(unittest.TestCase):
+    """prep / semgrep / remap on a notebook, all three report formats."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = Path(tempfile.mkdtemp())
+        cls.py_rules = Path(tempfile.mkdtemp())
+        (cls.py_rules / "py.yaml").write_text(PY_RULES)
+        cls.text = notebook(NB_CELLS)
+        (cls.dir / "nb").mkdir()
+        (cls.dir / "nb" / "analysis.ipynb").write_text(cls.text)
+        git = ["git", "-C", str(cls.dir), "-c", "user.email=t@t", "-c", "user.name=t"]
+        subprocess.run(git[:3] + ["init", "-q"], check=True)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "init"], check=True)
+        docscan.prep([cls.dir], quiet=True)
+        cls.out = {}
+        for fmt, flag in [("json", "--json-output"), ("sarif", "--sarif-output"),
+                          ("gitlab-sast", "--gitlab-sast-output")]:
+            f = cls.dir / f"report.{fmt}"
+            subprocess.run(["semgrep", "scan", "--metrics=off", "--quiet", "--config",
+                            str(cls.py_rules), f"{flag}={f}", "."],
+                           cwd=cls.dir, stdout=subprocess.DEVNULL, check=True)
+            docscan.remap_file(f, None, "auto", False, [ROOT / "rules", cls.py_rules],
+                               quiet=True)
+            cls.out[fmt] = json.loads(f.read_text())
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.dir)
+        shutil.rmtree(cls.py_rules)
+
+    def findings(self, fmt):
+        return PythonWithSemgrep.findings(self, fmt, self.out[fmt])
+
+    def test_findings_on_the_notebook_lines(self):
+        nb = "nb/analysis.ipynb"
+        want = {(nb, nb_line(self.text, "    return subprocess.call(cmd, shell=True)"),
+                 "py-shell-true"),
+                (nb, nb_line(self.text, "x = eval(user_input)"), "py-eval")}
+        for fmt in ("json", "sarif", "gitlab-sast"):
+            got = self.findings(fmt)
+            self.assertEqual(got, want, fmt)    # import-style (best-practice) dropped too
+
+    def test_generic_rule_on_notebook_and_copy_deduplicated(self):
+        # A generic rule matches the raw .ipynb (inside a JSON string) and the
+        # copy: same line, different columns. Only one may survive remap.
+        rule = self.dir.parent / f"{self.dir.name}-generic.yaml"
+        rule.write_text(GENERIC_RULE.replace('pattern: password = "..."',
+                                             'pattern-regex: subprocess\\.call'))
+        try:
+            for fmt, flag in [("json", "--json-output"), ("sarif", "--sarif-output"),
+                              ("gitlab-sast", "--gitlab-sast-output")]:
+                f = self.dir / f"generic.{fmt}"
+                subprocess.run(["semgrep", "scan", "--metrics=off", "--quiet", "--config",
+                                str(rule), f"{flag}={f}", "nb"],
+                               cwd=self.dir, stdout=subprocess.DEVNULL, check=True)
+                before = self.findings_in(fmt, json.loads(f.read_text()))
+                docscan.remap_file(f, None, "auto", True, [ROOT / "rules"], quiet=True)
+                after = self.findings_in(fmt, json.loads(f.read_text()))
+                self.assertEqual(before, 2, fmt)       # on the notebook and on its copy
+                self.assertEqual(after, 1, fmt)
+        finally:
+            rule.unlink()
+
+    def findings_in(self, fmt, r):
+        if fmt == "json":
+            return len(r["results"])
+        if fmt == "sarif":
+            return len(r["runs"][0]["results"])
+        return len(r["vulnerabilities"])
+
+    def test_scan_command(self):
+        out = self.dir / "scan.json"
+        rc = docscan.main(["scan", str(self.dir / "nb"), "--config", str(self.py_rules),
+                           "-o", str(out)])
+        self.assertEqual(rc, 0)
+        got = {(r["path"].endswith("analysis.ipynb"), docscan.rule_name(r["check_id"]))
+               for r in json.loads(out.read_text())["results"]}
+        self.assertEqual(got, {(True, "py-shell-true"), (True, "py-eval")})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
