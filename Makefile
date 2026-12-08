@@ -21,7 +21,7 @@ build:
 # Score every rule against the database; fails on unexpected misses/false positives.
 test: taint build
 	python3 scripts/evaluate.py
-	python3 scripts/test_rdocs.py
+	python3 scripts/test_docscan.py
 
 # Check that cited URLs and #anchors resolve (needs network).
 links:
@@ -36,9 +36,10 @@ scan:
 	python3 scripts/scan_real.py $(REPOS)
 
 # Security rules over the R chunks of .Rmd/.qmd documents: make scan-docs REPOS="path/one"
-# (prints findings; scripts/rdocs.py --help for wrapping an existing Semgrep job).
+# (prints findings; scripts/docscan.py --help for Python chunks and for wrapping an
+# existing Semgrep job).
 scan-docs:
-	python3 scripts/rdocs.py scan $(REPOS)
+	python3 scripts/docscan.py scan $(REPOS)
 
 # Lint the rule files with Semgrep's own rule lints (yaml/semgrep/ in
 # semgrep-rules) and check they are valid config. Lints left out, see DECISIONS.md D20:

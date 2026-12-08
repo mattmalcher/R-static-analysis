@@ -25,7 +25,8 @@ are grounded in a database of cited good and bad examples.
 
 The limits are per-file analysis and no type information (see
 [DECISIONS.md](DECISIONS.md) D12, D16). Semgrep can't read `.Rmd`/`.qmd`;
-[`scripts/rdocs.py`](#r-markdown-and-quarto) covers their R chunks (D21).
+[`scripts/docscan.py`](#r-markdown-and-quarto) covers their R and Python
+chunks (D21, D22).
 
 ## What's here
 
@@ -75,41 +76,57 @@ themselves anyway. Suppress a reviewed finding inline with
 ### R Markdown and Quarto
 
 **A plain `semgrep scan` skips `.Rmd` and `.qmd` files without saying so.**
-`scripts/rdocs.py` (Python standard library only) gets the security rules
-onto their R chunks (D21). lintr and jarl already lint documents, so only
-findings from `category: security` rules are kept on them.
+`scripts/docscan.py` (Python standard library only) gets Semgrep onto their
+R chunks (D21) and Python chunks (D22). lintr and jarl already lint R in
+documents, so only findings from `category: security` rules are kept on
+them by default. (`scripts/rdocs.py` is the same tool under its old name.)
 
 In CI, wrap the Semgrep job you already run. Nothing else changes:
 
 ```yaml
 # GitLab CI (GitHub Actions: the same three commands as steps)
 script:
-  - python3 r-static-analysis/scripts/rdocs.py prep .
-  - semgrep scan --config r-static-analysis/rules/r/ ... --json -o semgrep.json .
-  - python3 r-static-analysis/scripts/rdocs.py remap semgrep.json
+  - python3 r-static-analysis/scripts/docscan.py prep .
+  - semgrep scan --config r-static-analysis/rules/r/ --config p/python ... --json -o semgrep.json .
+  - python3 r-static-analysis/scripts/docscan.py remap semgrep.json
 ```
 
-- `prep` writes an R copy next to each document (`report.Rmd` ->
-  `report.Rmd.R`). Semgrep scans untracked files, so the copies are picked
-  up as they are, except where `.gitignore` matches them (some Quarto
-  projects ignore everything but their documents). `prep` lists any such
-  copies in a warning; add `--no-git-ignore` to the scan to include them.
+- `prep` writes a copy next to each document for each language it has
+  chunks in: `report.qmd` -> `report.qmd.R` and/or `report.qmd.py`. Semgrep
+  scans untracked files, so the copies are picked up as they are, except
+  where `.gitignore` matches them (some Quarto projects ignore everything
+  but their documents). `prep` lists any such copies in a warning; add
+  `--no-git-ignore` to the scan to include them. This repo has R rules
+  only: Python chunks are for whatever Python rule sets you run.
 - `remap` edits the report in place (Semgrep JSON, `--gitlab-sast` or
   SARIF): it moves findings from the copies to the documents, drops
   non-security findings on copies, and removes duplicates from generic or
-  regex rules that matched both a document and its copy. For GitLab SAST
-  reports it reads the security rule ids from this repo's `rules/`
-  (`--rules DIR` if it lives elsewhere). Ordinary `.R` findings are left alone.
-- Off CI, `rdocs.py scan PATHS` (or `make scan-docs REPOS=...`) does it all
-  in one go, scanning only the documents; `rdocs.py clean PATHS` deletes copies.
+  regex rules that matched both a document and its copy. Ordinary `.R` and
+  `.py` findings are left alone. Semgrep JSON records each rule's category.
+  GitLab SAST reports don't, and SARIF only marks a rule as security when
+  it has a CWE, so for those two `remap` also reads rule files: this repo's
+  `rules/` by default, plus any folder you name with `--rules` (repeat it,
+  and include this repo's `rules/` too). **With Python rules and a GitLab
+  or SARIF report, name the Python rules' folder**, or their findings in
+  documents are dropped.
+- Off CI, `docscan.py scan PATHS` (or `make scan-docs REPOS=...`) does it
+  all in one go, scanning only the documents (add `--config` for Python
+  rules); `docscan.py clean PATHS` deletes copies.
 
 **The copy contract**, for anyone converting reports with their own script
-instead of `remap`: a copy is the document's path with `.R` appended, and
-every line outside an R chunk is blank, so line and column numbers are the
-document's. Map a path ending in `.Rmd.R` or `.qmd.R` (any case) back by
-dropping the final `.R`. R chunks are ```` ```{r} ````, ```` ```{r label, opts} ````
-and the like; a bare ```` ```r ```` block, other engines and inline
-`` `r ...` `` code are not scanned. `# nosemgrep` works inside chunks.
+instead of `remap`: a copy is the document's path with `.R` or `.py`
+appended, and every line outside that language's chunks is blank, so line
+numbers are the document's. Map a path ending in `.Rmd.R`, `.Rmd.py`,
+`.qmd.R` or `.qmd.py` (any case for the document part) back by dropping the
+last extension. Columns match too, except in a Python chunk indented under
+a list item, whose indentation is removed because Python can't run
+indented top-level code.
+
+What counts as a chunk: ```` ```{r} ````, ```` ```{python label, opts} ```` and
+the like. Not scanned: bare ```` ```r ````/```` ```python ```` blocks (shown,
+not run), other engines, inline `` `r ...` `` code, IPython `%magic`/`!shell`
+lines and `%%` cells, and chunk lines that only include other code
+(`{{< include x.py >}}`, knitr's `<<label>>`). `# nosemgrep` works inside chunks.
 
 ### Security coverage
 
@@ -143,7 +160,7 @@ for the parse check.
 ```sh
 make taint   # regenerate rules/r/injection.yaml from scripts/gen_taint_rules.py
 make build   # validate db (schema, citations, every snippet parses in R); write corpus + catalogue
-make test    # taint + build, score every rule against the db (fails on regressions), test rdocs.py
+make test    # taint + build, score every rule against the db (fails on regressions), test docscan.py
 make links   # check every cited URL/#anchor resolves (network)
 make lint-rules SEMGREP_RULES_DIR=...    # Semgrep's own lints on rules/ (needs a semgrep-rules checkout; D20)
 make import LINTR_DIR=... PKGAUDIT_DIR=...   # refresh the imported entries
@@ -173,7 +190,7 @@ Suggested next steps, in order:
    `make scan REPOS=...`. Public code has few uploads and secrets, so
    those rules are tested mainly by the database. Your code is the real
    test.
-2. **Scan R Markdown / Quarto** with `scripts/rdocs.py` around your Semgrep
+2. **Scan R Markdown / Quarto** with `scripts/docscan.py` around your Semgrep
    job (above, D21).
 3. **Add organisation-specific sources and sanitizers** to
    `gen_taint_rules.py`, e.g. your own input-validation helpers, and
