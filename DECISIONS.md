@@ -602,7 +602,12 @@ checked before building anything:
   `knitr::purl()` was rejected: it drops the prose (moving every line) and
   needs R.
 - Semgrep scans untracked files in a git checkout, so the copies need no
-  change to the scan.
+  change to the scan, unless `.gitignore` matches them: a folder scan
+  then skips them without a warning. Trying the tool on quarto-cli found
+  exactly that (a `*/*` pattern that allows back only listed files hid 7
+  copies). So `prep` asks git which copies are ignored and lists them in a
+  warning that names `--no-git-ignore`. `scan` doesn't need the check:
+  Semgrep scans files named on its command line even if git ignores them.
 - `remap` (Semgrep JSON, GitLab SAST, SARIF) moves findings back to the
   documents. It drops findings on copies from rules that aren't
   `category: security`, so findings lintr/jarl already give aren't
@@ -630,7 +635,9 @@ indented chunk and a `.qmd` with `#|` options); that prose, Python chunks,
 displayed code and nested examples are not scanned; that non-security
 findings are dropped on copies but kept on `.R` files; that `tests/`
 filters still apply; that a generic rule's duplicate is removed; and that
-the line-based security-id reader agrees with PyYAML.
+the line-based security-id reader agrees with PyYAML. Separate tests check
+that the `.gitignore` warning names exactly the hidden copies, stays quiet
+otherwise, and that `--no-git-ignore` brings them back into the scan.
 
 **What would change it.** Semgrep bringing extract mode back (the rule
 would replace `prep`/`remap`), or the R chunks needing cross-document

@@ -91,7 +91,9 @@ script:
 
 - `prep` writes an R copy next to each document (`report.Rmd` ->
   `report.Rmd.R`). Semgrep scans untracked files, so the copies are picked
-  up as they are; if your `.gitignore` matches them, add `--no-git-ignore`.
+  up as they are, except where `.gitignore` matches them (some Quarto
+  projects ignore everything but their documents). `prep` lists any such
+  copies in a warning; add `--no-git-ignore` to the scan to include them.
 - `remap` edits the report in place (Semgrep JSON, `--gitlab-sast` or
   SARIF): it moves findings from the copies to the documents, drops
   non-security findings on copies, and removes duplicates from generic or

@@ -22,6 +22,9 @@ of `remap`:
   * every line outside an R chunk is blank, so line and column numbers in
     the copy are the document's.
 
+Semgrep skips files that .gitignore matches when it scans a folder; `prep`
+warns if any copy is matched, and Semgrep's --no-git-ignore fixes it.
+
 So to map a finding back, drop the final ".R" from a path ending in
 ".Rmd.R" or ".qmd.R" (any case). `remap` does that, and also drops
 findings on copies from rules that are not security rules (lintr and jarl
@@ -120,8 +123,45 @@ def find(paths: list[Path], pattern: re.Pattern) -> list[Path]:
     return found
 
 
-def prep(paths: list[Path], quiet: bool = False) -> list[Path]:
-    """Write the copies; return their paths."""
+def gitignored(copies: list[Path]) -> list[Path]:
+    """The copies that git ignores. Semgrep skips ignored files when it scans
+    a folder, so these would be missed without --no-git-ignore. Empty if git
+    is unavailable or the copies are not in a git work tree."""
+    by_top: dict[str, list[Path]] = {}
+    tops: dict[Path, str | None] = {}
+    for c in copies:
+        d = c.resolve().parent
+        if d not in tops:
+            r = subprocess.run(["git", "-C", str(d), "rev-parse", "--show-toplevel"],
+                               capture_output=True, text=True)
+            tops[d] = r.stdout.strip() if r.returncode == 0 else None
+        if tops[d]:
+            by_top.setdefault(tops[d], []).append(c)
+    ignored = []
+    for top, cs in by_top.items():
+        r = subprocess.run(["git", "-C", top, "check-ignore", "--stdin"],
+                           input="\n".join(str(c.resolve()) for c in cs),
+                           capture_output=True, text=True)
+        hit = {Path(l).resolve() for l in r.stdout.splitlines() if l}
+        ignored += [c for c in cs if c.resolve() in hit]
+    return ignored
+
+
+def warn_ignored(ignored: list[Path]) -> None:
+    n = len(ignored)
+    print(f"rdocs: warning: {n} cop{'y is' if n == 1 else 'ies are'} matched by .gitignore, "
+          "and Semgrep skips ignored files when it scans a folder:", file=sys.stderr)
+    for c in ignored[:10]:
+        print(f"rdocs:   {c}", file=sys.stderr)
+    if n > 10:
+        print(f"rdocs:   ... and {n - 10} more", file=sys.stderr)
+    print("rdocs: run Semgrep with --no-git-ignore so these documents are scanned.",
+          file=sys.stderr)
+
+
+def prep(paths: list[Path], quiet: bool = False, check_ignored: bool = True) -> list[Path]:
+    """Write the copies; return their paths. Warns (even when quiet) about
+    copies that .gitignore hides from Semgrep, unless check_ignored is off."""
     copies = []
     for doc in find(paths, DOC_RE):
         dest = copy_path(doc)
@@ -136,6 +176,10 @@ def prep(paths: list[Path], quiet: bool = False) -> list[Path]:
         code = MARKER.format(name=doc.name) + code
         dest.write_bytes(code.encode("utf-8", errors="surrogateescape"))
         copies.append(dest)
+    if check_ignored and copies and shutil.which("git"):
+        ignored = gitignored(copies)
+        if ignored:
+            warn_ignored(ignored)
     if not quiet:
         print(f"rdocs: wrote {len(copies)} R cop{'y' if len(copies) == 1 else 'ies'} "
               "of .Rmd/.qmd documents", file=sys.stderr)
@@ -361,7 +405,8 @@ def scan(paths: list[Path], configs: list[str], out: Path | None, fmt: str,
     if not shutil.which("semgrep"):
         sys.exit("rdocs: semgrep not found on PATH")
     existing = {c for c in find(paths, COPY_RE) if is_generated(c)}
-    copies = prep(paths)
+    # Semgrep scans files named on its command line even if git ignores them.
+    copies = prep(paths, check_ignored=False)
     if not copies:
         print("rdocs: no .Rmd/.qmd documents found; nothing to scan", file=sys.stderr)
         return 0

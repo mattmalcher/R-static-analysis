@@ -162,6 +162,65 @@ class PrepAndClean(unittest.TestCase):
         self.assertEqual((self.dir / "a" / "report.Rmd.R").read_text(), "x <- 1\n")
 
 
+@unittest.skipUnless(shutil.which("git"), "git not installed")
+class GitignoreWarning(unittest.TestCase):
+    """A .gitignore that matches the copies hides them from a folder scan."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        (self.dir / "a").mkdir()
+        (self.dir / "a" / "report.Rmd").write_text(QMD)
+        (self.dir / "b.qmd").write_text(QMD)
+        git = ["git", "-C", str(self.dir), "-c", "user.email=t@t", "-c", "user.name=t"]
+        subprocess.run(git[:3] + ["init", "-q"], check=True)
+        # As in some Quarto projects: ignore everything in subfolders but documents.
+        (self.dir / ".gitignore").write_text("*/*\n!*/*.Rmd\n")
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "init"], check=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def prep_stderr(self, **kw):
+        import contextlib
+        import io
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rdocs.prep([self.dir], quiet=True, **kw)
+        return err.getvalue()
+
+    def test_warns_about_ignored_copies_only(self):
+        err = self.prep_stderr()
+        self.assertIn("1 copy is matched by .gitignore", err)
+        self.assertIn("report.Rmd.R", err)
+        self.assertNotIn("b.qmd.R", err)
+        self.assertIn("--no-git-ignore", err)
+
+    def test_no_warning_when_nothing_ignored(self):
+        (self.dir / ".gitignore").write_text("")
+        self.assertEqual(self.prep_stderr(), "")
+
+    def test_no_warning_outside_git(self):
+        shutil.rmtree(self.dir / ".git")
+        self.assertEqual(self.prep_stderr(), "")
+
+    def test_scan_does_not_warn(self):
+        self.assertEqual(self.prep_stderr(check_ignored=False), "")
+
+    @unittest.skipUnless(shutil.which("semgrep"), "semgrep not installed")
+    def test_warning_is_accurate_and_the_fix_works(self):
+        self.prep_stderr()
+
+        def found(*flags):
+            r = subprocess.run(["semgrep", "scan", "--metrics=off", "--quiet", "--json",
+                                "--config", str(RULES), *flags, "."],
+                               cwd=self.dir, capture_output=True, text=True, check=True)
+            return {x["path"] for x in json.loads(r.stdout)["results"]}
+
+        self.assertEqual(found(), {"b.qmd.R"})      # the ignored copy is skipped ...
+        self.assertEqual(found("--no-git-ignore"), {"a/report.Rmd.R", "b.qmd.R"})  # ... until
+
+
 class Paths(unittest.TestCase):
     def test_doc_path(self):
         self.assertEqual(rdocs.doc_path("a/b.Rmd.R"), "a/b.Rmd")
