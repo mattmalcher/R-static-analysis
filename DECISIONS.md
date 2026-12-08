@@ -246,10 +246,10 @@ See `docs/REALWORLD.md` for counts and the triage.
 - **Per-file analysis.** A seed set in another script, a helper that
   validates inputs in another file, or a reactive defined in a module are
   invisible to the rules.
-- **R Markdown / Quarto are not scanned.** Semgrep doesn't parse `.Rmd`
-  or `.qmd`. Analysis repos often keep most code there. Extracting chunks to
-  temporary `.R` files before scanning (e.g. `knitr::purl()`) is the
-  obvious fix, but it isn't built here.
+- **R Markdown / Quarto are not scanned by Semgrep.** It doesn't parse
+  `.Rmd` or `.qmd`, and analysis repos often keep most code there.
+  *Superseded by D21:* `scripts/rdocs.py` runs the security rules on their
+  R chunks.
 - **Hand triage was sampled, not exhaustive.** The precision notes in
   `docs/REALWORLD.md` are judgements on samples, by one reviewer.
 
@@ -568,3 +568,70 @@ patterns. `make test` gives the same scores as before, and
 **What would change it.** Submitting the rules to the registry (fill in
 the three metadata fields), or a Semgrep release that can anchor
 parameter-use sources without a bare metavariable.
+
+## D21. R Markdown and Quarto: line-preserving copies around any Semgrep job
+
+**Context.** Semgrep skips `.Rmd` and `.qmd` without a warning (D12), and in
+analysis repositories that is often most of the code (issue #3). What was
+checked before building anything:
+
+- **Semgrep's extract mode** (`mode: extract`, `dest-language: r`) was
+  made for this and was removed in 1.65.0. On 1.188.0 such a rule is
+  accepted with no error, matches exactly the R chunks, and then runs as an
+  ordinary search rule: no R rule runs inside the chunks. A scan using it
+  would look clean while checking nothing.
+- **Other tools.** lintr and jarl (0.5.0+) lint the R chunks of documents,
+  but do no security analysis. SonarQube's R support includes `.Rmd`
+  chunks, but its documented checks are reliability, maintainability and
+  secrets; `.qmd` isn't in its file list. pkgaudit and oysteR don't read
+  documents. A 2026 survey of open-source static-analysis tools lists no
+  security scanner for R. So code quality in documents is covered;
+  security in documents is not.
+- **How the rules get used.** Most likely imported into a Semgrep job a
+  team already runs in CI, next to other rule sets. A second, separate
+  document scan would mean a second job, configuration and report.
+
+**Decision.** `scripts/rdocs.py`, standard library only so it runs in the
+`semgrep/semgrep` image, wraps whatever scan already runs:
+
+- `prep` writes `<document>.R` next to each document. Every line outside an
+  R chunk is blank, so lines and columns are the document's, and `paths:`
+  filters see the document's folder. Line 1 is always blank in the
+  document's terms, so it carries a "generated" marker; `prep` won't
+  overwrite a file without it and `clean` only deletes files with it.
+  `knitr::purl()` was rejected: it drops the prose (moving every line) and
+  needs R.
+- Semgrep scans untracked files in a git checkout, so the copies need no
+  change to the scan.
+- `remap` (Semgrep JSON, GitLab SAST, SARIF) moves findings back to the
+  documents. It drops findings on copies from rules that aren't
+  `category: security`, so findings lintr/jarl already give aren't
+  repeated. It also removes the duplicates that generic or regex rules
+  produce by matching a document and its copy. JSON and SARIF carry each
+  rule's category; GitLab SAST reports don't, so for them `remap` reads the
+  security rule ids from `rules/`, and other rules' findings on copies are
+  dropped (for generic rules the document's own finding remains).
+- The path rule (drop the final `.R` from `*.Rmd.R`/`*.qmd.R`) is
+  documented as a contract, so a team's own report converter can do the
+  remapping instead.
+- `scan` is the standalone version: it scans only the copies, so `.R` files
+  are left to the usual scan.
+
+Chunks: ```` ```{r ...} ```` (any options, `R` or `r`). Not scanned: bare
+```` ```r ```` (displayed, not run), other engines (`python`, `sql`,
+`rcpp`, ...), chunks inside a longer fence (a document showing chunk
+syntax), inline `` `r ...` ``, child documents, `.Rnw`. `eval = FALSE`
+chunks are scanned, since example code gets copied.
+
+**Evidence.** `scripts/test_rdocs.py` (part of `make test`) runs prep,
+Semgrep and remap in a throwaway git repository, for all three report
+formats. It checks that findings land on the document's line (including an
+indented chunk and a `.qmd` with `#|` options); that prose, Python chunks,
+displayed code and nested examples are not scanned; that non-security
+findings are dropped on copies but kept on `.R` files; that `tests/`
+filters still apply; that a generic rule's duplicate is removed; and that
+the line-based security-id reader agrees with PyYAML.
+
+**What would change it.** Semgrep bringing extract mode back (the rule
+would replace `prep`/`remap`), or the R chunks needing cross-document
+analysis (child documents, `source()`d scripts).
