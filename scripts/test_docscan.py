@@ -456,6 +456,22 @@ class ExtractPython(unittest.TestCase):
         for needle in ("%matplotlib", "!pip", "%%bash", "a shell cell"):
             self.assertNotIn(needle, self.code, needle)
 
+    def test_shell_brackets_do_not_hide_following_python(self):
+        for shell in (r"!echo \(", "!echo # ("):
+            with self.subTest(shell=shell):
+                text = "```{python}\n" + shell + "\nx = eval(user_input)\n```\n"
+                code, _, _ = docscan.extract(text, "python")
+                self.assertEqual(code.splitlines()[2], "x = eval(user_input)")
+
+    def test_ipython_continuations_end_before_python_resumes(self):
+        cases = ["%timeit sum(x for x in\n    range(10))\n",
+                 "!echo " + "\\" + "\n" + r"\(" + "\n"]
+        for command in cases:
+            with self.subTest(command=command):
+                text = "```{python}\n" + command + "x = eval(user_input)\n```\n"
+                code, _, _ = docscan.extract(text, "python")
+                self.assertEqual(code.splitlines()[1:4], ["", "", "x = eval(user_input)"])
+
     def test_indented_chunk_is_dedented_on_the_same_lines(self):
         n = line_of(MIXED, "if True:")
         self.assertEqual(self.lines[n - 1], "if True:")
@@ -679,7 +695,7 @@ NB_CELLS = [
     ("code", ""),
     ("code", "%%bash\necho hi"),
     ("code", "%timeit sum(x for x in\n             range(10))\nlearn.fit??\n?print"),
-    ("code", "def run(cmd):\n    return subprocess.call(cmd, shell=True)\n\nx = eval(user_input)"),
+    ("code", "def run(cmd):\n    return subprocess.call(cmd, shell=True)\n\n!echo \\(\nx = eval(user_input)"),
     ("raw", "eval(raw_cell)"),
 ]
 
@@ -735,6 +751,23 @@ class NotebookCopy(unittest.TestCase):
         self.assertIn("R, not Python", docscan.notebook_copy(notebook(NB_CELLS, language="R"))[1])
         self.assertIn("not set", docscan.notebook_copy(notebook(NB_CELLS, language=None))[1])
         self.assertIn("JSON", docscan.notebook_copy("{not json")[1])
+
+    def test_list_source_with_multiple_code_lines_is_skipped(self):
+        nb = json.loads(notebook([("code", "x = 1")]))
+        for source in (["x = 1\ny = eval(user_input)\n", "z = 3\n"],
+                       ["x = 1\n\n"]):
+            with self.subTest(source=source):
+                nb["cells"][0]["source"] = source
+                code, why = docscan.notebook_copy(json.dumps(nb, indent=1))
+                self.assertIsNone(code)
+                self.assertIn("one line per JSON line", why)
+
+    def test_shell_brackets_preserve_following_notebook_code(self):
+        text = notebook([("code", "!echo \\(\nx = eval(user_input)\n")])
+        code, why = docscan.notebook_copy(text)
+        self.assertEqual(why, "")
+        self.assertEqual(code.splitlines()[nb_line(text, "x = eval(user_input)") - 1],
+                         "x = eval(user_input)")
 
     def test_crlf(self):
         text = notebook(NB_CELLS).replace("\n", "\r\n")

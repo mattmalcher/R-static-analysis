@@ -134,18 +134,21 @@ def finish_python_chunk(lines: list[str], indent: str) -> list[str]:
         # %%bash, %%html, ...: the whole cell is another language.
         return [ending(l) for l in lines]
     out = []
-    # A %/! line continues onto the next while its brackets are open or it
-    # ends in a backslash (e.g. a %timeit call spread over two lines).
+    # Python magics can continue through open brackets. Shell escapes use
+    # shell syntax: brackets there must not consume following Python lines.
+    # Both kinds can continue with an explicit trailing backslash.
     depth, backslash = 0, False
+    shell = False
     for l in lines:
         b = body(l)
         if depth > 0 or backslash:
-            depth = max(depth + bracket_balance(b), 0)
+            depth = 0 if shell else max(depth + bracket_balance(b), 0)
             backslash = b.rstrip().endswith("\\")
             out.append(ending(l))
             continue
         if IPY_LINE_RE.match(b):
-            depth = max(bracket_balance(b), 0)
+            shell = b.lstrip().startswith("!")
+            depth = 0 if shell else max(bracket_balance(b), 0)
             backslash = b.rstrip().endswith("\\")
             out.append(ending(l))
             continue
@@ -249,7 +252,10 @@ def notebook_copy(text: str) -> tuple[str | None, str]:
             i += 1
             while i < len(lines) and not LIST_END_RE.match(lines[i]):
                 try:
-                    got.append(json.loads(lines[i].strip().rstrip(",")))
+                    g = json.loads(lines[i].strip().rstrip(","))
+                    if not isinstance(g, str) or len(g.splitlines()) > 1:
+                        return None, layout
+                    got.append(g)
                 except ValueError:
                     return None, layout
                 at.append(i)
@@ -260,7 +266,7 @@ def notebook_copy(text: str) -> tuple[str | None, str]:
             except ValueError:
                 return None, layout
             v = "".join(v) if isinstance(v, list) else v
-            if v.rstrip("\n").count("\n"):
+            if len(v.splitlines()) > 1:
                 return None, layout           # several code lines on one JSON line
             if v:
                 got, at = [v], [i]
