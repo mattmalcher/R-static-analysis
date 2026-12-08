@@ -22,6 +22,7 @@ rules:
       lintr-equivalent: "seq_linter (default)"
       jarl-equivalent: seq
       category: correctness
+      technology: [r]
       confidence: HIGH
       db-entries: [correct.one-to-length]
       db-related: [lintr.seq]
@@ -44,6 +45,7 @@ rules:
       lintr-equivalent: "undesirable_function_linter (sapply)"
       jarl-equivalent: undesirable_function
       category: correctness
+      technology: [r]
       confidence: MEDIUM
       db-entries: [correct.sapply-in-functions]
       references:
@@ -68,6 +70,7 @@ rules:
       lintr-equivalent: "class_equals_linter (default)"
       jarl-equivalent: class_equals
       category: correctness
+      technology: [r]
       confidence: HIGH
       db-entries: [correct.class-equals]
       db-related: [lintr.class_equals]
@@ -89,6 +92,7 @@ rules:
       lintr-equivalent: "vector_logic_linter (default)"
       jarl-equivalent: vector_logic
       category: correctness
+      technology: [r]
       confidence: HIGH
       db-entries: [correct.vector-in-if]
       db-related: [lintr.vector_logic]
@@ -114,6 +118,7 @@ rules:
       lintr-equivalent: "T_and_F_symbol_linter (default)"
       jarl-equivalent: true_false_symbol
       category: correctness
+      technology: [r]
       confidence: MEDIUM
       db-related: [lintr.T_and_F_symbol]
 
@@ -136,6 +141,7 @@ rules:
       lintr-equivalent: "equals_na_linter (default)"
       jarl-equivalent: equals_na
       category: correctness
+      technology: [r]
       confidence: HIGH
       db-related: [lintr.equals_na]
 
@@ -156,6 +162,7 @@ rules:
       lintr-equivalent: "all_equal_linter"
       jarl-equivalent: all_equal
       category: correctness
+      technology: [r]
       confidence: HIGH
       db-related: [lintr.all_equal]
 
@@ -179,6 +186,7 @@ rules:
       lintr-equivalent: "undesirable_function_linter (library, require); library_call_linter"
       jarl-equivalent: undesirable_function
       category: package
+      technology: [r]
       confidence: HIGH
       db-entries: [pkg.library-in-package-code]
       references:
@@ -199,6 +207,7 @@ rules:
       lintr-equivalent: "undesirable_function_linter (source)"
       jarl-equivalent: undesirable_function
       category: package
+      technology: [r]
       confidence: HIGH
       db-entries: [pkg.source-in-package]
 
@@ -210,8 +219,7 @@ rules:
       runs afterwards behaves differently. Save the old value and restore it with
       on.exit(..., add = TRUE), or use withr::local_*().
     patterns:
-      - pattern-either:
-          - pattern: $SETTER(...)
+      - pattern: $SETTER(...)
       - metavariable-regex:
           metavariable: $SETTER
           regex: ^(base::|graphics::)?(options|par|setwd|Sys\.setenv|Sys\.setlocale|Sys\.umask|sink|RNGkind)$
@@ -234,6 +242,7 @@ rules:
       lintr-equivalent: "undesirable_function_linter (options, par, setwd, sink, Sys.setenv, Sys.setlocale); ours is restore-aware, lintr flags every call"
       jarl-equivalent: undesirable_function
       category: package
+      technology: [r]
       confidence: MEDIUM
       db-entries: [pkg.global-state-not-restored]
       references:
@@ -254,6 +263,7 @@ rules:
       lintr-equivalent: "undesirable_operator_linter (:::)"
       jarl-equivalent: undesirable_operator
       category: package
+      technology: [r]
       confidence: MEDIUM
       db-entries: [pkg.triple-colon]
 
@@ -272,6 +282,7 @@ rules:
       lintr-equivalent: "undesirable_function_linter (browser, debug, debugonce, debugcall, trace, undebug)"
       jarl-equivalent: undesirable_function
       category: package
+      technology: [r]
       confidence: HIGH
       db-entries: [pkg.debug-calls-left-in]
 
@@ -296,6 +307,7 @@ rules:
     metadata:
       lintr-equivalent: "package_hooks_linter"
       category: package
+      technology: [r]
       confidence: HIGH
       db-entries: [pkg.startup-message]
       db-related: [lintr.package_hooks]
@@ -313,6 +325,7 @@ rules:
       lintr-equivalent: "undesirable_function_linter (setwd)"
       jarl-equivalent: undesirable_function
       category: reproducibility
+      technology: [r]
       confidence: HIGH
       db-entries: [repro.setwd-in-script]
       references:
@@ -332,6 +345,7 @@ rules:
     metadata:
       lintr-equivalent: "absolute_path_linter"
       category: reproducibility
+      technology: [r]
       confidence: MEDIUM
       db-entries: [repro.absolute-path]
       db-related: [lintr.absolute_path]
@@ -361,6 +375,7 @@ rules:
       lintr-equivalent: "undesirable_function_linter (require)"
       jarl-equivalent: undesirable_function
       category: robustness
+      technology: [r]
       confidence: MEDIUM
       db-entries: [repro.require-in-script]
 
@@ -377,6 +392,7 @@ rules:
       lintr-equivalent: "undesirable_function_linter (attach)"
       jarl-equivalent: undesirable_function
       category: robustness
+      technology: [r]
       confidence: HIGH
       db-entries: [repro.attach]
       references:

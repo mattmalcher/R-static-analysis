@@ -1,8 +1,11 @@
 # Paths to upstream checkouts, only needed for `make import`.
 LINTR_DIR    ?= ../lintr
 PKGAUDIT_DIR ?= ../pkgaudit
+# Checkout of https://github.com/semgrep/semgrep-rules, only needed for
+# `make lint-rules`: its yaml/semgrep/ folder holds Semgrep's lints for rule files.
+SEMGREP_RULES_DIR ?= ../semgrep-rules
 
-.PHONY: all taint build test links import scan
+.PHONY: all taint build test links import scan lint-rules
 
 all: build test
 
@@ -30,3 +33,17 @@ import:
 # Run the rules over real checkouts: make scan REPOS="path/one path/two"
 scan:
 	python3 scripts/scan_real.py $(REPOS)
+
+# Lint the rule files with Semgrep's own rule lints (yaml/semgrep/ in
+# semgrep-rules) and check they are valid config. Lints left out, see DECISIONS.md D20:
+#   slow-pattern-single-metavariable  `pattern: $P` + focus-metavariable is how the
+#       taint sources pick out every use of a parameter; there is no anchor to use.
+#   metadata-likelihood/impact/subcategory  Semgrep-registry publishing fields.
+LINT_SKIP    := slow-pattern-single-metavariable metadata-likelihood metadata-impact metadata-subcategory
+LINT_DIR      = $(SEMGREP_RULES_DIR)/yaml/semgrep
+LINT_CONFIGS  = $(filter-out %.test.yaml $(patsubst %,$(LINT_DIR)/%.yaml,$(LINT_SKIP)), \
+                  $(wildcard $(LINT_DIR)/*.yaml $(LINT_DIR)/consistency/*.yaml))
+lint-rules: taint
+	@test -d $(LINT_DIR) || { echo "no $(LINT_DIR): git clone https://github.com/semgrep/semgrep-rules $(SEMGREP_RULES_DIR)"; exit 2; }
+	semgrep --validate --metrics=off --config rules/
+	semgrep scan --metrics=off --error $(addprefix --config ,$(LINT_CONFIGS)) rules/

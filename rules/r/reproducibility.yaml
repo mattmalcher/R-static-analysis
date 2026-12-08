@@ -10,6 +10,7 @@ rules:
       - pattern: remove(list = ls(...), ...)
     metadata:
       category: reproducibility
+      technology: [r]
       confidence: HIGH
       db-entries: [repro.rm-list-ls]
 
@@ -31,6 +32,7 @@ rules:
       - pattern: pacman::p_load(...)
     metadata:
       category: reproducibility
+      technology: [r]
       confidence: HIGH
       db-entries: [repro.install-packages-in-script]
 
@@ -45,6 +47,7 @@ rules:
       - pattern: save(..., list = ls(...), ...)
     metadata:
       category: reproducibility
+      technology: [r]
       confidence: HIGH
       db-entries: [repro.save-workspace]
 
@@ -69,6 +72,7 @@ rules:
           regex: (?i)^(.*/)?(raw|data-raw|data_raw|raw-data|raw_data|rawdata)(/.*)?$
     metadata:
       category: reproducibility
+      technology: [r]
       confidence: MEDIUM
       db-entries: [repro.modify-raw-data]
 
@@ -88,6 +92,7 @@ rules:
       - pattern: 'tryCatch(..., error = function($E) invisible(), ...)'
     metadata:
       category: robustness
+      technology: [r]
       confidence: LOW
       db-entries: [repro.blanket-suppress-warnings]
       references:

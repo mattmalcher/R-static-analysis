@@ -327,8 +327,13 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
+    technology:
+    - r
+    - shiny
+    - plumber
     cwe: 'CWE-94: Improper Control of Generation of Code (''Code Injection'')'
-    owasp: A03:2021 - Injection
+    owasp:
+    - A03:2021 - Injection
     confidence: HIGH
     db-entries:
     - shiny.eval-user-code
@@ -638,8 +643,13 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
+    technology:
+    - r
+    - shiny
+    - plumber
     cwe: 'CWE-79: Improper Neutralization of Input During Web Page Generation (''Cross-site Scripting'')'
-    owasp: A03:2021 - Injection
+    owasp:
+    - A03:2021 - Injection
     confidence: HIGH
     db-entries:
     - shiny.html-from-input
@@ -973,8 +983,13 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
+    technology:
+    - r
+    - shiny
+    - plumber
     cwe: 'CWE-78: Improper Neutralization of Special Elements used in an OS Command (''OS Command Injection'')'
-    owasp: A03:2021 - Injection
+    owasp:
+    - A03:2021 - Injection
     confidence: HIGH
     db-entries:
     - security.request-to-shell-command
@@ -1326,8 +1341,13 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
+    technology:
+    - r
+    - shiny
+    - plumber
     cwe: 'CWE-22: Improper Limitation of a Pathname to a Restricted Directory (''Path Traversal'')'
-    owasp: A01:2021 - Broken Access Control
+    owasp:
+    - A01:2021 - Broken Access Control
     confidence: MEDIUM
     db-entries:
     - security.path-traversal
@@ -1650,8 +1670,13 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
+    technology:
+    - r
+    - shiny
+    - plumber
     cwe: 'CWE-918: Server-Side Request Forgery (SSRF)'
-    owasp: A10:2021 - Server-Side Request Forgery
+    owasp:
+    - A10:2021 - Server-Side Request Forgery
     confidence: MEDIUM
     db-entries:
     - security.request-chooses-url
@@ -1939,8 +1964,13 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
+    technology:
+    - r
+    - shiny
+    - plumber
     cwe: 'CWE-470: Use of Externally-Controlled Input to Select Classes or Code (''Unsafe Reflection'')'
-    owasp: A03:2021 - Injection
+    owasp:
+    - A03:2021 - Injection
     confidence: HIGH
     db-entries:
     - security.request-chooses-function
@@ -2411,8 +2441,13 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
+    technology:
+    - r
+    - shiny
+    - plumber
     cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
-    owasp: A03:2021 - Injection
+    owasp:
+    - A03:2021 - Injection
     confidence: HIGH
     db-entries:
     - security.sql-from-request
@@ -2694,8 +2729,13 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
+    technology:
+    - r
+    - shiny
+    - plumber
     cwe: 'CWE-502: Deserialization of Untrusted Data'
-    owasp: A08:2021 - Software and Data Integrity Failures
+    owasp:
+    - A08:2021 - Software and Data Integrity Failures
     confidence: HIGH
     db-entries:
     - security.request-to-deserialization
@@ -2984,8 +3024,13 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
+    technology:
+    - r
+    - shiny
+    - plumber
     cwe: 'CWE-639: Authorization Bypass Through User-Controlled Key'
-    owasp: A01:2021 - Broken Access Control
+    owasp:
+    - A01:2021 - Broken Access Control
     confidence: MEDIUM
     db-entries:
     - security.request-chooses-table
@@ -3465,8 +3510,19 @@ rules:
     - focus-metavariable: $P
   metadata:
     category: security
-    cwe: 'CWE-20: Improper Input Validation'
-    owasp: A03:2021 - Injection
+    technology:
+    - r
+    - plumber
+    cwe:
+    - 'CWE-94: Improper Control of Generation of Code (''Code Injection'')'
+    - 'CWE-78: Improper Neutralization of Special Elements used in an OS Command (''OS Command Injection'')'
+    - 'CWE-22: Improper Limitation of a Pathname to a Restricted Directory (''Path Traversal'')'
+    - 'CWE-918: Server-Side Request Forgery (SSRF)'
+    - 'CWE-470: Use of Externally-Controlled Input to Select Classes or Code (''Unsafe Reflection'')'
+    - 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
+    - 'CWE-502: Deserialization of Untrusted Data'
+    owasp:
+    - A03:2021 - Injection
     confidence: MEDIUM
     db-entries:
     - security.plumber-named-endpoint
@@ -3722,8 +3778,11 @@ rules:
         regex: ^(\\?'|\\?"|\[\\?'\]|\[\\?"\])$
   metadata:
     category: security
+    technology:
+    - r
     cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
-    owasp: A03:2021 - Injection
+    owasp:
+    - A03:2021 - Injection
     confidence: MEDIUM
     db-entries:
     - security.sql-string-building
@@ -3939,8 +3998,11 @@ rules:
         regex: ^(\\?'|\\?"|\[\\?'\]|\[\\?"\])$
   metadata:
     category: security
+    technology:
+    - r
     cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
-    owasp: A03:2021 - Injection
+    owasp:
+    - A03:2021 - Injection
     confidence: MEDIUM
     db-entries:
     - security.sql-from-data
@@ -4038,8 +4100,11 @@ rules:
         regex: (?i)^(?!(base::)?(sQuote|dQuote|shQuote)$).*(quote|escape)
   metadata:
     category: security
+    technology:
+    - r
     cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
-    owasp: A03:2021 - Injection
+    owasp:
+    - A03:2021 - Injection
     confidence: HIGH
     db-entries:
     - security.sql-hand-rolled-escaping
@@ -4123,8 +4188,11 @@ rules:
         regex: (?i)^(?!(base::)?(sQuote|dQuote|shQuote)$).*(quote|escape)
   metadata:
     category: security
+    technology:
+    - r
     cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command (''SQL Injection'')'
-    owasp: A03:2021 - Injection
+    owasp:
+    - A03:2021 - Injection
     confidence: MEDIUM
     db-entries:
     - security.sql-built-with-glue
@@ -4170,8 +4238,11 @@ rules:
   - pattern: substring(...)
   metadata:
     category: security
+    technology:
+    - r
     cwe: 'CWE-532: Insertion of Sensitive Information into Log File'
-    owasp: A09:2021 - Security Logging and Monitoring Failures
+    owasp:
+    - A09:2021 - Security Logging and Monitoring Failures
     confidence: MEDIUM
     db-entries:
     - security.secret-in-logs

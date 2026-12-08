@@ -526,3 +526,45 @@ controls**: scan the files the PR changed, before and after.
   validators be followed instead of listed.
 - A labelled corpus large enough to measure recall properly rather than by
   seven controls.
+
+## D20. Lint the rule files with Semgrep's own rule lints
+
+**Context.** Semgrep keeps lints for rule files in the semgrep-rules repo
+(`yaml/semgrep/`; the registry pack `p/semgrep-rule-lints` has only 6 of
+them). They had not been run on this repo. Against semgrep-rules at
+`8eb1ac1`, 47 lints gave 260 findings:
+
+| lint | findings | outcome |
+|---|---|---|
+| `metadata-technology` | 78 | fixed: `technology: [r]`, plus `shiny`/`plumber` where the rule is about them |
+| `slow-pattern-single-metavariable` | 46 | left out (below) |
+| `metadata-likelihood`, `-impact`, `-subcategory` | 36 each | left out (below) |
+| `metadata-owasp` | 22 | fixed: `owasp` is now a list, as the lint expects |
+| `unnecessary-parent-operator` | 5 | fixed: four one-branch `pattern-either`s and one one-child `patterns` unwrapped |
+| `metadata-cwe-prohibited-or-discouraged` | 1 | fixed: `r-plumber-endpoint-arg-to-sink` had CWE-20, which MITRE discourages for mapping; it now lists the CWE of each sink class it covers, taken from the generated rules |
+
+**Decision.** `make lint-rules` runs `semgrep --validate` and the lints
+(with `--error`) on `rules/`, from a semgrep-rules checkout
+(`SEMGREP_RULES_DIR`, default `../semgrep-rules`). Four lints are left out:
+
+- `slow-pattern-single-metavariable`. 45 of the 46 hits are in the
+  generated taint rules: a bare `pattern: $P` next to `pattern-inside`
+  clauses that bind `$P` (a function parameter, a loop variable, the
+  argument of `sql()`), usually with `focus-metavariable`. That is how a
+  source or sanitizer picks out every use of a name; there is no more
+  specific pattern for "this variable". The other hit is inside a
+  `metavariable-pattern`, so it only searches one argument, not the file.
+  Run time is watched separately: `scan_real.py` uses `--timeout 60` and
+  reports timeouts (D19).
+- `metadata-likelihood`, `metadata-impact`, `metadata-subcategory`. These
+  are fields the Semgrep registry needs before it publishes a rule. Setting
+  them means grading each of the 36 security rules, which is a judgement
+  call, not a lint fix. Revisit if the rules are submitted to the registry.
+
+**Evidence.** All changes are to metadata or are equivalent rewrites of
+patterns. `make test` gives the same scores as before, and
+`results/evaluation.json` is unchanged.
+
+**What would change it.** Submitting the rules to the registry (fill in
+the three metadata fields), or a Semgrep release that can anchor
+parameter-use sources without a bare metavariable.
