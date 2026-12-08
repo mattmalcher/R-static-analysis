@@ -24,6 +24,7 @@ rules:
           function(id, ...) { ...; $X <- $INIT; ... }
     metadata:
       category: shiny
+      technology: [r, shiny]
       confidence: HIGH
       db-entries: [shiny.superassign-in-server]
       references:
@@ -55,6 +56,7 @@ rules:
               - pattern: observe($V($E))
     metadata:
       category: shiny
+      technology: [r, shiny]
       confidence: MEDIUM
       db-entries: [shiny.observe-to-derive-value]
       references:
@@ -83,6 +85,7 @@ rules:
             - pattern: eventReactive(...)
     metadata:
       category: shiny
+      technology: [r, shiny]
       confidence: HIGH
       db-entries: [shiny.output-defined-in-observer]
       references:
@@ -111,6 +114,7 @@ rules:
           ...
     metadata:
       category: security
+      technology: [r, shiny]
       cwe: "CWE-639: Authorization Bypass Through User-Controlled Key"
       confidence: MEDIUM
       db-entries: [shiny.unvalidated-input-lookup]
@@ -131,6 +135,7 @@ rules:
       - pattern: DT::datatable(..., escape = F, ...)
     metadata:
       category: security
+      technology: [r, shiny]
       cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
       confidence: MEDIUM
       db-entries: [shiny.dt-escape-false]
@@ -158,6 +163,7 @@ rules:
       - pattern-not-inside: path_sanitize(...)
     metadata:
       category: security
+      technology: [r, shiny]
       cwe: "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
       confidence: MEDIUM
       db-entries: [shiny.upload-original-filename]
@@ -180,6 +186,7 @@ rules:
       - pattern-not-inside: bindEvent(..., input$$F, ...)
     metadata:
       category: shiny
+      technology: [r, shiny]
       confidence: MEDIUM
       db-entries: [shiny.upload-without-req]
 
@@ -203,6 +210,7 @@ rules:
       - pattern-not-inside: $RENDER(...)
     metadata:
       category: performance
+      technology: [r, shiny]
       confidence: LOW
       db-entries: [shiny.data-load-in-server]
       references:
@@ -228,6 +236,7 @@ rules:
           regex: ^(shiny::)?(textInput|textAreaInput|numericInput|selectInput|selectizeInput|sliderInput|checkboxInput|checkboxGroupInput|radioButtons|dateInput|dateRangeInput|fileInput|actionButton|actionLink|passwordInput|varSelectInput|downloadButton|downloadLink|plotOutput|tableOutput|textOutput|verbatimTextOutput|uiOutput|htmlOutput|imageOutput|dataTableOutput|DTOutput|plotlyOutput)$
     metadata:
       category: shiny
+      technology: [r, shiny]
       confidence: MEDIUM
       db-entries: [shiny.module-ui-missing-ns]
       references:
@@ -247,6 +256,7 @@ rules:
       - pattern-not-inside: bindEvent(...)
     metadata:
       category: shiny
+      technology: [r, shiny]
       confidence: LOW
       db-entries: [shiny.prefer-observeEvent]
 
@@ -263,6 +273,7 @@ rules:
       - pattern: '$F(..., options = list(..., shiny.sanitize.errors = FALSE, ...), ...)'
     metadata:
       category: security
+      technology: [r, shiny]
       cwe: "CWE-209: Generation of Error Message Containing Sensitive Information"
       confidence: HIGH
       db-entries: [shiny.sanitize-errors-disabled]

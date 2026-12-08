@@ -880,6 +880,8 @@ def build_rule(r):
     sanitizers = [{"pattern": p} for p in COMMON_SANITIZERS + r["sanitizers"]] + [GUARD_SANITIZER]
     meta = {
         "category": "security",
+        # BASE_SOURCES are Shiny and plumber request data.
+        "technology": ["r", "shiny", "plumber"],
         "cwe": r["cwe"],
         "owasp": r["owasp"],
         "confidence": r["confidence"],
@@ -915,11 +917,14 @@ def plumber_file_rule():
     not_reassigned = []
     sanitizers = []
     sinks = []
+    cwes = []
     for r in RULES:
         # HTML renders in the browser, not in plumber; table choice is not injection.
         if r["id"] in ("r-input-to-html", "r-input-chooses-table"):
             continue
         sinks += r["sinks"]
+        if r["cwe"] not in cwes:
+            cwes.append(r["cwe"])
         for p in r["sanitizers"]:
             if p not in sanitizers:
                 sanitizers.append(p)
@@ -953,7 +958,10 @@ def plumber_file_rule():
         "pattern-sanitizers": [{"pattern": p} for p in COMMON_SANITIZERS + sanitizers] + [GUARD_SANITIZER],
         "metadata": {
             "category": "security",
-            "cwe": "CWE-20: Improper Input Validation",
+            # One CWE per sink class rather than CWE-20, which MITRE discourages
+            # for vulnerability mapping.
+            "cwe": cwes,
+            "technology": ["r", "plumber"],
             "owasp": "A03:2021 - Injection",
             "confidence": "MEDIUM",
             "db-entries": ["security.plumber-named-endpoint"],
@@ -967,6 +975,14 @@ def main():
     rules = ([build_rule(r) for r in RULES]
              + [plumber_file_rule(), sql_building_rule(True), sql_building_rule(False),
                 sql_escaping_rule(), sql_glue_rule(), SECRET_RULE])
+    for rule in rules:
+        # Metadata in the shape Semgrep's rule lints ask for (make lint-rules):
+        # technology after category, owasp as a list.
+        meta = rule["metadata"]
+        tech = meta.pop("technology", ["r"])
+        rule["metadata"] = {"category": meta.pop("category"), "technology": tech, **meta}
+        if isinstance(meta.get("owasp"), str):  # the lints want a list
+            rule["metadata"]["owasp"] = [meta["owasp"]]
 
     class Dumper(yaml.SafeDumper):
         def ignore_aliases(self, data):  # write shared lists out in full

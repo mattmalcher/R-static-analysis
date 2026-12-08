@@ -18,8 +18,9 @@ rules:
       - pattern-not: pipe("...", ...)
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
-      owasp: "A03:2021 - Injection"
+      owasp: ["A03:2021 - Injection"]
       confidence: MEDIUM
       db-entries: [security.shell-command-from-string]
       db-related: [pkgaudit.system]
@@ -41,6 +42,7 @@ rules:
       - pattern: evalq(parse(text = $X, ...), ...)
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
       confidence: HIGH
       db-entries: [security.eval-parse-text]
@@ -82,8 +84,9 @@ rules:
               regex: ^(Bearer|Basic|token)\s+[A-Za-z0-9_\-\.=]{8,}$
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-798: Use of Hard-coded Credentials"
-      owasp: "A07:2021 - Identification and Authentication Failures"
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
       confidence: MEDIUM
       db-entries: [security.hardcoded-credentials]
       db-related: [pkgaudit.credentials_environment]
@@ -96,8 +99,7 @@ rules:
       carry code (CVE-2024-27322 before R 4.4.0) and always restores arbitrary functions.
       Exchange untrusted data as CSV/JSON/Parquet instead.
     patterns:
-      - pattern-either:
-          - pattern: $DESER($SRC, ...)
+      - pattern: $DESER($SRC, ...)
       - metavariable-regex:
           metavariable: $DESER
           regex: ^((base|readr)::)?(readRDS|read_rds|load|unserialize)$
@@ -115,6 +117,7 @@ rules:
                     regex: ^(https?|ftp)://
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-502: Deserialization of Untrusted Data"
       confidence: MEDIUM
       db-entries: [security.deserialize-untrusted]
@@ -143,6 +146,7 @@ rules:
       - pattern: source_gist(...)
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-829: Inclusion of Functionality from Untrusted Control Sphere"
       confidence: HIGH
       db-entries: [security.source-remote-code]
@@ -176,8 +180,9 @@ rules:
               regex: .*(--insecure|-k\b|--no-check-certificate)
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-295: Improper Certificate Validation"
-      owasp: "A02:2021 - Cryptographic Failures"
+      owasp: ["A02:2021 - Cryptographic Failures"]
       confidence: HIGH
       db-entries: [security.tls-verification-disabled]
 
@@ -201,6 +206,7 @@ rules:
           regex: ^((utils|readr|data\.table|vroom|httr|httr2|curl|jsonlite|xml2|rvest|base)::)?(download\.file|read\.csv|read\.csv2|read\.table|read\.delim|read_csv|read_tsv|read_delim|fread|vroom|GET|POST|request|curl_download|curl_fetch_memory|fromJSON|read_json|read_xml|read_html|url|readLines|readRDS|source)$
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-319: Cleartext Transmission of Sensitive Information"
       confidence: MEDIUM
       db-entries: [security.plain-http-download]
@@ -229,6 +235,7 @@ rules:
             - pattern: stringi::stri_rand_strings(...)
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"
       confidence: LOW
       db-entries: [security.weak-randomness-for-secrets]
@@ -260,8 +267,9 @@ rules:
               regex: (?i).*(passw|pwd)
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-916: Use of Password Hash With Insufficient Computational Effort"
-      owasp: "A02:2021 - Cryptographic Failures"
+      owasp: ["A02:2021 - Cryptographic Failures"]
       confidence: MEDIUM
       db-entries: [security.weak-password-hash]
 
@@ -277,6 +285,7 @@ rules:
       - pattern: $F(..., eval.expr = T, ...)
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-94: Improper Control of Generation of Code ('Code Injection')"
       confidence: HIGH
       db-entries: [security.yaml-eval-expr]
@@ -307,6 +316,7 @@ rules:
           regex: ^(0?[0-7]{2}[2367]|[ugo]*[ao][ugo]*\+[rx]*w[rx]*)$
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-732: Incorrect Permission Assignment for Critical Resource"
       confidence: HIGH
       db-entries: [security.world-writable-permissions]
@@ -327,6 +337,7 @@ rules:
           regex: ^/(var/)?tmp/[^/]
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-377: Insecure Temporary File"
       confidence: MEDIUM
       db-entries: [security.predictable-temp-path]
@@ -350,16 +361,16 @@ rules:
                   regex: ^((utils|remotes|devtools|pak)::)?(install\.packages|install_url|pkg_install|pak)$
       - metavariable-pattern:
           metavariable: $R
-          pattern-either:
-            - patterns:
-                - pattern: '"$U"'
-                - metavariable-regex:
-                    metavariable: $U
-                    regex: ^http://(?!(localhost|127\.0\.0\.1)([:/]|$))
+          patterns:
+            - pattern: '"$U"'
+            - metavariable-regex:
+                metavariable: $U
+                regex: ^http://(?!(localhost|127\.0\.0\.1)([:/]|$))
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-494: Download of Code Without Integrity Check"
-      owasp: "A08:2021 - Software and Data Integrity Failures"
+      owasp: ["A08:2021 - Software and Data Integrity Failures"]
       confidence: HIGH
       db-entries: [security.insecure-package-repo]
 
@@ -390,8 +401,9 @@ rules:
           regex: ^(?!<.*>$|\$\{.*\}$).{4,}$
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-798: Use of Hard-coded Credentials"
-      owasp: "A07:2021 - Identification and Authentication Failures"
+      owasp: ["A07:2021 - Identification and Authentication Failures"]
       confidence: MEDIUM
       db-entries: [security.hardcoded-password-check]
 
@@ -410,6 +422,7 @@ rules:
       - pattern: parser_rds(...)
     metadata:
       category: security
+      technology: [r, plumber]
       cwe: "CWE-502: Deserialization of Untrusted Data"
       confidence: HIGH
       db-entries: [security.plumber-rds-parser]
@@ -427,62 +440,61 @@ rules:
       The pasted text is not quoted (so SQL can be injected), and glue evaluates any
       `{...}` that appears in the data as R code. Keep the template a literal and pass
       values as named arguments: glue_sql("... {x}", x = value, .con = con).
-    patterns:
-      - pattern-either:
-          # The template is pasted in place ...
-          - patterns:
-              - pattern-either:
-                  - pattern: glue::glue_sql($T, ...)
-                  - pattern: glue_sql($T, ...)
-                  - pattern: DBI::sqlInterpolate($CON, $T, ...)
-                  - pattern: sqlInterpolate($CON, $T, ...)
-                  - pattern: glue::glue($T, ...)
-                  - pattern: glue($T, ...)
-                  - pattern: glue::glue_data($D, $T, ...)
-                  - pattern: glue_data($D, $T, ...)
-                  - pattern: stringr::str_glue($T, ...)
-                  - pattern: str_glue($T, ...)
-                  - pattern: SqlRender::render($T, ...)
-              - metavariable-pattern:
-                  metavariable: $T
-                  patterns:
-                    - pattern-either:
-                        - pattern: $B(..., $V, ...)
-                    - metavariable-regex:
-                        metavariable: $B
-                        regex: ^((base|stringr)::)?(paste|paste0|sprintf|str_c)$
-                    # at least one pasted piece is not a literal
-                    # (a conditional choosing between literals counts as literal)
-                    - metavariable-regex:
-                        metavariable: $V
-                        regex: (?s)^(?!if\s*\(.*\)\s*"[^"]*"\s*(else\s*"[^"]*")?$)[^"'0-9]
-          # ... or in an earlier statement.
-          - patterns:
-              - pattern-inside: |
-                  $T <- $B(..., $V, ...)
-                  ...
-              - metavariable-regex:
-                  metavariable: $B
-                  regex: ^((base|stringr)::)?(paste|paste0|sprintf|str_c)$
-              - metavariable-regex:
-                  metavariable: $V
-                  regex: (?s)^(?!if\s*\(.*\)\s*"[^"]*"\s*(else\s*"[^"]*")?$)[^"'0-9]
-              - pattern-either:
-                  - pattern: glue::glue_sql($T, ...)
-                  - pattern: glue_sql($T, ...)
-                  - pattern: DBI::sqlInterpolate($CON, $T, ...)
-                  - pattern: sqlInterpolate($CON, $T, ...)
-                  - pattern: glue::glue($T, ...)
-                  - pattern: glue($T, ...)
-                  - pattern: glue::glue_data($D, $T, ...)
-                  - pattern: glue_data($D, $T, ...)
-                  - pattern: stringr::str_glue($T, ...)
-                  - pattern: str_glue($T, ...)
-                  - pattern: SqlRender::render($T, ...)
+    pattern-either:
+      # The template is pasted in place ...
+      - patterns:
+          - pattern-either:
+              - pattern: glue::glue_sql($T, ...)
+              - pattern: glue_sql($T, ...)
+              - pattern: DBI::sqlInterpolate($CON, $T, ...)
+              - pattern: sqlInterpolate($CON, $T, ...)
+              - pattern: glue::glue($T, ...)
+              - pattern: glue($T, ...)
+              - pattern: glue::glue_data($D, $T, ...)
+              - pattern: glue_data($D, $T, ...)
+              - pattern: stringr::str_glue($T, ...)
+              - pattern: str_glue($T, ...)
+              - pattern: SqlRender::render($T, ...)
+          - metavariable-pattern:
+              metavariable: $T
+              patterns:
+                - pattern: $B(..., $V, ...)
+                - metavariable-regex:
+                    metavariable: $B
+                    regex: ^((base|stringr)::)?(paste|paste0|sprintf|str_c)$
+                # at least one pasted piece is not a literal
+                # (a conditional choosing between literals counts as literal)
+                - metavariable-regex:
+                    metavariable: $V
+                    regex: (?s)^(?!if\s*\(.*\)\s*"[^"]*"\s*(else\s*"[^"]*")?$)[^"'0-9]
+      # ... or in an earlier statement.
+      - patterns:
+          - pattern-inside: |
+              $T <- $B(..., $V, ...)
+              ...
+          - metavariable-regex:
+              metavariable: $B
+              regex: ^((base|stringr)::)?(paste|paste0|sprintf|str_c)$
+          - metavariable-regex:
+              metavariable: $V
+              regex: (?s)^(?!if\s*\(.*\)\s*"[^"]*"\s*(else\s*"[^"]*")?$)[^"'0-9]
+          - pattern-either:
+              - pattern: glue::glue_sql($T, ...)
+              - pattern: glue_sql($T, ...)
+              - pattern: DBI::sqlInterpolate($CON, $T, ...)
+              - pattern: sqlInterpolate($CON, $T, ...)
+              - pattern: glue::glue($T, ...)
+              - pattern: glue($T, ...)
+              - pattern: glue::glue_data($D, $T, ...)
+              - pattern: glue_data($D, $T, ...)
+              - pattern: stringr::str_glue($T, ...)
+              - pattern: str_glue($T, ...)
+              - pattern: SqlRender::render($T, ...)
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
-      owasp: "A03:2021 - Injection"
+      owasp: ["A03:2021 - Injection"]
       confidence: HIGH
       db-entries: [security.sql-template-built-by-paste]
       references:
@@ -533,6 +545,7 @@ rules:
               regex: (?s).*\{\s*((DBI|dbplyr|dplyr)::)?(SQL|sql)\(
     metadata:
       category: security
+      technology: [r]
       cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
       confidence: MEDIUM
       db-entries: [security.sql-quoting-bypassed]

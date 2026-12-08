@@ -16,6 +16,7 @@ rules:
       - pattern-inside: function(...) $BODY
     metadata:
       category: package
+      technology: [r]
       confidence: HIGH
       db-entries: [pkg.set-seed-in-function]
 
@@ -31,6 +32,7 @@ rules:
       - pattern: on.exit($EXPR, FALSE, ...)
     metadata:
       category: robustness
+      technology: [r]
       confidence: HIGH
       db-entries: [pkg.on-exit-without-add]
       references:
@@ -71,6 +73,7 @@ rules:
               regex: ^((grDevices|ggplot2|base)::)?(png|pdf|jpeg|svg|sink|ggsave)$
     metadata:
       category: package
+      technology: [r]
       confidence: MEDIUM
       db-entries: [pkg.write-outside-tempdir]
 
@@ -95,6 +98,7 @@ rules:
       - pattern-not: assign(".Random.seed", ...)
     metadata:
       category: package
+      technology: [r]
       confidence: HIGH
       db-entries: [pkg.modify-globalenv]
 
@@ -122,6 +126,7 @@ rules:
           if (isTRUE(verbose)) $X
     metadata:
       category: package
+      technology: [r]
       confidence: LOW
       db-entries: [pkg.print-cat-for-messages]
       references:
@@ -142,6 +147,7 @@ rules:
       - pattern: base::quit(...)
     metadata:
       category: package
+      technology: [r]
       confidence: HIGH
       db-entries: [pkg.quit-in-package]
 
@@ -157,6 +163,7 @@ rules:
       - pattern: utils::installed.packages(...)
     metadata:
       category: performance
+      technology: [r]
       confidence: HIGH
       db-entries: [pkg.installed-packages-check]
 
@@ -208,6 +215,7 @@ rules:
       - pattern-not-inside: with_tempdir(...)
     metadata:
       category: testing
+      technology: [r]
       confidence: LOW
       db-entries: [test.write-files-in-tests]
       references:

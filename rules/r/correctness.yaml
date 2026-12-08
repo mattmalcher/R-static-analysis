@@ -16,6 +16,7 @@ rules:
           regex: ^\d*\.\d*[1-9]\d*([eE][-+]?\d+)?$
     metadata:
       category: correctness
+      technology: [r]
       confidence: MEDIUM
       db-entries: [correct.float-equality]
       references:
@@ -39,6 +40,7 @@ rules:
           regex: ^(as\.numeric|as\.integer|as\.double)$
     metadata:
       category: correctness
+      technology: [r]
       confidence: HIGH
       db-entries: [correct.factor-to-numeric]
       references:
@@ -66,6 +68,7 @@ rules:
       - pattern-not-inside: dplyr::join_by(...)
     metadata:
       category: correctness
+      technology: [r]
       confidence: HIGH
       db-entries: [correct.data-masking-ambiguity]
 
@@ -92,6 +95,7 @@ rules:
           - pattern-inside: repeat $BODY
     metadata:
       category: performance
+      technology: [r]
       confidence: HIGH
       db-entries: [perf.grow-in-loop]
       references:
@@ -113,6 +117,7 @@ rules:
           regex: (?s).*(\x27\{[^}`*]+\}\x27|\\?"\{[^}`*]+\}\\?")
     metadata:
       category: correctness
+      technology: [r]
       confidence: HIGH
       db-entries: [correct.glue-sql-quoted-placeholder]
       references:

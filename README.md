@@ -105,6 +105,7 @@ make taint   # regenerate rules/r/injection.yaml from scripts/gen_taint_rules.py
 make build   # validate db (schema, citations, every snippet parses in R); write corpus + catalogue
 make test    # taint + build, then score every rule against the db (fails on regressions)
 make links   # check every cited URL/#anchor resolves (network)
+make lint-rules SEMGREP_RULES_DIR=...    # Semgrep's own lints on rules/ (needs a semgrep-rules checkout; D20)
 make import LINTR_DIR=... PKGAUDIT_DIR=...   # refresh the imported entries
 make scan REPOS="path/one path/two"          # real-world trial -> results/realworld.{json,md}
 ```
