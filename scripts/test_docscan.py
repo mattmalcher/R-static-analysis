@@ -457,7 +457,8 @@ class ExtractPython(unittest.TestCase):
             self.assertNotIn(needle, self.code, needle)
 
     def test_shell_brackets_do_not_hide_following_python(self):
-        for shell in (r"!echo \(", "!echo # ("):
+        for shell in (r"!echo \(", "!echo # (", "%sql SELECT * FROM t WHERE (a",
+                      "%env X=(", "%timeit_like f("):
             with self.subTest(shell=shell):
                 text = "```{python}\n" + shell + "\nx = eval(user_input)\n```\n"
                 code, _, _ = docscan.extract(text, "python")

@@ -743,7 +743,10 @@ over once the copy-name pattern includes `.ipynb`.
 - **Which cells:** code cells only, through the same IPython handling as
   Python chunks. Added for notebooks, and applied to chunks too: help lines
   (`obj?`, `obj??`, `?obj`) and the continuation lines of a `%`/`!` command
-  (open bracket or trailing backslash) are blanked.
+  are blanked. A command continues after a trailing backslash, and through
+  open brackets only for magics that take Python (`%timeit`, `%time`,
+  `%prun`, `%debug`): in `!echo \(` or `%sql ... WHERE (a` an unmatched
+  bracket would otherwise blank, and hide, the rest of the cell.
 - **Python kernels only.** The kernel's language comes from
   `kernelspec.language`, else `language_info.name`. Other kernels are
   skipped, and listed unless `--quiet`. R-kernel notebooks (IRkernel) are

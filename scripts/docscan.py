@@ -95,6 +95,10 @@ HEADER_RE = re.compile(r"^\s*\{\s*([A-Za-z][\w.]*)(?=[\s,}])[^}]*\}\s*$")
 INCLUDE_LINE_RE = re.compile(r"^\s*(\{\{<.*>\}\}|<<[^<>]+>>)\s*$")
 # IPython syntax that Quarto's Jupyter engine runs but Python can't parse.
 IPY_LINE_RE = re.compile(r"^\s*[%!]")
+# Line magics whose argument is Python, so it can continue through open
+# brackets. Others (!shell, %sql, %env, %cd, ...) take other syntax, where
+# an unmatched bracket must not hide the Python lines after it.
+PY_ARG_MAGIC_RE = re.compile(r"^\s*%(timeit|time|prun|debug)\b")
 # IPython help: obj?, obj??, ?obj, ??obj (never valid Python).
 IPY_HELP_RE = re.compile(r"^\s*(\?{1,2}[\w.]+|[\w.()\[\]'\"]+\?{1,2})\s*$")
 IPY_CELL_MAGIC_RE = re.compile(r"^\s*%%")
@@ -134,21 +138,20 @@ def finish_python_chunk(lines: list[str], indent: str) -> list[str]:
         # %%bash, %%html, ...: the whole cell is another language.
         return [ending(l) for l in lines]
     out = []
-    # Python magics can continue through open brackets. Shell escapes use
-    # shell syntax: brackets there must not consume following Python lines.
-    # Both kinds can continue with an explicit trailing backslash.
+    # A %/! line continues onto the next after a trailing backslash; a magic
+    # that takes Python (PY_ARG_MAGIC_RE) also while its brackets are open.
     depth, backslash = 0, False
-    shell = False
+    brackets = False
     for l in lines:
         b = body(l)
         if depth > 0 or backslash:
-            depth = 0 if shell else max(depth + bracket_balance(b), 0)
+            depth = max(depth + bracket_balance(b), 0) if brackets else 0
             backslash = b.rstrip().endswith("\\")
             out.append(ending(l))
             continue
         if IPY_LINE_RE.match(b):
-            shell = b.lstrip().startswith("!")
-            depth = 0 if shell else max(bracket_balance(b), 0)
+            brackets = bool(PY_ARG_MAGIC_RE.match(b))
+            depth = max(bracket_balance(b), 0) if brackets else 0
             backslash = b.rstrip().endswith("\\")
             out.append(ending(l))
             continue
