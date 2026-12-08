@@ -248,8 +248,8 @@ See `docs/REALWORLD.md` for counts and the triage.
   invisible to the rules.
 - **R Markdown / Quarto are not scanned by Semgrep.** It doesn't parse
   `.Rmd` or `.qmd`, and analysis repos often keep most code there.
-  *Superseded by D21:* `scripts/rdocs.py` runs the security rules on their
-  R chunks.
+  *Superseded by D21:* `scripts/docscan.py` (first called `rdocs.py`) runs
+  the security rules on their R chunks, and on Python chunks (D22).
 - **Hand triage was sampled, not exhaustive.** The precision notes in
   `docs/REALWORLD.md` are judgements on samples, by one reviewer.
 
@@ -642,3 +642,62 @@ otherwise, and that `--no-git-ignore` brings them back into the scan.
 **What would change it.** Semgrep bringing extract mode back (the rule
 would replace `prep`/`remap`), or the R chunks needing cross-document
 analysis (child documents, `source()`d scripts).
+
+## D22. Python chunks too, and `rdocs.py` becomes `docscan.py`
+
+**Context.** Quarto (Jupyter engine) and R Markdown (`reticulate`)
+documents also hold Python chunks, which D21's tool left out (issue #5).
+In quarto-cli, 147 documents have `{python}` chunks; in the R Markdown
+Cookbook, 1 (two more only show chunk syntax as an example). This repo has
+no Python rules, but teams run Python rule sets that never see that code.
+
+**Decision.** The same line-blanking copy, one per language: a document
+gets `<document>.R` and/or `<document>.py`, only for languages it has
+chunks in. An earlier copy for a language the document no longer has is
+removed, so stale copies can't linger. Languages come from a table
+(`r` -> `.R`, `python` -> `.py`), so another engine Semgrep supports is one
+line. The tool is renamed `scripts/docscan.py`; `rdocs.py` stays as an
+alias, and `clean` also removes copies marked by the old name.
+
+- **Which chunks:** ```` ```{python ...} ````, any case. knitr 1.45's only
+  Python engine is `python` (no `python3`), and Quarto uses the same name.
+  Bare ```` ```python ```` blocks are displayed, not run.
+- **Indented chunks.** R ignores indentation, but Python can't run indented
+  top-level code. So a Python chunk indented under a list item loses the
+  fence's indentation in the copy. Lines stay put; columns shift by the
+  indent. That is in the README's copy contract, rather than `remap`
+  re-reading documents to fix columns: GitLab reports use lines only.
+- **IPython syntax** (`%magic`, `!shell`) is blanked, and so is a whole
+  `%%` cell (another language). So is any chunk line that only includes
+  other code: Quarto's `{{< include x.py >}}` and knitr's `<<label>>`, in
+  every language. The included file is scanned in its own right. These two
+  were the only extraction failures found in real repositories (one each in
+  quarto-web and quarto-cli).
+- **Telling security rules apart.** Python rules come from elsewhere, so
+  `remap --rules` is now repeatable. Semgrep JSON records each rule's
+  category. GitLab SAST reports don't. Testing Python rules showed that
+  SARIF doesn't reliably either: Semgrep adds the category to a rule's SARIF
+  tags only when the rule also has a `cwe`. So D21's SARIF handling (no
+  `security` tag means not security) wrongly dropped findings on copies from
+  security rules without a CWE. It now trusts only a present `security`
+  tag, and otherwise looks the rule up in `--rules`, like GitLab.
+- **`.ipynb` stays out.** Semgrep OSS skips notebooks entirely (checked on
+  1.188.0). The same copy approach would suit them later.
+
+**Evidence.**
+- `scripts/test_docscan.py` (45 tests, in `make test`) adds:
+  - a mixed R/Python document, and indented, IPython and include lines;
+  - chunk headers, stale-copy removal and the old-name alias;
+  - a real Semgrep run with local Python rules in all three report
+    formats, including the GitLab/SARIF case without `--rules`.
+- Real repositories (Python chunks):
+  - quarto-cli: 147 copies; great-tables: 95; quarto-web: 47; the
+    Cookbook: 1. All 290 parse with Python's `ast` once include lines
+    were blanked.
+  - A rule matching every Python call gave 3,994 findings in 138 documents
+    (great-tables and quarto-web). After `remap` all are on the identical
+    line inside a `{python}` chunk.
+  - `clean` left every checkout untouched.
+
+**What would change it.** Python rules in this repo (they would join the
+default security set), or Semgrep scanning notebooks or documents itself.
